@@ -1,0 +1,935 @@
+{
+  "server": "Neo4j/2026.03.1",
+  "namespace": "b3demo_19b1d007c7504448986d81ce1ffdc0a6",
+  "simulated_reviews": true,
+  "public": {
+    "inputs": {
+      "start": "Columbia",
+      "target": "10",
+      "relations": [
+        "HAS_UNIT"
+      ],
+      "max_hops": 1
+    },
+    "output": {
+      "status": "ok",
+      "data": {
+        "dataset": "public",
+        "snapshot_version": 1,
+        "ontology_version": "v1",
+        "paths": [
+          [
+            {
+              "relation_id": "rel-956745e211f63130bc8ce989",
+              "type": "HAS_UNIT",
+              "status": "published",
+              "source": "COL-MSB",
+              "target": "10",
+              "source_entity_id": "ent-77c671ef6cd3dcb34266761b",
+              "target_entity_id": "ent-7ccad4702027ac1d2d424473",
+              "conditions": {},
+              "matched": {},
+              "ontology_version": "v1",
+              "published_ontology_version": "v1",
+              "evidence_ids": [
+                "ev-2eb91e713bc77bd29a5d7bc4"
+              ]
+            }
+          ]
+        ],
+        "partial_path": [],
+        "excluded": []
+      },
+      "evidence": [
+        {
+          "evidence_id": "ev-2eb91e713bc77bd29a5d7bc4",
+          "dataset": "public",
+          "asset_id": "N2",
+          "asset_version": "extract-1",
+          "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+          "modality": "table",
+          "role": "observation",
+          "locator": {
+            "row": 2,
+            "columns": {
+              "设备编号": "A2",
+              "单元": "B2",
+              "记录": "C2",
+              "原页": "D2",
+              "图号": "E2",
+              "脚注": "F2"
+            },
+            "cells": {
+              "设备编号": "COL-MSB",
+              "单元": "10",
+              "记录": "配电板受损单元之一",
+              "原页": "17",
+              "图号": "6",
+              "脚注": "原报告第 20 页另有描述"
+            },
+            "page": 17,
+            "figure": "6"
+          },
+          "excerpt": "设备编号=COL-MSB | 单元=10 | 记录=配电板受损单元之一 | 原页=17 | 图号=6 | 脚注=原报告第 20 页另有描述",
+          "fields": {
+            "device": "COL-MSB",
+            "unit_id": "10",
+            "observation": "配电板受损单元之一",
+            "原页": "17",
+            "图号": "6",
+            "footnote": "原报告第 20 页另有描述"
+          },
+          "review_status": "source_checked"
+        }
+      ],
+      "warnings": [
+        "图谱路径仅用于核对资料，不能代替规范核验或人工审批"
+      ],
+      "missing_fields": []
+    }
+  },
+  "fixture": {
+    "inputs": {
+      "start": "七号柜",
+      "target": "B",
+      "relations": [
+        "HAS_MODEL",
+        "CONFIGURED_WITH",
+        "CONDITIONAL_ALTERNATIVE"
+      ],
+      "max_hops": 3,
+      "facts": {
+        "environment": "dry"
+      }
+    },
+    "before_approval": "pending",
+    "output": {
+      "status": "ok",
+      "data": {
+        "dataset": "fixture",
+        "snapshot_version": 2,
+        "ontology_version": "v2",
+        "paths": [
+          [
+            {
+              "relation_id": "rel-a710ef6a9521317077f0151e",
+              "type": "HAS_MODEL",
+              "status": "published",
+              "source": "P-07",
+              "target": "M",
+              "source_entity_id": "ent-2dca4c4a4989183f6a2c53f7",
+              "target_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+              "conditions": {
+                "revision": "R2"
+              },
+              "matched": {
+                "revision": "R2",
+                "model": "M"
+              },
+              "ontology_version": "v2",
+              "published_ontology_version": "v1",
+              "evidence_ids": [
+                "ev-8b93ae725aa08690a79aa336",
+                "ev-e1b47e5b1c5a721e47404f3e",
+                "ev-fac722acb21dfe06b00ed00a"
+              ]
+            },
+            {
+              "relation_id": "rel-388538e067ae5859a7c5f1a3",
+              "type": "CONFIGURED_WITH",
+              "status": "published",
+              "source": "M",
+              "target": "A",
+              "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+              "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+              "conditions": {
+                "revision": "R2"
+              },
+              "matched": {
+                "revision": "R2",
+                "model": "M"
+              },
+              "ontology_version": "v2",
+              "published_ontology_version": "v1",
+              "evidence_ids": [
+                "ev-c0bb0181fbd72b0c149b4672"
+              ]
+            },
+            {
+              "relation_id": "rel-f3517229b65e525a36cb2896",
+              "type": "CONDITIONAL_ALTERNATIVE",
+              "status": "published",
+              "source": "A",
+              "target": "B",
+              "source_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+              "target_entity_id": "ent-ddae3425c0538b3eae298f19",
+              "conditions": {
+                "environment": "dry",
+                "model": "M",
+                "revision": "R2"
+              },
+              "matched": {
+                "environment": "dry",
+                "model": "M",
+                "revision": "R2"
+              },
+              "ontology_version": "v2",
+              "published_ontology_version": "v2",
+              "evidence_ids": [
+                "ev-26f619b286145a88afeb3b23"
+              ]
+            }
+          ]
+        ],
+        "partial_path": [],
+        "excluded": [
+          {
+            "relation_id": "rel-89a76cc73285fd068b9c4429",
+            "type": "CONFIGURED_WITH",
+            "status": "published",
+            "source": "M",
+            "target": "A",
+            "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+            "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+            "conditions": {
+              "revision": "R3"
+            },
+            "matched": {
+              "model": "M"
+            },
+            "ontology_version": "v2",
+            "published_ontology_version": "v1",
+            "evidence_ids": [
+              "ev-d5c9e921158467b647b251e6"
+            ],
+            "reason": "condition_conflict",
+            "conflicts": [
+              {
+                "field": "revision",
+                "expected": "R3",
+                "actual": "R2"
+              }
+            ],
+            "missing_fields": []
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "ev-26f619b286145a88afeb3b23",
+          "dataset": "fixture",
+          "asset_id": "D4",
+          "asset_version": "1",
+          "source_uri": "fixture://D4.csv",
+          "modality": "table",
+          "role": "fitment",
+          "locator": {
+            "row": 2,
+            "columns": {
+              "原件": "A2",
+              "候选件": "B2",
+              "型号": "C2",
+              "修订版": "D2",
+              "条件": "E2",
+              "脚注": "F2"
+            },
+            "cells": {
+              "原件": "A",
+              "候选件": "B",
+              "型号": "M",
+              "修订版": "R2",
+              "条件": "environment=dry",
+              "脚注": "只允许按原件到候选件方向核对"
+            }
+          },
+          "excerpt": "原件=A | 候选件=B | 型号=M | 修订版=R2 | 条件=environment=dry | 脚注=只允许按原件到候选件方向核对",
+          "fields": {
+            "part": "A",
+            "candidate": "B",
+            "model": "M",
+            "revision": "R2",
+            "restrictions": "environment=dry",
+            "footnote": "只允许按原件到候选件方向核对",
+            "conditions": {
+              "environment": "dry"
+            }
+          },
+          "review_status": "fixture_checked"
+        },
+        {
+          "evidence_id": "ev-8b93ae725aa08690a79aa336",
+          "dataset": "fixture",
+          "asset_id": "D2",
+          "asset_version": "1",
+          "source_uri": "fixture://plate-07.png",
+          "modality": "image",
+          "role": "plate",
+          "locator": {
+            "box": [
+              48,
+              188,
+              215,
+              215
+            ],
+            "image_size": [
+              820,
+              354
+            ],
+            "line": 3,
+            "caption": "虚构测试铭牌 07",
+            "engine": "Windows.Media.Ocr/en-US",
+            "ocr_text": "MODEL m",
+            "corrected": "MODEL M"
+          },
+          "excerpt": "MODEL M",
+          "fields": {
+            "model": "M"
+          },
+          "review_status": "fixture_checked"
+        },
+        {
+          "evidence_id": "ev-c0bb0181fbd72b0c149b4672",
+          "dataset": "fixture",
+          "asset_id": "D3",
+          "asset_version": "1",
+          "source_uri": "fixture://D3.csv",
+          "modality": "table",
+          "role": "configuration",
+          "locator": {
+            "row": 2,
+            "columns": {
+              "型号": "A2",
+              "修订版": "B2",
+              "原件": "C2",
+              "数量": "D2",
+              "单位": "E2",
+              "脚注": "F2"
+            },
+            "cells": {
+              "型号": "M",
+              "修订版": "R2",
+              "原件": "A",
+              "数量": "1",
+              "单位": "件",
+              "脚注": "仅示例版本 R2"
+            }
+          },
+          "excerpt": "型号=M | 修订版=R2 | 原件=A | 数量=1 | 单位=件 | 脚注=仅示例版本 R2",
+          "fields": {
+            "model": "M",
+            "revision": "R2",
+            "part": "A",
+            "quantity": "1",
+            "unit": "件",
+            "footnote": "仅示例版本 R2"
+          },
+          "review_status": "fixture_checked"
+        },
+        {
+          "evidence_id": "ev-d5c9e921158467b647b251e6",
+          "dataset": "fixture",
+          "asset_id": "D3",
+          "asset_version": "1",
+          "source_uri": "fixture://D3.csv",
+          "modality": "table",
+          "role": "configuration",
+          "locator": {
+            "row": 3,
+            "columns": {
+              "型号": "A3",
+              "修订版": "B3",
+              "原件": "C3",
+              "数量": "D3",
+              "单位": "E3",
+              "脚注": "F3"
+            },
+            "cells": {
+              "型号": "M",
+              "修订版": "R3",
+              "原件": "A",
+              "数量": "1",
+              "单位": "件",
+              "脚注": "仅示例版本 R3"
+            }
+          },
+          "excerpt": "型号=M | 修订版=R3 | 原件=A | 数量=1 | 单位=件 | 脚注=仅示例版本 R3",
+          "fields": {
+            "model": "M",
+            "revision": "R3",
+            "part": "A",
+            "quantity": "1",
+            "unit": "件",
+            "footnote": "仅示例版本 R3"
+          },
+          "review_status": "fixture_checked"
+        },
+        {
+          "evidence_id": "ev-e1b47e5b1c5a721e47404f3e",
+          "dataset": "fixture",
+          "asset_id": "D2",
+          "asset_version": "1",
+          "source_uri": "fixture://plate-07.png",
+          "modality": "image",
+          "role": "plate",
+          "locator": {
+            "box": [
+              49,
+              107,
+              310,
+              134
+            ],
+            "image_size": [
+              820,
+              354
+            ],
+            "line": 2,
+            "caption": "虚构测试铭牌 07",
+            "engine": "Windows.Media.Ocr/en-US",
+            "ocr_text": "DEVICE P-e7",
+            "corrected": "DEVICE P-07"
+          },
+          "excerpt": "DEVICE P-07",
+          "fields": {
+            "device": "P-07"
+          },
+          "review_status": "fixture_checked"
+        },
+        {
+          "evidence_id": "ev-fac722acb21dfe06b00ed00a",
+          "dataset": "fixture",
+          "asset_id": "D2",
+          "asset_version": "1",
+          "source_uri": "fixture://plate-07.png",
+          "modality": "image",
+          "role": "plate",
+          "locator": {
+            "box": [
+              50,
+              270,
+              189,
+              297
+            ],
+            "image_size": [
+              820,
+              354
+            ],
+            "line": 4,
+            "caption": "虚构测试铭牌 07",
+            "engine": "Windows.Media.Ocr/en-US",
+            "ocr_text": "REV R2"
+          },
+          "excerpt": "REV R2",
+          "fields": {
+            "revision": "R2"
+          },
+          "review_status": "fixture_checked"
+        }
+      ],
+      "warnings": [
+        "图谱路径仅用于核对资料，不能代替规范核验或人工审批",
+        "模拟数据，仅供测试"
+      ],
+      "missing_fields": []
+    }
+  },
+  "reviews": [
+    {
+      "case": "test-01",
+      "inputs": {
+        "device": "P-07",
+        "candidate": "B",
+        "symptom": "温升告警",
+        "facts": {
+          "environment": "dry",
+          "scenario": "fixture",
+          "records_complete": true
+        },
+        "standard": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        }
+      },
+      "status": "pending",
+      "missing_fields": [
+        "fitment_evidence"
+      ],
+      "hops": 2,
+      "excluded": [
+        {
+          "relation_id": "rel-89a76cc73285fd068b9c4429",
+          "type": "CONFIGURED_WITH",
+          "status": "published",
+          "source": "M",
+          "target": "A",
+          "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+          "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+          "conditions": {
+            "revision": "R3"
+          },
+          "matched": {
+            "model": "M"
+          },
+          "ontology_version": "v1",
+          "published_ontology_version": "v1",
+          "evidence_ids": [
+            "ev-d5c9e921158467b647b251e6"
+          ],
+          "reason": "condition_conflict",
+          "conflicts": [
+            {
+              "field": "revision",
+              "expected": "R3",
+              "actual": "R2"
+            }
+          ],
+          "missing_fields": []
+        }
+      ],
+      "calls": [
+        {
+          "tool": "search_faultcase",
+          "status": "ok",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "tool": "query_graph",
+          "status": "pending",
+          "evidence_ids": [
+            "ev-8b93ae725aa08690a79aa336",
+            "ev-c0bb0181fbd72b0c149b4672",
+            "ev-d5c9e921158467b647b251e6",
+            "ev-e1b47e5b1c5a721e47404f3e",
+            "ev-fac722acb21dfe06b00ed00a"
+          ]
+        },
+        {
+          "tool": "search_documents",
+          "status": "not_found",
+          "evidence_ids": []
+        }
+      ]
+    },
+    {
+      "case": "test-02",
+      "inputs": {
+        "device": "七号柜",
+        "candidate": "B",
+        "symptom": "温升告警",
+        "facts": {
+          "environment": "dry",
+          "scenario": "fixture",
+          "records_complete": true
+        },
+        "standard": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        }
+      },
+      "status": "supported",
+      "missing_fields": [],
+      "hops": 3,
+      "excluded": [
+        {
+          "relation_id": "rel-89a76cc73285fd068b9c4429",
+          "type": "CONFIGURED_WITH",
+          "status": "published",
+          "source": "M",
+          "target": "A",
+          "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+          "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+          "conditions": {
+            "revision": "R3"
+          },
+          "matched": {
+            "model": "M"
+          },
+          "ontology_version": "v2",
+          "published_ontology_version": "v1",
+          "evidence_ids": [
+            "ev-d5c9e921158467b647b251e6"
+          ],
+          "reason": "condition_conflict",
+          "conflicts": [
+            {
+              "field": "revision",
+              "expected": "R3",
+              "actual": "R2"
+            }
+          ],
+          "missing_fields": []
+        }
+      ],
+      "calls": [
+        {
+          "tool": "search_faultcase",
+          "status": "ok",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "tool": "query_graph",
+          "status": "ok",
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23",
+            "ev-8b93ae725aa08690a79aa336",
+            "ev-c0bb0181fbd72b0c149b4672",
+            "ev-d5c9e921158467b647b251e6",
+            "ev-e1b47e5b1c5a721e47404f3e",
+            "ev-fac722acb21dfe06b00ed00a"
+          ]
+        },
+        {
+          "tool": "check_standard",
+          "status": "applicable",
+          "evidence_ids": [
+            "ev-d2d6ec54bdd4542c9b88a9ce"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "test-03",
+      "inputs": {
+        "device": "P-08",
+        "candidate": "B",
+        "symptom": "温升告警",
+        "facts": {
+          "environment": "dry",
+          "scenario": "fixture",
+          "records_complete": true
+        },
+        "standard": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        }
+      },
+      "status": "conflict",
+      "missing_fields": [],
+      "hops": 2,
+      "excluded": [
+        {
+          "relation_id": "rel-388538e067ae5859a7c5f1a3",
+          "type": "CONFIGURED_WITH",
+          "status": "published",
+          "source": "M",
+          "target": "A",
+          "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+          "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+          "conditions": {
+            "revision": "R2"
+          },
+          "matched": {
+            "model": "M"
+          },
+          "ontology_version": "v2",
+          "published_ontology_version": "v1",
+          "evidence_ids": [
+            "ev-c0bb0181fbd72b0c149b4672"
+          ],
+          "reason": "condition_conflict",
+          "conflicts": [
+            {
+              "field": "revision",
+              "expected": "R2",
+              "actual": "R3"
+            }
+          ],
+          "missing_fields": []
+        },
+        {
+          "relation_id": "rel-f3517229b65e525a36cb2896",
+          "type": "CONDITIONAL_ALTERNATIVE",
+          "status": "published",
+          "source": "A",
+          "target": "B",
+          "source_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+          "target_entity_id": "ent-ddae3425c0538b3eae298f19",
+          "conditions": {
+            "environment": "dry",
+            "model": "M",
+            "revision": "R2"
+          },
+          "matched": {
+            "environment": "dry",
+            "model": "M"
+          },
+          "ontology_version": "v2",
+          "published_ontology_version": "v2",
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23"
+          ],
+          "reason": "condition_conflict",
+          "conflicts": [
+            {
+              "field": "revision",
+              "expected": "R2",
+              "actual": "R3"
+            }
+          ],
+          "missing_fields": []
+        }
+      ],
+      "calls": [
+        {
+          "tool": "search_faultcase",
+          "status": "ok",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "tool": "query_graph",
+          "status": "conflict",
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23",
+            "ev-60416d9d8e0eb68fa996c5a9",
+            "ev-b0671e033756696bcd0db4d9",
+            "ev-c0bb0181fbd72b0c149b4672",
+            "ev-cc6623664550cdaa2773ef31",
+            "ev-d5c9e921158467b647b251e6"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "test-04",
+      "inputs": {
+        "device": "P-09",
+        "candidate": "B",
+        "symptom": "温升告警",
+        "facts": {
+          "environment": "dry",
+          "scenario": "fixture",
+          "records_complete": true
+        },
+        "standard": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        }
+      },
+      "status": "pending",
+      "missing_fields": [
+        "revision"
+      ],
+      "hops": 0,
+      "excluded": [],
+      "calls": [
+        {
+          "tool": "search_faultcase",
+          "status": "ok",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "tool": "query_graph",
+          "status": "pending",
+          "evidence_ids": [
+            "ev-f8d61d9695b7a9088bab4c96",
+            "ev-b88012155e10bfcb9ed5aa3d"
+          ]
+        },
+        {
+          "tool": "search_documents",
+          "status": "not_found",
+          "evidence_ids": []
+        }
+      ]
+    },
+    {
+      "case": "test-05",
+      "inputs": {
+        "device": "P-07",
+        "candidate": "B",
+        "symptom": "温升告警",
+        "facts": {
+          "environment": null,
+          "scenario": "fixture",
+          "records_complete": true
+        },
+        "standard": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        }
+      },
+      "status": "pending",
+      "missing_fields": [
+        "environment"
+      ],
+      "hops": 2,
+      "excluded": [
+        {
+          "relation_id": "rel-89a76cc73285fd068b9c4429",
+          "type": "CONFIGURED_WITH",
+          "status": "published",
+          "source": "M",
+          "target": "A",
+          "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+          "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+          "conditions": {
+            "revision": "R3"
+          },
+          "matched": {
+            "model": "M"
+          },
+          "ontology_version": "v2",
+          "published_ontology_version": "v1",
+          "evidence_ids": [
+            "ev-d5c9e921158467b647b251e6"
+          ],
+          "reason": "condition_conflict",
+          "conflicts": [
+            {
+              "field": "revision",
+              "expected": "R3",
+              "actual": "R2"
+            }
+          ],
+          "missing_fields": []
+        },
+        {
+          "relation_id": "rel-f3517229b65e525a36cb2896",
+          "type": "CONDITIONAL_ALTERNATIVE",
+          "status": "published",
+          "source": "A",
+          "target": "B",
+          "source_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+          "target_entity_id": "ent-ddae3425c0538b3eae298f19",
+          "conditions": {
+            "environment": "dry",
+            "model": "M",
+            "revision": "R2"
+          },
+          "matched": {
+            "model": "M",
+            "revision": "R2"
+          },
+          "ontology_version": "v2",
+          "published_ontology_version": "v2",
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23"
+          ],
+          "reason": "missing_condition",
+          "conflicts": [],
+          "missing_fields": [
+            "environment"
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "tool": "search_faultcase",
+          "status": "ok",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "tool": "query_graph",
+          "status": "pending",
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23",
+            "ev-8b93ae725aa08690a79aa336",
+            "ev-c0bb0181fbd72b0c149b4672",
+            "ev-d5c9e921158467b647b251e6",
+            "ev-e1b47e5b1c5a721e47404f3e",
+            "ev-fac722acb21dfe06b00ed00a"
+          ]
+        },
+        {
+          "tool": "search_documents",
+          "status": "not_found",
+          "evidence_ids": []
+        }
+      ]
+    },
+    {
+      "case": "test-06",
+      "inputs": {
+        "device": "P-07",
+        "candidate": "B",
+        "symptom": "温升告警",
+        "facts": {
+          "environment": "dry",
+          "scenario": "fixture",
+          "records_complete": false
+        },
+        "standard": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        }
+      },
+      "status": "conflict",
+      "missing_fields": [],
+      "hops": 3,
+      "excluded": [
+        {
+          "relation_id": "rel-89a76cc73285fd068b9c4429",
+          "type": "CONFIGURED_WITH",
+          "status": "published",
+          "source": "M",
+          "target": "A",
+          "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+          "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+          "conditions": {
+            "revision": "R3"
+          },
+          "matched": {
+            "model": "M"
+          },
+          "ontology_version": "v2",
+          "published_ontology_version": "v1",
+          "evidence_ids": [
+            "ev-d5c9e921158467b647b251e6"
+          ],
+          "reason": "condition_conflict",
+          "conflicts": [
+            {
+              "field": "revision",
+              "expected": "R3",
+              "actual": "R2"
+            }
+          ],
+          "missing_fields": []
+        }
+      ],
+      "calls": [
+        {
+          "tool": "search_faultcase",
+          "status": "ok",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "tool": "query_graph",
+          "status": "ok",
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23",
+            "ev-8b93ae725aa08690a79aa336",
+            "ev-c0bb0181fbd72b0c149b4672",
+            "ev-d5c9e921158467b647b251e6",
+            "ev-e1b47e5b1c5a721e47404f3e",
+            "ev-fac722acb21dfe06b00ed00a"
+          ]
+        },
+        {
+          "tool": "check_standard",
+          "status": "conflict",
+          "evidence_ids": [
+            "ev-d2d6ec54bdd4542c9b88a9ce"
+          ]
+        }
+      ]
+    }
+  ]
+}
