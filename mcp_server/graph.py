@@ -99,7 +99,8 @@ def validate(ctx, result, params, index):
     if ctx.role == "reader":
         paths = data["paths"]
         require(isinstance(paths, list) and isinstance(data["excluded"], list))
-        require(isinstance(data["ontology_version"], str) and data["ontology_version"].strip())
+        if status == "ok" or data["ontology_version"] is not None:
+            require(isinstance(data["ontology_version"], str) and data["ontology_version"].strip())
         require(bool(paths) == (status == "ok"))
         for path in paths:
             require(isinstance(path, list) and 1 <= len(path) <= params["max_hops"])

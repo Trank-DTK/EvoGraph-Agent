@@ -38,3 +38,5 @@ powershell.exe -NoProfile -File scripts/read_plate.ps1 -Image examples/fixture/p
 C 组离线流程仍可独立运行。MCP 集成请使用 Python 3.11 和 requirements.txt 中的依赖。
 
 [A 组维修核验 Skill、图谱接口与复跑](docs/review.md) · [可核对的两份脱敏轨迹](docs/review-traces.json)
+
+[Nexent 调用 B1 单跳图谱并回查 N2 的实测记录与复跑](docs/a2-b1.md)
