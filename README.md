@@ -1,6 +1,6 @@
 # EvoGraph-Agent
 
-[任务分工](docs/planning/README.md) · [三组接口](docs/planning/interfaces.md) · [B1 图谱存储](docs/b1-neo4j.md) · [B2 本体演化与审核](docs/b2-ontology.md)
+[任务分工](docs/planning/README.md) · [三组接口](docs/planning/interfaces.md) · [B1 图谱存储](docs/b1-neo4j.md) · [B2 本体演化与审核](docs/b2-ontology.md) · [B3 多跳查询与复跑](docs/b3-graphrag.md)
 
 ## C 组数据与知识工程 v0.3.0
 
@@ -29,4 +29,6 @@ powershell.exe -NoProfile -File scripts/read_plate.ps1 -Image examples/fixture/p
 
 ## 三组联调
 
-见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。C 组的本地预核验可独立运行。B1 的 `graph_reasoning/` 提供 Neo4j 快照导入和来源回查。B2 的 `evolution/` 提供本体归纳、独立审核与版本发布，附[知识演化 Skill](skills/knowledge-evolution/SKILL.md)。Nexent、MCP 和多跳推理另行联调。仓库未包含私有船舶资料。
+见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。C 组的本地预核验可独立运行。B1 的 `graph_reasoning/` 提供 Neo4j 快照导入和来源回查。B2 的 `evolution/` 提供本体归纳、独立审核与版本发布，附[知识演化 Skill](skills/knowledge-evolution/SKILL.md)。
+
+B3 的 `GraphTools.query_graph` 查询已发布的有向路径，逐条返回证据和条件。A2 可先对照[公开查询与六组模拟结果](docs/run/b3-graph.json)，再按[复跑说明](docs/b3-graphrag.md)接入 MCP 和 Nexent。平台联调待验证。仓库未包含私有船舶资料。
