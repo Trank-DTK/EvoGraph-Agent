@@ -1,0 +1,44 @@
+{
+    "engine":  "Windows.Media.Ocr/en-US",
+    "image_sha256":  "0b4dc8b2c6a2f7abf9f27b7f60ff9233c87b8d814ef146e41cb3df9cccc63c76",
+    "width":  820,
+    "height":  354,
+    "lines":  [
+                  {
+                      "text":  "TEST PLATE",
+                      "box":  [
+                                  45,
+                                  22,
+                                  281,
+                                  49
+                              ]
+                  },
+                  {
+                      "text":  "DEVICE P-e8",
+                      "box":  [
+                                  49,
+                                  107,
+                                  310,
+                                  134
+                              ]
+                  },
+                  {
+                      "text":  "MODEL m",
+                      "box":  [
+                                  48,
+                                  188,
+                                  215,
+                                  215
+                              ]
+                  },
+                  {
+                      "text":  "REV R3",
+                      "box":  [
+                                  50,
+                                  270,
+                                  189,
+                                  297
+                              ]
+                  }
+              ]
+}

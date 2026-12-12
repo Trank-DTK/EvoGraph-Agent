@@ -1,0 +1,81 @@
+{
+  "case": "public-04",
+  "dataset": "public",
+  "tool": "search_faultcase",
+  "inputs": {
+    "device": "Argo Commodore"
+  },
+  "active_versions": {
+    "N1": "extract-1",
+    "N2": "extract-1",
+    "N3": "extract-1",
+    "S1": "2024-10-01"
+  },
+  "expected": "ok",
+  "expected_missing": [],
+  "expected_hops": null,
+  "actual": "ok",
+  "passed": true,
+  "checks": [
+    {
+      "claim": "右舷起动系统短路",
+      "asset_id": "N3",
+      "field": "fault",
+      "expected": "右舷推进发动机电气起动系统短路",
+      "evidence_ids": [
+        "ev-1fe411cc8408896af7a3654c"
+      ],
+      "covered": true
+    }
+  ],
+  "output": {
+    "status": "ok",
+    "data": [
+      {
+        "fields": {
+          "device": "ARGO-START",
+          "symptom": "1994 年 12 月 3 日，Argo Commodore 小型客船机舱起火。",
+          "fault": "右舷推进发动机电气起动系统短路",
+          "cause": "NTSB 将可能原因归于电磁开关端子与壳体间的绝缘件失效。",
+          "reference": "NTSB DCA95MM014 / What Happened 与 What We Found"
+        },
+        "similarities": [
+          "device"
+        ],
+        "differences": {},
+        "evidence_ids": [
+          "ev-1fe411cc8408896af7a3654c"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-1fe411cc8408896af7a3654c",
+        "dataset": "public",
+        "asset_id": "N3",
+        "asset_version": "extract-1",
+        "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA95MM014.aspx",
+        "modality": "text",
+        "role": "fault",
+        "locator": {
+          "section": "Argo Commodore 右舷推进发动机起动系统事故",
+          "line_start": 1,
+          "line_end": 7
+        },
+        "excerpt": "# Argo Commodore 右舷推进发动机起动系统事故\n设备编号：ARGO-START\n现象：1994 年 12 月 3 日，Argo Commodore 小型客船机舱起火。\n故障：右舷推进发动机电气起动系统短路\n原因：NTSB 将可能原因归于电磁开关端子与壳体间的绝缘件失效。\n出处：NTSB DCA95MM014 / What Happened 与 What We Found\n原文：a short circuit in the electrical starting system for the starboard propulsion engine",
+        "fields": {
+          "device": "ARGO-START",
+          "symptom": "1994 年 12 月 3 日，Argo Commodore 小型客船机舱起火。",
+          "fault": "右舷推进发动机电气起动系统短路",
+          "cause": "NTSB 将可能原因归于电磁开关端子与壳体间的绝缘件失效。",
+          "reference": "NTSB DCA95MM014 / What Happened 与 What We Found"
+        },
+        "review_status": "source_checked"
+      }
+    ],
+    "warnings": [
+      "历史记录仅用于召回，不能证明本次适配"
+    ],
+    "missing_fields": []
+  }
+}

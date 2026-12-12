@@ -1,0 +1,20 @@
+{
+  "dataset": "public",
+  "aliases": "public.json#/aliases",
+  "asset_ids": [
+    "N1",
+    "N2",
+    "N3",
+    "S1"
+  ],
+  "relations": [
+    "HAS_MODEL",
+    "CONFIGURED_WITH",
+    "CONDITIONAL_ALTERNATIVE"
+  ],
+  "max_hops": 3,
+  "max_retries": 1,
+  "standard_id": "46 CFR",
+  "version": "2024-10-01",
+  "item": "nameplate"
+}

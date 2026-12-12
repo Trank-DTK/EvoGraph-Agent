@@ -1,0 +1,922 @@
+{
+  "schema": "evograph-c/0.3",
+  "dataset": "fixture",
+  "active_versions": {
+    "D1": "1",
+    "D2": "1",
+    "D2-08": "1",
+    "D2-09": "1",
+    "D3": "1",
+    "D4": "1",
+    "D5": "T1"
+  },
+  "aliases": {
+    "P-07": [
+      "七号柜",
+      "P07"
+    ],
+    "P-08": [
+      "八号柜"
+    ],
+    "P-09": [
+      "九号柜"
+    ]
+  },
+  "assets": [
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://D1.md",
+      "review_note": "项目自制的确定性测试输入。",
+      "asset_id": "D1",
+      "file": "D1.md",
+      "role": "fault",
+      "modality": "text",
+      "content_hash": "3a5fbc2989259f2f90c70bb9310b7b31324a6ca23b31bd6681d75fbaac7f2dd0"
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://plate-07.png",
+      "review_note": "对照测试原图校正 Windows OCR 编号和大小写。未在图片上出现的字段留空。",
+      "asset_id": "D2",
+      "file": "plate-07.png",
+      "role": "plate",
+      "ocr": "plate-07.ocr.json",
+      "caption": "虚构测试铭牌 07",
+      "reviewed_lines": {
+        "2": "DEVICE P-07",
+        "3": "MODEL M"
+      },
+      "modality": "image",
+      "content_hash": "84950dbd999b4a260588f082cd892b6e3ea429810631503378c50eb6ee4c999f",
+      "ocr_hash": "294f0a4bf4a2d0b75b9aae48f77cb507a65d4a409ac4082e2960dbb8da4b7950"
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://plate-08.png",
+      "review_note": "对照测试原图校正 Windows OCR 编号和大小写。未在图片上出现的字段留空。",
+      "asset_id": "D2-08",
+      "file": "plate-08.png",
+      "role": "plate",
+      "ocr": "plate-08.ocr.json",
+      "caption": "虚构测试铭牌 08",
+      "reviewed_lines": {
+        "2": "DEVICE P-08",
+        "3": "MODEL M"
+      },
+      "modality": "image",
+      "content_hash": "0b4dc8b2c6a2f7abf9f27b7f60ff9233c87b8d814ef146e41cb3df9cccc63c76",
+      "ocr_hash": "8f88b4b9547fa5f61249e68250ad8e8e57b95df65fbb35056f9c7c960d51e5aa"
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://plate-09.png",
+      "review_note": "对照测试原图校正 Windows OCR 编号和大小写。未在图片上出现的字段留空。",
+      "asset_id": "D2-09",
+      "file": "plate-09.png",
+      "role": "plate",
+      "ocr": "plate-09.ocr.json",
+      "caption": "虚构测试铭牌 09",
+      "reviewed_lines": {
+        "2": "DEVICE P-09",
+        "3": "MODEL M"
+      },
+      "modality": "image",
+      "content_hash": "50f8c38eb5c83791242834d6066a19d8bd0641941784ce31468f1dad3c1fea4c",
+      "ocr_hash": "feec415da5e1d4063378f49406f9fd53be2c61a2b1a431b705ca045158f9c783"
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://D3.csv",
+      "review_note": "项目自制的确定性测试输入。",
+      "asset_id": "D3",
+      "file": "D3.csv",
+      "role": "configuration",
+      "modality": "table",
+      "content_hash": "218a68541640c8f3262d06167f58759a4090ece517daa8500901ff02ea403971"
+    },
+    {
+      "version": "T1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://D5.json",
+      "review_note": "项目自制的确定性测试输入。",
+      "asset_id": "D5",
+      "file": "D5.json",
+      "role": "standard",
+      "modality": "text",
+      "content_hash": "1a460a1f5c2585413074656f3267f9fbf9524ae972bc10ab5180993c8ccaaab6"
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://D4.csv",
+      "review_note": "项目自制的确定性测试输入。",
+      "asset_id": "D4",
+      "file": "D4.csv",
+      "role": "fitment",
+      "modality": "table",
+      "content_hash": "1cd4483c04ce467f7c091801ab2872d3647493b188dc8884be26e8015ebe3cbb"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev-da0cb0499c086f9f45e476ff",
+      "dataset": "fixture",
+      "asset_id": "D1",
+      "asset_version": "1",
+      "source_uri": "fixture://D1.md",
+      "modality": "text",
+      "role": "fault",
+      "locator": {
+        "section": "模拟历史工单 H-01",
+        "line_start": 1,
+        "line_end": 9
+      },
+      "excerpt": "# 模拟历史工单 H-01\n设备编号：P-01\n型号：M\n修订版：R1\n现象：配电柜温升告警\n故障：告警重复出现\n原因：未确认\n措施：历史记录使用 B，仅用于模拟召回\n候选件：B",
+      "fields": {
+        "device": "P-01",
+        "model": "M",
+        "revision": "R1",
+        "symptom": "配电柜温升告警",
+        "fault": "告警重复出现",
+        "cause": "未确认",
+        "action": "历史记录使用 B，仅用于模拟召回",
+        "candidate": "B"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-586fbd347775dabf7320cdab",
+      "dataset": "fixture",
+      "asset_id": "D2",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-07.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          45,
+          22,
+          281,
+          49
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 1,
+        "caption": "虚构测试铭牌 07",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "TEST PLATE"
+      },
+      "excerpt": "TEST PLATE",
+      "fields": {},
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-e1b47e5b1c5a721e47404f3e",
+      "dataset": "fixture",
+      "asset_id": "D2",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-07.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          49,
+          107,
+          310,
+          134
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 2,
+        "caption": "虚构测试铭牌 07",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "DEVICE P-e7",
+        "corrected": "DEVICE P-07"
+      },
+      "excerpt": "DEVICE P-07",
+      "fields": {
+        "device": "P-07"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-8b93ae725aa08690a79aa336",
+      "dataset": "fixture",
+      "asset_id": "D2",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-07.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          48,
+          188,
+          215,
+          215
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 3,
+        "caption": "虚构测试铭牌 07",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "MODEL m",
+        "corrected": "MODEL M"
+      },
+      "excerpt": "MODEL M",
+      "fields": {
+        "model": "M"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-fac722acb21dfe06b00ed00a",
+      "dataset": "fixture",
+      "asset_id": "D2",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-07.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          50,
+          270,
+          189,
+          297
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 4,
+        "caption": "虚构测试铭牌 07",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "REV R2"
+      },
+      "excerpt": "REV R2",
+      "fields": {
+        "revision": "R2"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-c69fb476c5b5fe167faf3ebb",
+      "dataset": "fixture",
+      "asset_id": "D2-08",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-08.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          45,
+          22,
+          281,
+          49
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 1,
+        "caption": "虚构测试铭牌 08",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "TEST PLATE"
+      },
+      "excerpt": "TEST PLATE",
+      "fields": {},
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-60416d9d8e0eb68fa996c5a9",
+      "dataset": "fixture",
+      "asset_id": "D2-08",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-08.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          49,
+          107,
+          310,
+          134
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 2,
+        "caption": "虚构测试铭牌 08",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "DEVICE P-e8",
+        "corrected": "DEVICE P-08"
+      },
+      "excerpt": "DEVICE P-08",
+      "fields": {
+        "device": "P-08"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-b0671e033756696bcd0db4d9",
+      "dataset": "fixture",
+      "asset_id": "D2-08",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-08.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          48,
+          188,
+          215,
+          215
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 3,
+        "caption": "虚构测试铭牌 08",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "MODEL m",
+        "corrected": "MODEL M"
+      },
+      "excerpt": "MODEL M",
+      "fields": {
+        "model": "M"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-cc6623664550cdaa2773ef31",
+      "dataset": "fixture",
+      "asset_id": "D2-08",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-08.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          50,
+          270,
+          189,
+          297
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 4,
+        "caption": "虚构测试铭牌 08",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "REV R3"
+      },
+      "excerpt": "REV R3",
+      "fields": {
+        "revision": "R3"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-1a42bcc0f586a06dc013c719",
+      "dataset": "fixture",
+      "asset_id": "D2-09",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-09.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          45,
+          22,
+          281,
+          49
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 1,
+        "caption": "虚构测试铭牌 09",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "TEST PLATE"
+      },
+      "excerpt": "TEST PLATE",
+      "fields": {},
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-f8d61d9695b7a9088bab4c96",
+      "dataset": "fixture",
+      "asset_id": "D2-09",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-09.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          49,
+          107,
+          310,
+          134
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 2,
+        "caption": "虚构测试铭牌 09",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "DEVICE P-eg",
+        "corrected": "DEVICE P-09"
+      },
+      "excerpt": "DEVICE P-09",
+      "fields": {
+        "device": "P-09"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-b88012155e10bfcb9ed5aa3d",
+      "dataset": "fixture",
+      "asset_id": "D2-09",
+      "asset_version": "1",
+      "source_uri": "fixture://plate-09.png",
+      "modality": "image",
+      "role": "plate",
+      "locator": {
+        "box": [
+          48,
+          188,
+          215,
+          215
+        ],
+        "image_size": [
+          820,
+          354
+        ],
+        "line": 3,
+        "caption": "虚构测试铭牌 09",
+        "engine": "Windows.Media.Ocr/en-US",
+        "ocr_text": "MODEL m",
+        "corrected": "MODEL M"
+      },
+      "excerpt": "MODEL M",
+      "fields": {
+        "model": "M"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-c0bb0181fbd72b0c149b4672",
+      "dataset": "fixture",
+      "asset_id": "D3",
+      "asset_version": "1",
+      "source_uri": "fixture://D3.csv",
+      "modality": "table",
+      "role": "configuration",
+      "locator": {
+        "row": 2,
+        "columns": {
+          "型号": "A2",
+          "修订版": "B2",
+          "原件": "C2",
+          "数量": "D2",
+          "单位": "E2",
+          "脚注": "F2"
+        },
+        "cells": {
+          "型号": "M",
+          "修订版": "R2",
+          "原件": "A",
+          "数量": "1",
+          "单位": "件",
+          "脚注": "仅示例版本 R2"
+        }
+      },
+      "excerpt": "型号=M | 修订版=R2 | 原件=A | 数量=1 | 单位=件 | 脚注=仅示例版本 R2",
+      "fields": {
+        "model": "M",
+        "revision": "R2",
+        "part": "A",
+        "quantity": "1",
+        "unit": "件",
+        "footnote": "仅示例版本 R2"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-d5c9e921158467b647b251e6",
+      "dataset": "fixture",
+      "asset_id": "D3",
+      "asset_version": "1",
+      "source_uri": "fixture://D3.csv",
+      "modality": "table",
+      "role": "configuration",
+      "locator": {
+        "row": 3,
+        "columns": {
+          "型号": "A3",
+          "修订版": "B3",
+          "原件": "C3",
+          "数量": "D3",
+          "单位": "E3",
+          "脚注": "F3"
+        },
+        "cells": {
+          "型号": "M",
+          "修订版": "R3",
+          "原件": "A",
+          "数量": "1",
+          "单位": "件",
+          "脚注": "仅示例版本 R3"
+        }
+      },
+      "excerpt": "型号=M | 修订版=R3 | 原件=A | 数量=1 | 单位=件 | 脚注=仅示例版本 R3",
+      "fields": {
+        "model": "M",
+        "revision": "R3",
+        "part": "A",
+        "quantity": "1",
+        "unit": "件",
+        "footnote": "仅示例版本 R3"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-5a0ed362942bc9eb88192fb0",
+      "dataset": "fixture",
+      "asset_id": "D3",
+      "asset_version": "1",
+      "source_uri": "fixture://D3.csv",
+      "modality": "table",
+      "role": "configuration",
+      "locator": {
+        "row": 4,
+        "columns": {
+          "型号": "A4",
+          "修订版": "B4",
+          "原件": "C4",
+          "数量": "D4",
+          "单位": "E4",
+          "脚注": "F4"
+        },
+        "cells": {
+          "型号": "M2",
+          "修订版": "R2",
+          "原件": "C",
+          "数量": "1",
+          "单位": "件",
+          "脚注": "不同型号不得合并"
+        }
+      },
+      "excerpt": "型号=M2 | 修订版=R2 | 原件=C | 数量=1 | 单位=件 | 脚注=不同型号不得合并",
+      "fields": {
+        "model": "M2",
+        "revision": "R2",
+        "part": "C",
+        "quantity": "1",
+        "unit": "件",
+        "footnote": "不同型号不得合并"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-d2d6ec54bdd4542c9b88a9ce",
+      "dataset": "fixture",
+      "asset_id": "D5",
+      "asset_version": "T1",
+      "source_uri": "fixture://D5.json",
+      "modality": "text",
+      "role": "standard",
+      "locator": {
+        "json_pointer": "/0",
+        "clause": "1"
+      },
+      "excerpt": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。",
+      "fields": {
+        "issuer": "项目测试夹具",
+        "standard_id": "TEST-01",
+        "title": "模拟候选件资料复核规则（虚构）",
+        "version": "T1",
+        "clause": "1",
+        "object_type": "Switchboard",
+        "item": "candidate_review",
+        "scope": {
+          "scenario": "fixture"
+        },
+        "requires": {
+          "records_complete": true
+        },
+        "text": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。"
+      },
+      "review_status": "fixture_checked"
+    },
+    {
+      "evidence_id": "ev-26f619b286145a88afeb3b23",
+      "dataset": "fixture",
+      "asset_id": "D4",
+      "asset_version": "1",
+      "source_uri": "fixture://D4.csv",
+      "modality": "table",
+      "role": "fitment",
+      "locator": {
+        "row": 2,
+        "columns": {
+          "原件": "A2",
+          "候选件": "B2",
+          "型号": "C2",
+          "修订版": "D2",
+          "条件": "E2",
+          "脚注": "F2"
+        },
+        "cells": {
+          "原件": "A",
+          "候选件": "B",
+          "型号": "M",
+          "修订版": "R2",
+          "条件": "environment=dry",
+          "脚注": "只允许按原件到候选件方向核对"
+        }
+      },
+      "excerpt": "原件=A | 候选件=B | 型号=M | 修订版=R2 | 条件=environment=dry | 脚注=只允许按原件到候选件方向核对",
+      "fields": {
+        "part": "A",
+        "candidate": "B",
+        "model": "M",
+        "revision": "R2",
+        "restrictions": "environment=dry",
+        "footnote": "只允许按原件到候选件方向核对",
+        "conditions": {
+          "environment": "dry"
+        }
+      },
+      "review_status": "fixture_checked"
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "ent-22c7c04f67b7f265ddd8cc42",
+      "type": "Device",
+      "name": "P-01",
+      "aliases": [],
+      "properties": {},
+      "evidence_ids": [
+        "ev-da0cb0499c086f9f45e476ff"
+      ]
+    },
+    {
+      "entity_id": "ent-dcca8018e94bf5bf3758c5c7",
+      "type": "FaultCase",
+      "name": "D1",
+      "aliases": [],
+      "properties": {
+        "location": {
+          "section": "模拟历史工单 H-01",
+          "line_start": 1,
+          "line_end": 9
+        }
+      },
+      "evidence_ids": [
+        "ev-da0cb0499c086f9f45e476ff"
+      ]
+    },
+    {
+      "entity_id": "ent-ddae3425c0538b3eae298f19",
+      "type": "Part",
+      "name": "B",
+      "aliases": [],
+      "properties": {},
+      "evidence_ids": [
+        "ev-26f619b286145a88afeb3b23",
+        "ev-da0cb0499c086f9f45e476ff"
+      ]
+    },
+    {
+      "entity_id": "ent-e3158b70cc0ed170306b9ce3",
+      "type": "Model",
+      "name": "M",
+      "aliases": [],
+      "properties": {},
+      "evidence_ids": [
+        "ev-8b93ae725aa08690a79aa336",
+        "ev-b0671e033756696bcd0db4d9",
+        "ev-c0bb0181fbd72b0c149b4672",
+        "ev-d5c9e921158467b647b251e6"
+      ]
+    },
+    {
+      "entity_id": "ent-a1ad0a61adff32f187b6ff77",
+      "type": "Part",
+      "name": "A",
+      "aliases": [],
+      "properties": {},
+      "evidence_ids": [
+        "ev-26f619b286145a88afeb3b23",
+        "ev-c0bb0181fbd72b0c149b4672",
+        "ev-d5c9e921158467b647b251e6"
+      ]
+    },
+    {
+      "entity_id": "ent-2afbb220a835de73c204b5f8",
+      "type": "Model",
+      "name": "M2",
+      "aliases": [],
+      "properties": {},
+      "evidence_ids": [
+        "ev-5a0ed362942bc9eb88192fb0"
+      ]
+    },
+    {
+      "entity_id": "ent-15e12271479ce7c958e14c8f",
+      "type": "Part",
+      "name": "C",
+      "aliases": [],
+      "properties": {},
+      "evidence_ids": [
+        "ev-5a0ed362942bc9eb88192fb0"
+      ]
+    },
+    {
+      "entity_id": "ent-2dca4c4a4989183f6a2c53f7",
+      "type": "Device",
+      "name": "P-07",
+      "aliases": [
+        "P07",
+        "七号柜"
+      ],
+      "properties": {},
+      "evidence_ids": [
+        "ev-e1b47e5b1c5a721e47404f3e"
+      ]
+    },
+    {
+      "entity_id": "ent-5824cd4303c379c7bf6b8cde",
+      "type": "Device",
+      "name": "P-08",
+      "aliases": [
+        "八号柜"
+      ],
+      "properties": {},
+      "evidence_ids": [
+        "ev-60416d9d8e0eb68fa996c5a9"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "relation_id": "rel-a92cdeaa29eedc2e35e045b2",
+      "type": "HAS_HISTORY",
+      "source_entity_id": "ent-22c7c04f67b7f265ddd8cc42",
+      "target_entity_id": "ent-dcca8018e94bf5bf3758c5c7",
+      "conditions": {},
+      "evidence_ids": [
+        "ev-da0cb0499c086f9f45e476ff"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-08438bef35b5537b27a7b8fa",
+      "type": "HISTORICAL_PART",
+      "source_entity_id": "ent-dcca8018e94bf5bf3758c5c7",
+      "target_entity_id": "ent-ddae3425c0538b3eae298f19",
+      "conditions": {},
+      "evidence_ids": [
+        "ev-da0cb0499c086f9f45e476ff"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-388538e067ae5859a7c5f1a3",
+      "type": "CONFIGURED_WITH",
+      "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+      "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+      "conditions": {
+        "revision": "R2"
+      },
+      "evidence_ids": [
+        "ev-c0bb0181fbd72b0c149b4672"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-89a76cc73285fd068b9c4429",
+      "type": "CONFIGURED_WITH",
+      "source_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+      "target_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+      "conditions": {
+        "revision": "R3"
+      },
+      "evidence_ids": [
+        "ev-d5c9e921158467b647b251e6"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-71316da04ebd887c2fc9a56b",
+      "type": "CONFIGURED_WITH",
+      "source_entity_id": "ent-2afbb220a835de73c204b5f8",
+      "target_entity_id": "ent-15e12271479ce7c958e14c8f",
+      "conditions": {
+        "revision": "R2"
+      },
+      "evidence_ids": [
+        "ev-5a0ed362942bc9eb88192fb0"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-f3517229b65e525a36cb2896",
+      "type": "CONDITIONAL_ALTERNATIVE",
+      "source_entity_id": "ent-a1ad0a61adff32f187b6ff77",
+      "target_entity_id": "ent-ddae3425c0538b3eae298f19",
+      "conditions": {
+        "environment": "dry",
+        "model": "M",
+        "revision": "R2"
+      },
+      "evidence_ids": [
+        "ev-26f619b286145a88afeb3b23"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-a710ef6a9521317077f0151e",
+      "type": "HAS_MODEL",
+      "source_entity_id": "ent-2dca4c4a4989183f6a2c53f7",
+      "target_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+      "conditions": {
+        "revision": "R2"
+      },
+      "evidence_ids": [
+        "ev-8b93ae725aa08690a79aa336",
+        "ev-e1b47e5b1c5a721e47404f3e",
+        "ev-fac722acb21dfe06b00ed00a"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-128e623ceaa4aef894fe2894",
+      "type": "HAS_MODEL",
+      "source_entity_id": "ent-5824cd4303c379c7bf6b8cde",
+      "target_entity_id": "ent-e3158b70cc0ed170306b9ce3",
+      "conditions": {
+        "revision": "R3"
+      },
+      "evidence_ids": [
+        "ev-60416d9d8e0eb68fa996c5a9",
+        "ev-b0671e033756696bcd0db4d9",
+        "ev-cc6623664550cdaa2773ef31"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    }
+  ],
+  "standard_mappings": [
+    {
+      "issuer": "项目测试夹具",
+      "standard_id": "TEST-01",
+      "title": "模拟候选件资料复核规则（虚构）",
+      "version": "T1",
+      "clause": "1",
+      "object_type": "Switchboard",
+      "item": "candidate_review",
+      "scope": {
+        "scenario": "fixture"
+      },
+      "requires": {
+        "records_complete": true
+      },
+      "text": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。",
+      "evidence_ids": [
+        "ev-d2d6ec54bdd4542c9b88a9ce"
+      ]
+    }
+  ]
+}

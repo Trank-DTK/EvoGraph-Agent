@@ -1,0 +1,14 @@
+[
+  {
+    "issuer": "项目测试夹具",
+    "standard_id": "TEST-01",
+    "title": "模拟候选件资料复核规则（虚构）",
+    "version": "T1",
+    "clause": "1",
+    "object_type": "Switchboard",
+    "item": "candidate_review",
+    "scope": {"scenario": "fixture"},
+    "requires": {"records_complete": true},
+    "text": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。"
+  }
+]

@@ -1,0 +1,446 @@
+{
+  "schema": "evograph-c/0.3",
+  "dataset": "public",
+  "active_versions": {
+    "N1": "extract-1",
+    "N2": "extract-1",
+    "N3": "extract-1",
+    "S1": "2024-10-01"
+  },
+  "aliases": {
+    "COL-MSB": [
+      "Columbia",
+      "哥伦比亚号主配电板"
+    ],
+    "ARGO-START": [
+      "Argo Commodore"
+    ]
+  },
+  "assets": [
+    {
+      "asset_id": "N1",
+      "file": "columbia.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA00MM030.aspx",
+      "origin": "DCA00MM030",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 公开调查材料核对的中文摘编，设备编号为项目内别名。",
+      "modality": "text",
+      "content_hash": "7e1ed4e42f862800a3856807fd2a3fd63aeeff4d51580c77b8997b5a4d540aa8"
+    },
+    {
+      "asset_id": "N2",
+      "file": "units.csv",
+      "role": "observation",
+      "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+      "origin": "NTSB/MAR-01/02",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 公开调查材料核对的中文摘编，设备编号为项目内别名。",
+      "modality": "table",
+      "content_hash": "b7cccf7034a2a17310fd7c138b5afd2b1757a8f913479373cd9130cb198f600e"
+    },
+    {
+      "asset_id": "N3",
+      "file": "argo.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA95MM014.aspx",
+      "origin": "DCA95MM014",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 公开调查材料核对的中文摘编，设备编号为项目内别名。",
+      "modality": "text",
+      "content_hash": "dbaed2b843d38eb344418317603e2430c4740f90ad7b39cd67eca4eba8eca6ae"
+    },
+    {
+      "asset_id": "S1",
+      "file": "clauses.json",
+      "role": "standard",
+      "version": "2024-10-01",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "核对 GovInfo 年度归档，未认定任何船舶适用。",
+      "source_uri": "https://www.govinfo.gov/content/pkg/CFR-2024-title46-vol4/xhtml/CFR-2024-title46-vol4-chapI-subchapJ.html",
+      "origin": "46 CFR, Vol. 4, Subpart 111.30",
+      "modality": "text",
+      "content_hash": "01dd95680ec8d9dca6fe472618ac7b38d0dd9d6f9764706067d83164e5314214"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev-924f4c2d565a5ab3cbf4dc8e",
+      "dataset": "public",
+      "asset_id": "N1",
+      "asset_version": "extract-1",
+      "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA00MM030.aspx",
+      "modality": "text",
+      "role": "fault",
+      "locator": {
+        "section": "Columbia 主配电板事故",
+        "line_start": 1,
+        "line_end": 7
+      },
+      "excerpt": "# Columbia 主配电板事故\n设备编号：COL-MSB\n现象：2000 年 6 月 6 日，Columbia 渡轮机舱控制室主配电板起火，船舶失去主推进和电力。\n故障：主配电板电弧起火\n原因：NTSB 指出配电板维护检查计划不充分，可能涉及连接故障或导电异物，具体起弧原因仍有不确定性。\n出处：NTSB DCA00MM030 / What Happened 与 What We Found\n原文：most likely due to a faulty connection or a conductive object",
+      "fields": {
+        "device": "COL-MSB",
+        "symptom": "2000 年 6 月 6 日，Columbia 渡轮机舱控制室主配电板起火，船舶失去主推进和电力。",
+        "fault": "主配电板电弧起火",
+        "cause": "NTSB 指出配电板维护检查计划不充分，可能涉及连接故障或导电异物，具体起弧原因仍有不确定性。",
+        "reference": "NTSB DCA00MM030 / What Happened 与 What We Found"
+      },
+      "review_status": "source_checked"
+    },
+    {
+      "evidence_id": "ev-2eb91e713bc77bd29a5d7bc4",
+      "dataset": "public",
+      "asset_id": "N2",
+      "asset_version": "extract-1",
+      "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+      "modality": "table",
+      "role": "observation",
+      "locator": {
+        "row": 2,
+        "columns": {
+          "设备编号": "A2",
+          "单元": "B2",
+          "记录": "C2",
+          "原页": "D2",
+          "图号": "E2",
+          "脚注": "F2"
+        },
+        "cells": {
+          "设备编号": "COL-MSB",
+          "单元": "10",
+          "记录": "配电板受损单元之一",
+          "原页": "17",
+          "图号": "6",
+          "脚注": "原报告第 20 页另有描述"
+        },
+        "page": 17,
+        "figure": "6"
+      },
+      "excerpt": "设备编号=COL-MSB | 单元=10 | 记录=配电板受损单元之一 | 原页=17 | 图号=6 | 脚注=原报告第 20 页另有描述",
+      "fields": {
+        "device": "COL-MSB",
+        "unit_id": "10",
+        "observation": "配电板受损单元之一",
+        "原页": "17",
+        "图号": "6",
+        "footnote": "原报告第 20 页另有描述"
+      },
+      "review_status": "source_checked"
+    },
+    {
+      "evidence_id": "ev-dff5ecc9b24d0fd71474d34a",
+      "dataset": "public",
+      "asset_id": "N2",
+      "asset_version": "extract-1",
+      "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+      "modality": "table",
+      "role": "observation",
+      "locator": {
+        "row": 3,
+        "columns": {
+          "设备编号": "A3",
+          "单元": "B3",
+          "记录": "C3",
+          "原页": "D3",
+          "图号": "E3",
+          "脚注": "F3"
+        },
+        "cells": {
+          "设备编号": "COL-MSB",
+          "单元": "12",
+          "记录": "配电板受损单元之一",
+          "原页": "17",
+          "图号": "6",
+          "脚注": "原报告第 18 页另有描述"
+        },
+        "page": 17,
+        "figure": "6"
+      },
+      "excerpt": "设备编号=COL-MSB | 单元=12 | 记录=配电板受损单元之一 | 原页=17 | 图号=6 | 脚注=原报告第 18 页另有描述",
+      "fields": {
+        "device": "COL-MSB",
+        "unit_id": "12",
+        "observation": "配电板受损单元之一",
+        "原页": "17",
+        "图号": "6",
+        "footnote": "原报告第 18 页另有描述"
+      },
+      "review_status": "source_checked"
+    },
+    {
+      "evidence_id": "ev-1fe411cc8408896af7a3654c",
+      "dataset": "public",
+      "asset_id": "N3",
+      "asset_version": "extract-1",
+      "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA95MM014.aspx",
+      "modality": "text",
+      "role": "fault",
+      "locator": {
+        "section": "Argo Commodore 右舷推进发动机起动系统事故",
+        "line_start": 1,
+        "line_end": 7
+      },
+      "excerpt": "# Argo Commodore 右舷推进发动机起动系统事故\n设备编号：ARGO-START\n现象：1994 年 12 月 3 日，Argo Commodore 小型客船机舱起火。\n故障：右舷推进发动机电气起动系统短路\n原因：NTSB 将可能原因归于电磁开关端子与壳体间的绝缘件失效。\n出处：NTSB DCA95MM014 / What Happened 与 What We Found\n原文：a short circuit in the electrical starting system for the starboard propulsion engine",
+      "fields": {
+        "device": "ARGO-START",
+        "symptom": "1994 年 12 月 3 日，Argo Commodore 小型客船机舱起火。",
+        "fault": "右舷推进发动机电气起动系统短路",
+        "cause": "NTSB 将可能原因归于电磁开关端子与壳体间的绝缘件失效。",
+        "reference": "NTSB DCA95MM014 / What Happened 与 What We Found"
+      },
+      "review_status": "source_checked"
+    },
+    {
+      "evidence_id": "ev-fd9dbf1f541d2a4aabb5f50c",
+      "dataset": "public",
+      "asset_id": "S1",
+      "asset_version": "2024-10-01",
+      "source_uri": "https://www.govinfo.gov/content/pkg/CFR-2024-title46-vol4/xhtml/CFR-2024-title46-vol4-chapI-subchapJ.html",
+      "modality": "text",
+      "role": "standard",
+      "locator": {
+        "json_pointer": "/0",
+        "clause": "111.30-15(a)"
+      },
+      "excerpt": "Each device must have a nameplate showing the device's function.",
+      "fields": {
+        "issuer": "U.S. Coast Guard, DHS",
+        "standard_id": "46 CFR",
+        "title": "Shipping, Subchapter J, Switchboards — Nameplates",
+        "version": "2024-10-01",
+        "clause": "111.30-15(a)",
+        "object_type": "SwitchboardDevice",
+        "also_applies_to": [
+          "SwitchboardBreaker"
+        ],
+        "item": "nameplate",
+        "scope": {
+          "subchapter_j_applicable": true
+        },
+        "requires": {
+          "function_shown": true
+        },
+        "text": "Each device must have a nameplate showing the device's function."
+      },
+      "review_status": "source_checked"
+    },
+    {
+      "evidence_id": "ev-aba30e8e83098de4a7b79512",
+      "dataset": "public",
+      "asset_id": "S1",
+      "asset_version": "2024-10-01",
+      "source_uri": "https://www.govinfo.gov/content/pkg/CFR-2024-title46-vol4/xhtml/CFR-2024-title46-vol4-chapI-subchapJ.html",
+      "modality": "text",
+      "role": "standard",
+      "locator": {
+        "json_pointer": "/1",
+        "clause": "111.30-15(b)"
+      },
+      "excerpt": "配电板断路器的铭牌应标明所供负载和断路器整定值。（团队摘要）",
+      "fields": {
+        "issuer": "U.S. Coast Guard, DHS",
+        "standard_id": "46 CFR",
+        "title": "Shipping, Subchapter J, Switchboards — Nameplates",
+        "version": "2024-10-01",
+        "clause": "111.30-15(b)",
+        "object_type": "SwitchboardBreaker",
+        "item": "nameplate",
+        "scope": {
+          "subchapter_j_applicable": true
+        },
+        "requires": {
+          "load_shown": true,
+          "setting_shown": true
+        },
+        "text": "配电板断路器的铭牌应标明所供负载和断路器整定值。（团队摘要）"
+      },
+      "review_status": "source_checked"
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "ent-77c671ef6cd3dcb34266761b",
+      "type": "Device",
+      "name": "COL-MSB",
+      "aliases": [
+        "COLUMBIA",
+        "哥伦比亚号主配电板"
+      ],
+      "properties": {},
+      "evidence_ids": [
+        "ev-2eb91e713bc77bd29a5d7bc4",
+        "ev-924f4c2d565a5ab3cbf4dc8e",
+        "ev-dff5ecc9b24d0fd71474d34a"
+      ]
+    },
+    {
+      "entity_id": "ent-b2043010b2e59614a603a5bd",
+      "type": "FaultCase",
+      "name": "N1",
+      "aliases": [],
+      "properties": {
+        "location": {
+          "section": "Columbia 主配电板事故",
+          "line_start": 1,
+          "line_end": 7
+        }
+      },
+      "evidence_ids": [
+        "ev-924f4c2d565a5ab3cbf4dc8e"
+      ]
+    },
+    {
+      "entity_id": "ent-7ccad4702027ac1d2d424473",
+      "type": "Unit",
+      "name": "10",
+      "aliases": [],
+      "properties": {
+        "device_id": "ent-77c671ef6cd3dcb34266761b"
+      },
+      "evidence_ids": [
+        "ev-2eb91e713bc77bd29a5d7bc4"
+      ]
+    },
+    {
+      "entity_id": "ent-b6e8d3e3bb273fb379cddfea",
+      "type": "Unit",
+      "name": "12",
+      "aliases": [],
+      "properties": {
+        "device_id": "ent-77c671ef6cd3dcb34266761b"
+      },
+      "evidence_ids": [
+        "ev-dff5ecc9b24d0fd71474d34a"
+      ]
+    },
+    {
+      "entity_id": "ent-21a179b57d3bc2eb116198b6",
+      "type": "Device",
+      "name": "ARGO-START",
+      "aliases": [
+        "ARGO COMMODORE"
+      ],
+      "properties": {},
+      "evidence_ids": [
+        "ev-1fe411cc8408896af7a3654c"
+      ]
+    },
+    {
+      "entity_id": "ent-f6bbdd73f61da0b3533bef1f",
+      "type": "FaultCase",
+      "name": "N3",
+      "aliases": [],
+      "properties": {
+        "location": {
+          "section": "Argo Commodore 右舷推进发动机起动系统事故",
+          "line_start": 1,
+          "line_end": 7
+        }
+      },
+      "evidence_ids": [
+        "ev-1fe411cc8408896af7a3654c"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "relation_id": "rel-4febc26ea2bd9d9d497c3a5d",
+      "type": "HAS_HISTORY",
+      "source_entity_id": "ent-77c671ef6cd3dcb34266761b",
+      "target_entity_id": "ent-b2043010b2e59614a603a5bd",
+      "conditions": {},
+      "evidence_ids": [
+        "ev-924f4c2d565a5ab3cbf4dc8e"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-956745e211f63130bc8ce989",
+      "type": "HAS_UNIT",
+      "source_entity_id": "ent-77c671ef6cd3dcb34266761b",
+      "target_entity_id": "ent-7ccad4702027ac1d2d424473",
+      "conditions": {},
+      "evidence_ids": [
+        "ev-2eb91e713bc77bd29a5d7bc4"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-0d793319f95805656236e3ed",
+      "type": "HAS_UNIT",
+      "source_entity_id": "ent-77c671ef6cd3dcb34266761b",
+      "target_entity_id": "ent-b6e8d3e3bb273fb379cddfea",
+      "conditions": {},
+      "evidence_ids": [
+        "ev-dff5ecc9b24d0fd71474d34a"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    },
+    {
+      "relation_id": "rel-08f6c8ca37dcbbf2bce2099b",
+      "type": "HAS_HISTORY",
+      "source_entity_id": "ent-21a179b57d3bc2eb116198b6",
+      "target_entity_id": "ent-f6bbdd73f61da0b3533bef1f",
+      "conditions": {},
+      "evidence_ids": [
+        "ev-1fe411cc8408896af7a3654c"
+      ],
+      "ontology_version": null,
+      "status": "candidate"
+    }
+  ],
+  "standard_mappings": [
+    {
+      "issuer": "U.S. Coast Guard, DHS",
+      "standard_id": "46 CFR",
+      "title": "Shipping, Subchapter J, Switchboards — Nameplates",
+      "version": "2024-10-01",
+      "clause": "111.30-15(a)",
+      "object_type": "SwitchboardDevice",
+      "also_applies_to": [
+        "SwitchboardBreaker"
+      ],
+      "item": "nameplate",
+      "scope": {
+        "subchapter_j_applicable": true
+      },
+      "requires": {
+        "function_shown": true
+      },
+      "text": "Each device must have a nameplate showing the device's function.",
+      "evidence_ids": [
+        "ev-fd9dbf1f541d2a4aabb5f50c"
+      ]
+    },
+    {
+      "issuer": "U.S. Coast Guard, DHS",
+      "standard_id": "46 CFR",
+      "title": "Shipping, Subchapter J, Switchboards — Nameplates",
+      "version": "2024-10-01",
+      "clause": "111.30-15(b)",
+      "object_type": "SwitchboardBreaker",
+      "item": "nameplate",
+      "scope": {
+        "subchapter_j_applicable": true
+      },
+      "requires": {
+        "load_shown": true,
+        "setting_shown": true
+      },
+      "text": "配电板断路器的铭牌应标明所供负载和断路器整定值。（团队摘要）",
+      "evidence_ids": [
+        "ev-aba30e8e83098de4a7b79512"
+      ]
+    }
+  ]
+}

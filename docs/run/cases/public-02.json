@@ -1,0 +1,141 @@
+{
+  "case": "public-02",
+  "dataset": "public",
+  "tool": "search_documents",
+  "inputs": {
+    "question": "Columbia",
+    "roles": [
+      "observation"
+    ]
+  },
+  "active_versions": {
+    "N1": "extract-1",
+    "N2": "extract-1",
+    "N3": "extract-1",
+    "S1": "2024-10-01"
+  },
+  "expected": "ok",
+  "expected_missing": [],
+  "expected_hops": null,
+  "actual": "ok",
+  "passed": true,
+  "checks": [
+    {
+      "claim": "记录涉及 10 号单元",
+      "asset_id": "N2",
+      "field": "unit_id",
+      "expected": "10",
+      "evidence_ids": [
+        "ev-2eb91e713bc77bd29a5d7bc4"
+      ],
+      "covered": true
+    },
+    {
+      "claim": "记录涉及 12 号单元",
+      "asset_id": "N2",
+      "field": "unit_id",
+      "expected": "12",
+      "evidence_ids": [
+        "ev-dff5ecc9b24d0fd71474d34a"
+      ],
+      "covered": true
+    }
+  ],
+  "output": {
+    "status": "ok",
+    "data": [
+      {
+        "evidence_id": "ev-2eb91e713bc77bd29a5d7bc4",
+        "score": 107
+      },
+      {
+        "evidence_id": "ev-dff5ecc9b24d0fd71474d34a",
+        "score": 107
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-2eb91e713bc77bd29a5d7bc4",
+        "dataset": "public",
+        "asset_id": "N2",
+        "asset_version": "extract-1",
+        "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+        "modality": "table",
+        "role": "observation",
+        "locator": {
+          "row": 2,
+          "columns": {
+            "设备编号": "A2",
+            "单元": "B2",
+            "记录": "C2",
+            "原页": "D2",
+            "图号": "E2",
+            "脚注": "F2"
+          },
+          "cells": {
+            "设备编号": "COL-MSB",
+            "单元": "10",
+            "记录": "配电板受损单元之一",
+            "原页": "17",
+            "图号": "6",
+            "脚注": "原报告第 20 页另有描述"
+          },
+          "page": 17,
+          "figure": "6"
+        },
+        "excerpt": "设备编号=COL-MSB | 单元=10 | 记录=配电板受损单元之一 | 原页=17 | 图号=6 | 脚注=原报告第 20 页另有描述",
+        "fields": {
+          "device": "COL-MSB",
+          "unit_id": "10",
+          "observation": "配电板受损单元之一",
+          "原页": "17",
+          "图号": "6",
+          "footnote": "原报告第 20 页另有描述"
+        },
+        "review_status": "source_checked"
+      },
+      {
+        "evidence_id": "ev-dff5ecc9b24d0fd71474d34a",
+        "dataset": "public",
+        "asset_id": "N2",
+        "asset_version": "extract-1",
+        "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+        "modality": "table",
+        "role": "observation",
+        "locator": {
+          "row": 3,
+          "columns": {
+            "设备编号": "A3",
+            "单元": "B3",
+            "记录": "C3",
+            "原页": "D3",
+            "图号": "E3",
+            "脚注": "F3"
+          },
+          "cells": {
+            "设备编号": "COL-MSB",
+            "单元": "12",
+            "记录": "配电板受损单元之一",
+            "原页": "17",
+            "图号": "6",
+            "脚注": "原报告第 18 页另有描述"
+          },
+          "page": 17,
+          "figure": "6"
+        },
+        "excerpt": "设备编号=COL-MSB | 单元=12 | 记录=配电板受损单元之一 | 原页=17 | 图号=6 | 脚注=原报告第 18 页另有描述",
+        "fields": {
+          "device": "COL-MSB",
+          "unit_id": "12",
+          "observation": "配电板受损单元之一",
+          "原页": "17",
+          "图号": "6",
+          "footnote": "原报告第 18 页另有描述"
+        },
+        "review_status": "source_checked"
+      }
+    ],
+    "warnings": [],
+    "missing_fields": []
+  }
+}

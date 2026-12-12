@@ -1,0 +1,35 @@
+{
+    "engine":  "Windows.Media.Ocr/en-US",
+    "image_sha256":  "50f8c38eb5c83791242834d6066a19d8bd0641941784ce31468f1dad3c1fea4c",
+    "width":  820,
+    "height":  354,
+    "lines":  [
+                  {
+                      "text":  "TEST PLATE",
+                      "box":  [
+                                  45,
+                                  22,
+                                  281,
+                                  49
+                              ]
+                  },
+                  {
+                      "text":  "DEVICE P-eg",
+                      "box":  [
+                                  49,
+                                  107,
+                                  310,
+                                  134
+                              ]
+                  },
+                  {
+                      "text":  "MODEL m",
+                      "box":  [
+                                  48,
+                                  188,
+                                  215,
+                                  215
+                              ]
+                  }
+              ]
+}

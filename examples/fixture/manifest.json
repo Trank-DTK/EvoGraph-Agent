@@ -1,0 +1,106 @@
+{
+  "dataset": "fixture",
+  "title": "隔离测试数据，全部虚构",
+  "aliases": {
+    "P-07": [
+      "七号柜",
+      "P07"
+    ],
+    "P-08": [
+      "八号柜"
+    ],
+    "P-09": [
+      "九号柜"
+    ]
+  },
+  "assets": [
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://D1.md",
+      "review_note": "项目自制的确定性测试输入。",
+      "asset_id": "D1",
+      "file": "D1.md",
+      "role": "fault"
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://plate-07.png",
+      "review_note": "对照测试原图校正 Windows OCR 编号和大小写。未在图片上出现的字段留空。",
+      "asset_id": "D2",
+      "file": "plate-07.png",
+      "role": "plate",
+      "ocr": "plate-07.ocr.json",
+      "caption": "虚构测试铭牌 07",
+      "reviewed_lines": {
+        "2": "DEVICE P-07",
+        "3": "MODEL M"
+      }
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://plate-08.png",
+      "review_note": "对照测试原图校正 Windows OCR 编号和大小写。未在图片上出现的字段留空。",
+      "asset_id": "D2-08",
+      "file": "plate-08.png",
+      "role": "plate",
+      "ocr": "plate-08.ocr.json",
+      "caption": "虚构测试铭牌 08",
+      "reviewed_lines": {
+        "2": "DEVICE P-08",
+        "3": "MODEL M"
+      }
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://plate-09.png",
+      "review_note": "对照测试原图校正 Windows OCR 编号和大小写。未在图片上出现的字段留空。",
+      "asset_id": "D2-09",
+      "file": "plate-09.png",
+      "role": "plate",
+      "ocr": "plate-09.ocr.json",
+      "caption": "虚构测试铭牌 09",
+      "reviewed_lines": {
+        "2": "DEVICE P-09",
+        "3": "MODEL M"
+      }
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://D3.csv",
+      "review_note": "项目自制的确定性测试输入。",
+      "asset_id": "D3",
+      "file": "D3.csv",
+      "role": "configuration"
+    },
+    {
+      "version": "1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://D4.csv",
+      "review_note": "项目自制的确定性测试输入。",
+      "asset_id": "D4",
+      "file": "D4.csv",
+      "role": "fitment"
+    },
+    {
+      "version": "T1",
+      "use": "test_only",
+      "review_status": "fixture_checked",
+      "source_uri": "fixture://D5.json",
+      "review_note": "项目自制的确定性测试输入。",
+      "asset_id": "D5",
+      "file": "D5.json",
+      "role": "standard"
+    }
+  ]
+}

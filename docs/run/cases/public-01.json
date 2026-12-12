@@ -1,0 +1,81 @@
+{
+  "case": "public-01",
+  "dataset": "public",
+  "tool": "search_faultcase",
+  "inputs": {
+    "device": "Columbia"
+  },
+  "active_versions": {
+    "N1": "extract-1",
+    "N2": "extract-1",
+    "N3": "extract-1",
+    "S1": "2024-10-01"
+  },
+  "expected": "ok",
+  "expected_missing": [],
+  "expected_hops": null,
+  "actual": "ok",
+  "passed": true,
+  "checks": [
+    {
+      "claim": "主配电板电弧起火",
+      "asset_id": "N1",
+      "field": "fault",
+      "expected": "主配电板电弧起火",
+      "evidence_ids": [
+        "ev-924f4c2d565a5ab3cbf4dc8e"
+      ],
+      "covered": true
+    }
+  ],
+  "output": {
+    "status": "ok",
+    "data": [
+      {
+        "fields": {
+          "device": "COL-MSB",
+          "symptom": "2000 年 6 月 6 日，Columbia 渡轮机舱控制室主配电板起火，船舶失去主推进和电力。",
+          "fault": "主配电板电弧起火",
+          "cause": "NTSB 指出配电板维护检查计划不充分，可能涉及连接故障或导电异物，具体起弧原因仍有不确定性。",
+          "reference": "NTSB DCA00MM030 / What Happened 与 What We Found"
+        },
+        "similarities": [
+          "device"
+        ],
+        "differences": {},
+        "evidence_ids": [
+          "ev-924f4c2d565a5ab3cbf4dc8e"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-924f4c2d565a5ab3cbf4dc8e",
+        "dataset": "public",
+        "asset_id": "N1",
+        "asset_version": "extract-1",
+        "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA00MM030.aspx",
+        "modality": "text",
+        "role": "fault",
+        "locator": {
+          "section": "Columbia 主配电板事故",
+          "line_start": 1,
+          "line_end": 7
+        },
+        "excerpt": "# Columbia 主配电板事故\n设备编号：COL-MSB\n现象：2000 年 6 月 6 日，Columbia 渡轮机舱控制室主配电板起火，船舶失去主推进和电力。\n故障：主配电板电弧起火\n原因：NTSB 指出配电板维护检查计划不充分，可能涉及连接故障或导电异物，具体起弧原因仍有不确定性。\n出处：NTSB DCA00MM030 / What Happened 与 What We Found\n原文：most likely due to a faulty connection or a conductive object",
+        "fields": {
+          "device": "COL-MSB",
+          "symptom": "2000 年 6 月 6 日，Columbia 渡轮机舱控制室主配电板起火，船舶失去主推进和电力。",
+          "fault": "主配电板电弧起火",
+          "cause": "NTSB 指出配电板维护检查计划不充分，可能涉及连接故障或导电异物，具体起弧原因仍有不确定性。",
+          "reference": "NTSB DCA00MM030 / What Happened 与 What We Found"
+        },
+        "review_status": "source_checked"
+      }
+    ],
+    "warnings": [
+      "历史记录仅用于召回，不能证明本次适配"
+    ],
+    "missing_fields": []
+  }
+}

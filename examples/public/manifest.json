@@ -1,0 +1,59 @@
+{
+  "dataset": "public",
+  "title": "公开调查记录与条款摘编",
+  "aliases": {
+    "COL-MSB": [
+      "Columbia",
+      "哥伦比亚号主配电板"
+    ],
+    "ARGO-START": [
+      "Argo Commodore"
+    ]
+  },
+  "assets": [
+    {
+      "asset_id": "N1",
+      "file": "columbia.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA00MM030.aspx",
+      "origin": "DCA00MM030",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 公开调查材料核对的中文摘编，设备编号为项目内别名。"
+    },
+    {
+      "asset_id": "N2",
+      "file": "units.csv",
+      "role": "observation",
+      "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+      "origin": "NTSB/MAR-01/02",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 公开调查材料核对的中文摘编，设备编号为项目内别名。"
+    },
+    {
+      "asset_id": "N3",
+      "file": "argo.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA95MM014.aspx",
+      "origin": "DCA95MM014",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 公开调查材料核对的中文摘编，设备编号为项目内别名。"
+    },
+    {
+      "asset_id": "S1",
+      "file": "clauses.json",
+      "role": "standard",
+      "version": "2024-10-01",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "核对 GovInfo 年度归档，未认定任何船舶适用。",
+      "source_uri": "https://www.govinfo.gov/content/pkg/CFR-2024-title46-vol4/xhtml/CFR-2024-title46-vol4-chapI-subchapJ.html",
+      "origin": "46 CFR, Vol. 4, Subpart 111.30"
+    }
+  ]
+}

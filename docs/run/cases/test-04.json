@@ -1,0 +1,279 @@
+{
+  "case": "test-04",
+  "dataset": "fixture",
+  "tool": "assess",
+  "inputs": {
+    "device": "P-09",
+    "candidate": "B",
+    "symptom": "温升告警",
+    "facts": {
+      "environment": "dry",
+      "scenario": "fixture",
+      "records_complete": true
+    },
+    "standard": {
+      "object_type": "Switchboard",
+      "item": "candidate_review",
+      "version": "T1"
+    }
+  },
+  "active_versions": {
+    "D1": "1",
+    "D2": "1",
+    "D2-08": "1",
+    "D2-09": "1",
+    "D3": "1",
+    "D4": "1",
+    "D5": "T1"
+  },
+  "expected": "pending",
+  "expected_missing": [
+    "revision"
+  ],
+  "expected_hops": 0,
+  "actual": "pending",
+  "passed": true,
+  "checks": [
+    {
+      "claim": "铭牌型号 M",
+      "asset_id": "D2-09",
+      "field": "model",
+      "expected": "M",
+      "evidence_ids": [
+        "ev-b88012155e10bfcb9ed5aa3d"
+      ],
+      "covered": true
+    }
+  ],
+  "output": {
+    "status": "pending",
+    "data": {
+      "judgment": "证据不足",
+      "scope": {
+        "device": "P-09",
+        "model": "M",
+        "candidate": "B"
+      },
+      "history": [
+        {
+          "fields": {
+            "device": "P-01",
+            "model": "M",
+            "revision": "R1",
+            "symptom": "配电柜温升告警",
+            "fault": "告警重复出现",
+            "cause": "未确认",
+            "action": "历史记录使用 B，仅用于模拟召回",
+            "candidate": "B"
+          },
+          "similarities": [
+            "symptom",
+            "model"
+          ],
+          "differences": {
+            "device": "P-01"
+          },
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        }
+      ],
+      "path": [],
+      "excluded": [],
+      "conflicts": [],
+      "standard": {
+        "status": "applicable",
+        "clauses": [
+          {
+            "card": {
+              "issuer": "项目测试夹具",
+              "standard_id": "TEST-01",
+              "title": "模拟候选件资料复核规则（虚构）",
+              "version": "T1",
+              "clause": "1",
+              "object_type": "Switchboard",
+              "item": "candidate_review",
+              "scope": {
+                "scenario": "fixture"
+              },
+              "requires": {
+                "records_complete": true
+              },
+              "text": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。"
+            },
+            "status": "applicable",
+            "matched": {
+              "scenario": "fixture",
+              "records_complete": true
+            },
+            "conflicts": [],
+            "missing_fields": [],
+            "evidence_ids": [
+              "ev-d2d6ec54bdd4542c9b88a9ce"
+            ]
+          }
+        ]
+      },
+      "source": "local_evidence_only",
+      "dataset": "fixture"
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev-1a42bcc0f586a06dc013c719",
+        "dataset": "fixture",
+        "asset_id": "D2-09",
+        "asset_version": "1",
+        "source_uri": "fixture://plate-09.png",
+        "modality": "image",
+        "role": "plate",
+        "locator": {
+          "box": [
+            45,
+            22,
+            281,
+            49
+          ],
+          "image_size": [
+            820,
+            354
+          ],
+          "line": 1,
+          "caption": "虚构测试铭牌 09",
+          "engine": "Windows.Media.Ocr/en-US",
+          "ocr_text": "TEST PLATE"
+        },
+        "excerpt": "TEST PLATE",
+        "fields": {},
+        "review_status": "fixture_checked"
+      },
+      {
+        "evidence_id": "ev-f8d61d9695b7a9088bab4c96",
+        "dataset": "fixture",
+        "asset_id": "D2-09",
+        "asset_version": "1",
+        "source_uri": "fixture://plate-09.png",
+        "modality": "image",
+        "role": "plate",
+        "locator": {
+          "box": [
+            49,
+            107,
+            310,
+            134
+          ],
+          "image_size": [
+            820,
+            354
+          ],
+          "line": 2,
+          "caption": "虚构测试铭牌 09",
+          "engine": "Windows.Media.Ocr/en-US",
+          "ocr_text": "DEVICE P-eg",
+          "corrected": "DEVICE P-09"
+        },
+        "excerpt": "DEVICE P-09",
+        "fields": {
+          "device": "P-09"
+        },
+        "review_status": "fixture_checked"
+      },
+      {
+        "evidence_id": "ev-b88012155e10bfcb9ed5aa3d",
+        "dataset": "fixture",
+        "asset_id": "D2-09",
+        "asset_version": "1",
+        "source_uri": "fixture://plate-09.png",
+        "modality": "image",
+        "role": "plate",
+        "locator": {
+          "box": [
+            48,
+            188,
+            215,
+            215
+          ],
+          "image_size": [
+            820,
+            354
+          ],
+          "line": 3,
+          "caption": "虚构测试铭牌 09",
+          "engine": "Windows.Media.Ocr/en-US",
+          "ocr_text": "MODEL m",
+          "corrected": "MODEL M"
+        },
+        "excerpt": "MODEL M",
+        "fields": {
+          "model": "M"
+        },
+        "review_status": "fixture_checked"
+      },
+      {
+        "evidence_id": "ev-da0cb0499c086f9f45e476ff",
+        "dataset": "fixture",
+        "asset_id": "D1",
+        "asset_version": "1",
+        "source_uri": "fixture://D1.md",
+        "modality": "text",
+        "role": "fault",
+        "locator": {
+          "section": "模拟历史工单 H-01",
+          "line_start": 1,
+          "line_end": 9
+        },
+        "excerpt": "# 模拟历史工单 H-01\n设备编号：P-01\n型号：M\n修订版：R1\n现象：配电柜温升告警\n故障：告警重复出现\n原因：未确认\n措施：历史记录使用 B，仅用于模拟召回\n候选件：B",
+        "fields": {
+          "device": "P-01",
+          "model": "M",
+          "revision": "R1",
+          "symptom": "配电柜温升告警",
+          "fault": "告警重复出现",
+          "cause": "未确认",
+          "action": "历史记录使用 B，仅用于模拟召回",
+          "candidate": "B"
+        },
+        "review_status": "fixture_checked"
+      },
+      {
+        "evidence_id": "ev-d2d6ec54bdd4542c9b88a9ce",
+        "dataset": "fixture",
+        "asset_id": "D5",
+        "asset_version": "T1",
+        "source_uri": "fixture://D5.json",
+        "modality": "text",
+        "role": "standard",
+        "locator": {
+          "json_pointer": "/0",
+          "clause": "1"
+        },
+        "excerpt": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。",
+        "fields": {
+          "issuer": "项目测试夹具",
+          "standard_id": "TEST-01",
+          "title": "模拟候选件资料复核规则（虚构）",
+          "version": "T1",
+          "clause": "1",
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "scope": {
+            "scenario": "fixture"
+          },
+          "requires": {
+            "records_complete": true
+          },
+          "text": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。"
+        },
+        "review_status": "fixture_checked"
+      }
+    ],
+    "warnings": [
+      "仅供授权人员复核资料，不授权任何维修操作",
+      "本次输入为虚构测试样例，不可用于真实设备",
+      "历史记录仅用于召回，不能证明本次适配",
+      "仅核对选定条款的资料条件，具体适用范围和最终合规由专业人员确认"
+    ],
+    "missing_fields": [
+      "revision"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "public": {
+    "assets": 4,
+    "evidence": 6,
+    "modalities": [
+      "table",
+      "text"
+    ],
+    "entities": 6,
+    "relation_candidates": 4,
+    "clauses": 2,
+    "cases": 4,
+    "passed": 4,
+    "claims": 5,
+    "covered": 5
+  },
+  "fixture": {
+    "assets": 7,
+    "evidence": 17,
+    "modalities": [
+      "image",
+      "table",
+      "text"
+    ],
+    "entities": 9,
+    "relation_candidates": 8,
+    "clauses": 1,
+    "cases": 6,
+    "passed": 6,
+    "claims": 11,
+    "covered": 11
+  }
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "issuer": "U.S. Coast Guard, DHS",
+    "standard_id": "46 CFR",
+    "title": "Shipping, Subchapter J, Switchboards — Nameplates",
+    "version": "2024-10-01",
+    "clause": "111.30-15(a)",
+    "object_type": "SwitchboardDevice",
+    "also_applies_to": ["SwitchboardBreaker"],
+    "item": "nameplate",
+    "scope": {"subchapter_j_applicable": true},
+    "requires": {"function_shown": true},
+    "text": "Each device must have a nameplate showing the device's function."
+  },
+  {
+    "issuer": "U.S. Coast Guard, DHS",
+    "standard_id": "46 CFR",
+    "title": "Shipping, Subchapter J, Switchboards — Nameplates",
+    "version": "2024-10-01",
+    "clause": "111.30-15(b)",
+    "object_type": "SwitchboardBreaker",
+    "item": "nameplate",
+    "scope": {"subchapter_j_applicable": true},
+    "requires": {"load_shown": true, "setting_shown": true},
+    "text": "配电板断路器的铭牌应标明所供负载和断路器整定值。（团队摘要）"
+  }
+]
