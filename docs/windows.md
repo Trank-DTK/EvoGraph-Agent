@@ -90,7 +90,7 @@ $address = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object InterfaceAlias -
 .\.venv\Scripts\python.exe scripts/check_mcp.py --host $address --local-documents
 ~~~
 
-check_probe 仅连接本机 Bolt，创建带随机编号的临时关系，查询后强制回滚并断言没有测试节点残留。只读数据库账号只运行 check_env。check_mcp 不调用付费模型。公开服务检查三种工具、空结果和参数错误，本地服务检查第 9 行引用及空白名单。复跑公开问答请见[实测记录](integration.md)。另请一位队员独立复跑后再验收 #1。
+check_probe 仅连接本机 Bolt，创建带随机编号的临时关系，查询后强制回滚并断言没有测试节点残留。只读数据库账号只运行 check_env。check_mcp 不调用付费模型。公开服务检查三种工具、空结果和参数错误，本地服务检查第 9 行引用及空白名单。复跑公开问答请见[实测记录](integration.md)。团队已于 2026-12-13 确认独立复跑完成，见 [A1 验收记录](https://github.com/Trank-DTK/EvoGraph-Agent/issues/1)。
 
 ### 3. Nexent 2.9.2 已知问题
 

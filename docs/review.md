@@ -4,7 +4,7 @@
 
 | Issue | 本机可验证 | 仍待完成 |
 |---|---|---|
-| [#1](https://github.com/Trank-DTK/EvoGraph-Agent/issues/1) | Windows 环境、模型工具调用、容器访问 MCP、Neo4j 临时查询与事务回滚 | 另一位队员独立复跑 |
+| [#1](https://github.com/Trank-DTK/EvoGraph-Agent/issues/1) | Windows 环境、模型工具调用、容器访问 MCP、Neo4j 临时查询与事务回滚 | 团队已确认独立复跑完成，#1 已验收 |
 | [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) | 三个 C 组工具，N2 单元格与证据，B 组接口适配器的分权和拒绝路径 | B 组后端、已发布路径与发布事务的真实联调 |
 | [#3](https://github.com/Trank-DTK/EvoGraph-Agent/issues/3) | 维修核验 Skill 已按公开、模拟两域分别部署，完成缺证和历史卡调试 | 知识演化 Skill、审批与回查、版本冲突和双流程复跑 |
 
