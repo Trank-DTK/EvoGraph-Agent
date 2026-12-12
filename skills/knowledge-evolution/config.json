@@ -1,0 +1,10 @@
+{
+  "dataset": "fixture",
+  "initial_base_version": "v0",
+  "initial_asset_ids": ["D1", "D2", "D2-08", "D3"],
+  "update_asset_ids": ["D4"],
+  "proposal_tool": "propose_ontology_update",
+  "publication_tool": "apply_ontology_update",
+  "human_review_required": true,
+  "max_retries": 1
+}
