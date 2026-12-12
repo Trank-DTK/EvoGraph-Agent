@@ -26,3 +26,11 @@ powershell.exe -NoProfile -File scripts/read_plate.ps1 -Image examples/fixture/p
 ## 三组联调
 
 见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。本目录提供本地证据预核验，尚待接入 Nexent、MCP、Neo4j 及人工审批。未包含私有船舶资料。
+
+## A 组 Windows 集成
+
+[启动和复测](docs/windows.md) · [当前接口](docs/API.md) · [Nexent 实测记录](docs/integration.md) · [三组接口约定](docs/planning/interfaces.md)
+
+C 组离线流程仍可独立运行。MCP 集成请使用 Python 3.11 和 requirements.txt 中的依赖。
+
+[A 组维修核验 Skill、图谱接口与复跑](docs/review.md) · [可核对的两份脱敏轨迹](docs/review-traces.json)
