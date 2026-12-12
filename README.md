@@ -1,4 +1,8 @@
-# EvoGraph-Agent / C 组数据与知识工程 v0.3.0
+# EvoGraph-Agent
+
+[任务分工](docs/planning/README.md) · [三组接口](docs/planning/interfaces.md) · [B1 图谱存储与复跑](docs/b1-neo4j.md)
+
+## C 组数据与知识工程 v0.3.0
 
 在 Windows 仓库根目录执行。仅依赖 Python 标准库，实测 3.8.9 和 3.12.16。
 
@@ -25,4 +29,4 @@ powershell.exe -NoProfile -File scripts/read_plate.ps1 -Image examples/fixture/p
 
 ## 三组联调
 
-见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。本目录提供本地证据预核验，尚待接入 Nexent、MCP、Neo4j 及人工审批。未包含私有船舶资料。
+见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。C 组的本地预核验可独立运行。B1 在 `graph_reasoning/` 提供 Neo4j 快照导入、人工基线审核与来源回查。Nexent、MCP、知识演化与多跳推理另行联调。仓库未包含私有船舶资料。
