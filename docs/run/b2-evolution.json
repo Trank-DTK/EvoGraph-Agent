@@ -1,0 +1,434 @@
+{
+  "dataset": "fixture",
+  "simulated_reviews": true,
+  "namespace": "demo_6c4c08ef22234feab105bf3ee0cd199e",
+  "server": "Neo4j/2026.03.1",
+  "steps": [
+    {
+      "classification": "schema_change",
+      "snapshot": 1,
+      "assets": [
+        "D1",
+        "D2",
+        "D2-08",
+        "D3"
+      ],
+      "changes": [
+        {
+          "op": "add_entity_type",
+          "name": "FaultCase",
+          "relation_id": "rel-08438bef35b5537b27a7b8fa",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "op": "add_entity_type",
+          "name": "Part",
+          "relation_id": "rel-08438bef35b5537b27a7b8fa",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "op": "add_relation_type",
+          "name": "HISTORICAL_PART",
+          "rule": {
+            "source": "FaultCase",
+            "target": "Part",
+            "conditions": {}
+          },
+          "relation_id": "rel-08438bef35b5537b27a7b8fa",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        },
+        {
+          "op": "add_entity_type",
+          "name": "Device",
+          "relation_id": "rel-128e623ceaa4aef894fe2894",
+          "evidence_ids": [
+            "ev-60416d9d8e0eb68fa996c5a9",
+            "ev-b0671e033756696bcd0db4d9",
+            "ev-cc6623664550cdaa2773ef31"
+          ]
+        },
+        {
+          "op": "add_entity_type",
+          "name": "Model",
+          "relation_id": "rel-128e623ceaa4aef894fe2894",
+          "evidence_ids": [
+            "ev-60416d9d8e0eb68fa996c5a9",
+            "ev-b0671e033756696bcd0db4d9",
+            "ev-cc6623664550cdaa2773ef31"
+          ]
+        },
+        {
+          "op": "add_relation_type",
+          "name": "HAS_MODEL",
+          "rule": {
+            "source": "Device",
+            "target": "Model",
+            "conditions": {
+              "revision": "string"
+            }
+          },
+          "relation_id": "rel-128e623ceaa4aef894fe2894",
+          "evidence_ids": [
+            "ev-60416d9d8e0eb68fa996c5a9",
+            "ev-b0671e033756696bcd0db4d9",
+            "ev-cc6623664550cdaa2773ef31"
+          ]
+        },
+        {
+          "op": "add_relation_type",
+          "name": "CONFIGURED_WITH",
+          "rule": {
+            "source": "Model",
+            "target": "Part",
+            "conditions": {
+              "revision": "string"
+            }
+          },
+          "relation_id": "rel-388538e067ae5859a7c5f1a3",
+          "evidence_ids": [
+            "ev-c0bb0181fbd72b0c149b4672"
+          ]
+        },
+        {
+          "op": "add_relation_type",
+          "name": "HAS_HISTORY",
+          "rule": {
+            "source": "Device",
+            "target": "FaultCase",
+            "conditions": {}
+          },
+          "relation_id": "rel-a92cdeaa29eedc2e35e045b2",
+          "evidence_ids": [
+            "ev-da0cb0499c086f9f45e476ff"
+          ]
+        }
+      ],
+      "review": {
+        "decision": "approve",
+        "proposal_id": "f668fcec845385a664f671fabca75ae792efc93274c99221510b647a42f9153e",
+        "reason": "模拟复核初始样例及方向，确认四种关系",
+        "review_record_id": "355b372f40888e695b639f353dc66c00aa1d9d3df8c371e0725498de9755beca",
+        "reviewed_at": "2026-12-12T16:51:13.859589+00:00",
+        "reviewer": "fixture-review-simulation"
+      },
+      "receipt": {
+        "affected_ids": [
+          "rel-08438bef35b5537b27a7b8fa",
+          "rel-128e623ceaa4aef894fe2894",
+          "rel-388538e067ae5859a7c5f1a3",
+          "rel-71316da04ebd887c2fc9a56b",
+          "rel-89a76cc73285fd068b9c4429",
+          "rel-a710ef6a9521317077f0151e",
+          "rel-a92cdeaa29eedc2e35e045b2"
+        ],
+        "applied_at": "2026-12-12T16:51:13.863599+00:00",
+        "ontology_version": "v1",
+        "proposal_id": "f668fcec845385a664f671fabca75ae792efc93274c99221510b647a42f9153e",
+        "publisher": "fixture-publish-simulation",
+        "replayed": false,
+        "review_record_id": "355b372f40888e695b639f353dc66c00aa1d9d3df8c371e0725498de9755beca",
+        "snapshot_version": 1
+      },
+      "replayed": true
+    },
+    {
+      "classification": "instance_only",
+      "snapshot": 2,
+      "assets": [
+        "D1",
+        "D2",
+        "D2-08",
+        "D3"
+      ],
+      "changes": [],
+      "review": {
+        "decision": "approve",
+        "proposal_id": "b20d1663e875967adc0d25da1a1d2bfcb02f1aecf6142e1102f81543fe3e8855",
+        "reason": "模拟复核新快照中的原有七条事实",
+        "review_record_id": "12b82f24813afe3200aaedbe91c60599b01d16dc7d76fe58d356c1477a3eb0bb",
+        "reviewed_at": "2026-12-12T16:51:13.891772+00:00",
+        "reviewer": "fixture-review-simulation"
+      },
+      "receipt": {
+        "affected_ids": [
+          "rel-08438bef35b5537b27a7b8fa",
+          "rel-128e623ceaa4aef894fe2894",
+          "rel-388538e067ae5859a7c5f1a3",
+          "rel-71316da04ebd887c2fc9a56b",
+          "rel-89a76cc73285fd068b9c4429",
+          "rel-a710ef6a9521317077f0151e",
+          "rel-a92cdeaa29eedc2e35e045b2"
+        ],
+        "applied_at": "2026-12-12T16:51:13.896779+00:00",
+        "ontology_version": "v1",
+        "proposal_id": "b20d1663e875967adc0d25da1a1d2bfcb02f1aecf6142e1102f81543fe3e8855",
+        "publisher": "fixture-publish-simulation",
+        "replayed": false,
+        "review_record_id": "12b82f24813afe3200aaedbe91c60599b01d16dc7d76fe58d356c1477a3eb0bb",
+        "snapshot_version": 2
+      },
+      "replayed": true
+    },
+    {
+      "classification": "schema_change",
+      "snapshot": 2,
+      "assets": [
+        "D4"
+      ],
+      "changes": [
+        {
+          "op": "add_relation_type",
+          "name": "CONDITIONAL_ALTERNATIVE",
+          "rule": {
+            "source": "Part",
+            "target": "Part",
+            "conditions": {
+              "environment": "string",
+              "model": "string",
+              "revision": "string"
+            }
+          },
+          "relation_id": "rel-f3517229b65e525a36cb2896",
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23"
+          ]
+        }
+      ],
+      "review": {
+        "decision": "approve",
+        "proposal_id": "9e6372128091f550b1b1ff695d300b2ba4e486204ff69ceb07465132530e74ee",
+        "reason": "模拟复核 D4 第 2 行的方向、型号、修订版和环境",
+        "review_record_id": "cb0f63c90e8e46c3e6f7c8529867cbf9c85fb977c7ef259511bb2131a01ddecf",
+        "reviewed_at": "2026-12-12T16:51:13.918268+00:00",
+        "reviewer": "fixture-review-simulation"
+      },
+      "receipt": {
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "applied_at": "2026-12-12T16:51:13.924126+00:00",
+        "ontology_version": "v2",
+        "proposal_id": "9e6372128091f550b1b1ff695d300b2ba4e486204ff69ceb07465132530e74ee",
+        "publisher": "fixture-publish-simulation",
+        "replayed": false,
+        "review_record_id": "cb0f63c90e8e46c3e6f7c8529867cbf9c85fb977c7ef259511bb2131a01ddecf",
+        "snapshot_version": 2
+      },
+      "replayed": true
+    }
+  ],
+  "schemas": {
+    "v1": {
+      "entity_types": [
+        "Device",
+        "FaultCase",
+        "Model",
+        "Part"
+      ],
+      "relation_types": {
+        "CONFIGURED_WITH": {
+          "conditions": {
+            "revision": "string"
+          },
+          "source": "Model",
+          "target": "Part"
+        },
+        "HAS_HISTORY": {
+          "conditions": {},
+          "source": "Device",
+          "target": "FaultCase"
+        },
+        "HAS_MODEL": {
+          "conditions": {
+            "revision": "string"
+          },
+          "source": "Device",
+          "target": "Model"
+        },
+        "HISTORICAL_PART": {
+          "conditions": {},
+          "source": "FaultCase",
+          "target": "Part"
+        }
+      }
+    },
+    "v2": {
+      "entity_types": [
+        "Device",
+        "FaultCase",
+        "Model",
+        "Part"
+      ],
+      "relation_types": {
+        "CONDITIONAL_ALTERNATIVE": {
+          "conditions": {
+            "environment": "string",
+            "model": "string",
+            "revision": "string"
+          },
+          "source": "Part",
+          "target": "Part"
+        },
+        "CONFIGURED_WITH": {
+          "conditions": {
+            "revision": "string"
+          },
+          "source": "Model",
+          "target": "Part"
+        },
+        "HAS_HISTORY": {
+          "conditions": {},
+          "source": "Device",
+          "target": "FaultCase"
+        },
+        "HAS_MODEL": {
+          "conditions": {
+            "revision": "string"
+          },
+          "source": "Device",
+          "target": "Model"
+        },
+        "HISTORICAL_PART": {
+          "conditions": {},
+          "source": "FaultCase",
+          "target": "Part"
+        }
+      }
+    }
+  },
+  "before": {
+    "P-07 HAS_MODEL": [
+      {
+        "source": "P-07",
+        "target": "M",
+        "relation_id": "rel-a710ef6a9521317077f0151e",
+        "conditions": {
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-8b93ae725aa08690a79aa336",
+          "ev-e1b47e5b1c5a721e47404f3e",
+          "ev-fac722acb21dfe06b00ed00a"
+        ]
+      }
+    ],
+    "A CONDITIONAL_ALTERNATIVE": []
+  },
+  "before_d4_approval": {
+    "P-07 HAS_MODEL": [
+      {
+        "source": "P-07",
+        "target": "M",
+        "relation_id": "rel-a710ef6a9521317077f0151e",
+        "conditions": {
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-8b93ae725aa08690a79aa336",
+          "ev-e1b47e5b1c5a721e47404f3e",
+          "ev-fac722acb21dfe06b00ed00a"
+        ]
+      }
+    ],
+    "A CONDITIONAL_ALTERNATIVE": []
+  },
+  "after": {
+    "P-07 HAS_MODEL": [
+      {
+        "source": "P-07",
+        "target": "M",
+        "relation_id": "rel-a710ef6a9521317077f0151e",
+        "conditions": {
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-8b93ae725aa08690a79aa336",
+          "ev-e1b47e5b1c5a721e47404f3e",
+          "ev-fac722acb21dfe06b00ed00a"
+        ]
+      }
+    ],
+    "A CONDITIONAL_ALTERNATIVE": [
+      {
+        "source": "A",
+        "target": "B",
+        "relation_id": "rel-f3517229b65e525a36cb2896",
+        "conditions": {
+          "environment": "dry",
+          "model": "M",
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ]
+      }
+    ]
+  },
+  "historical_snapshot_1": {
+    "P-07 HAS_MODEL": [
+      {
+        "source": "P-07",
+        "target": "M",
+        "relation_id": "rel-a710ef6a9521317077f0151e",
+        "conditions": {
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-8b93ae725aa08690a79aa336",
+          "ev-e1b47e5b1c5a721e47404f3e",
+          "ev-fac722acb21dfe06b00ed00a"
+        ]
+      }
+    ],
+    "A CONDITIONAL_ALTERNATIVE": []
+  },
+  "new_evidence": [
+    {
+      "asset_id": "D4",
+      "asset_version": "1",
+      "dataset": "fixture",
+      "evidence_id": "ev-26f619b286145a88afeb3b23",
+      "excerpt": "原件=A | 候选件=B | 型号=M | 修订版=R2 | 条件=environment=dry | 脚注=只允许按原件到候选件方向核对",
+      "fields": {
+        "candidate": "B",
+        "conditions": {
+          "environment": "dry"
+        },
+        "footnote": "只允许按原件到候选件方向核对",
+        "model": "M",
+        "part": "A",
+        "restrictions": "environment=dry",
+        "revision": "R2"
+      },
+      "locator": {
+        "cells": {
+          "修订版": "R2",
+          "候选件": "B",
+          "原件": "A",
+          "型号": "M",
+          "条件": "environment=dry",
+          "脚注": "只允许按原件到候选件方向核对"
+        },
+        "columns": {
+          "修订版": "D2",
+          "候选件": "B2",
+          "原件": "A2",
+          "型号": "C2",
+          "条件": "E2",
+          "脚注": "F2"
+        },
+        "row": 2
+      },
+      "modality": "table",
+      "review_status": "fixture_checked",
+      "role": "fitment",
+      "source_uri": "fixture://D4.csv"
+    }
+  ]
+}
