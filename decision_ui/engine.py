@@ -49,7 +49,8 @@ def reader():
 class Steps:
     """Instrument the existing A2 router. Only independent, identical calls are reusable."""
 
-    def __init__(self, graph, previous, reason):
+    def __init__(self, graph, previous, reason, notify=None):
+        self.notify = notify
         self.graph = graph
         self.dataset = graph.dataset
         self.tools = self
@@ -60,7 +61,11 @@ class Steps:
     def call(self, name, method, inputs):
         old = self.previous.get(name)
         reuse = old and old["inputs"] == inputs and name != "supplement"
+        if self.notify:
+            self.notify(name, method.__name__, "reuse" if reuse else "start")
         result = old["result"] if reuse else method(**inputs)
+        if self.notify:
+            self.notify(name, method.__name__, result["status"])
         self.trace[name] = dict(tool=method.__name__, inputs=inputs, result=result,
                                 upstream=["path", "standard"] if name == "supplement" else [],
                                 action="reuse" if reuse else "run",
@@ -124,7 +129,7 @@ def _consistent(parent):
         return False
 
 
-def run(graph, stamp, task_id, assumptions, parent=None, full=False):
+def run(graph, stamp, task_id, assumptions, parent=None, full=False, notify=None):
     reason = "全量复算" if full else "首次核验"
     old = {}
     if parent and not full:
@@ -134,7 +139,7 @@ def run(graph, stamp, task_id, assumptions, parent=None, full=False):
             reason = "方案字段缺失或与核验结果不一致"
         else:
             old, reason = parent["steps"], ""
-    workflow = Steps(graph, old, reason)
+    workflow = Steps(graph, old, reason, notify)
     inputs = dict(FIXED, facts=dict(assumptions, scenario="fixture"))
     answer = retrieve(workflow, **inputs)
     steps = workflow.trace

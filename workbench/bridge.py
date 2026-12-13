@@ -1,0 +1,119 @@
+"""Read-only Nexent adapter. Use a short-lived session for one explicit request."""
+import json
+import re
+from typing import Literal
+
+import httpx
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
+
+from mcp_server.domains import ROOT, load_scope
+from scripts.deploy_review import TOOLS, api, package
+
+
+class Ask(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    domain: Literal["fixture", "public"]
+    question: str = Field(min_length=1, max_length=1200, pattern=r"\S")
+    email: str = Field(min_length=1, max_length=200)
+    password: SecretStr = Field(min_length=1, max_length=512)
+    consent: Literal[True]
+
+
+def agent_id(client, domain, skill):
+    name = "evo_" + skill.replace("-", "_")
+    agent, = [a for a in api(client, "agent/list") if a.get("name") == name]
+    draft = int(agent["agent_id"])
+    item, = [s for s in api(client, "skills")["skills"] if s["name"] == skill]
+    tools = [t for t in api(client, "tool/list") if t.get("source") == "mcp"
+             and t.get("usage") == "evograph-" + domain and t.get("origin_name") in TOOLS]
+    ids = sorted(int(t.get("tool_id") or t["id"]) for t in tools)
+    info = api(client, "agent/search_info", json={"agent_id": draft, "version_no": 0})
+    info = info.get("data") or info
+    if (len(set(ids)) != 3 or {t["origin_name"] for t in tools} != TOOLS
+            or sorted(int(t["tool_id"]) for t in info["tools"] if t["enabled"]) != ids
+            or [int(s["skill_id"]) for s in info["skills"] if s["enabled"]] != [int(item["skill_id"])]):
+        raise ValueError("Unexpected bindings")
+    return draft
+
+
+def events(lines):
+    block = []
+    for line in lines:
+        if line.startswith("data:"):
+            data = line[5:].strip()
+            if not block and data == "[DONE]":
+                yield None  # Explicit transport completion, distinct from EOF.
+                return
+            if not data and not block:
+                continue
+            block.append(data)
+            try:
+                body = json.loads("\n".join(block))
+            except ValueError:
+                continue
+            block.clear()
+            yield body["data"] if isinstance(body.get("data"), dict) else body
+        elif not line and block:
+            raise ValueError("Invalid SSE")
+    if block:
+        raise ValueError("Truncated SSE")
+
+
+def ask(body, emit):
+    skill = package(body.domain)[0]
+    answer = ""
+    loaded = called = finished = False
+    with httpx.Client(base_url="http://localhost:3000/api/", trust_env=False, timeout=150) as client:
+        api(client, "user/signin", json={"email": body.email, "password": body.password.get_secret_value()})
+        try:
+            aid = agent_id(client, body.domain, skill)
+            payload = dict(agent_id=aid, history=[], is_debug=True, enable_plan=False, query=body.question)
+            with client.stream("POST", "agent/run", json=payload) as response:
+                response.raise_for_status()
+                for event in events(response.iter_lines()):
+                    if event is None:
+                        finished = True
+                        break
+                    kind = event.get("type")
+                    if kind == "error":
+                        raise ValueError("Failed run")
+                    if kind == "tool":
+                        answer = ""
+                        finished = False
+                        name = event["tool_name"]
+                        if name == "read_skill_md":
+                            args = event.get("tool_arguments")
+                            if isinstance(args, str):
+                                args = json.loads(args)
+                            loaded = args.get("skill_name") == skill
+                            if not loaded:
+                                raise ValueError("Wrong skill")
+                        elif name in TOOLS and loaded:
+                            called = True
+                        else:
+                            raise ValueError("Unexpected tool")
+                        emit({"event": "tool", "tool": name, "state": "called"})
+                    if kind == "final_answer":
+                        chunk = event.get("content") or ""
+                        phase = event.get("answer_phase")
+                        if phase == "complete":
+                            # Nexent may send an empty trailer after streaming the body.
+                            # A rewritten or explicitly accepted answer supersedes deltas.
+                            accepted = event.get("accepted_answer") or ""
+                            if accepted.strip() or chunk.strip():
+                                answer = accepted if accepted.strip() else chunk
+                            finished = True
+                        elif phase in (None, "delta"):
+                            answer = ("" if finished else answer) + chunk
+                            finished = False
+                        else:
+                            raise ValueError("Unknown answer phase")
+        finally:
+            client.post("user/logout")
+    if not (loaded and called and finished and answer.strip()):
+        raise ValueError("Incomplete run")
+    # Link only exact in-scope IDs. A match does not attest to the model's interpretation.
+    cited = set(re.findall(r"(?<![a-zA-Z0-9])ev-[a-f0-9]{24}(?![a-zA-Z0-9])", answer))
+    pack = load_scope((ROOT / f"docs/run/{body.domain}.json").read_bytes(), body.domain)
+    evidence = [e for e in pack["evidence"] if e["evidence_id"] in cited]
+    return {"answer": answer, "skill": skill, "evidence": evidence}

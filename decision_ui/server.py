@@ -27,7 +27,7 @@ class Create(Conditions):
     example: StrictBool = False
 
 
-def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader):
+def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, home=HERE / "index.html"):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
     db.parent.mkdir(parents=True, exist_ok=True)
@@ -45,7 +45,7 @@ def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader):
 
     @app.get("/")
     def page():
-        return FileResponse(HERE / "index.html")
+        return FileResponse(home)
 
     @app.get("/app.js")
     def script():
