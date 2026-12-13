@@ -11,7 +11,7 @@
 | 案例通过 / 总数 | 4 / 4 | 6 / 6 |
 | 有证据支持的预设断言 / 总数 | 5 / 5 | 11 / 11 |
 
-本次重建的指标与 [metrics.json](run/metrics.json) 一致。统计范围为固定离线样例，详见 [案例生成逻辑](../evidence/demo.py)。两版 Python 各运行同一套 118 项 C 组离线及接口测试，其中新增 19 项使用合成回执验证核验工具。两轮结果不能相加，也不能计为新平台对话。
+本次重建的指标与 [metrics.json](run/metrics.json) 一致。统计范围为固定离线样例，详见 [案例生成逻辑](../evidence/demo.py)。Python 3.8.9 和 3.12.9 各通过同一套 122 项 C 组离线及接口测试，其中 23 项覆盖 C3 核验。两轮结果不能相加，也不能计为新平台对话。
 
 - [集成机历史摘要](run/a3-integration.json) 于北京时间 09:57:13 记录原提案为 approved、v1、7 条，publication_verified 为 false，三种环境条件均 pending。未取得之后的现场发布实测回执。
 - [独立模拟报告](run/Neo4j-trial-dc345d0.json) 只用于对照。读图模拟域为 v2、8 条，dry、wet、缺环境分别为 ok、conflict、pending。不能据此登记原提案已发布，也不能代替手册 B 的新对话。
@@ -40,6 +40,13 @@ python -X utf8 -m scripts.c3_handoff --receipts D:\handoff\A --receipts D:\hando
 | B-replay.json | 新的四个调试编号、全部请求编号均不得与原记录重合。两个维修域、Skill、快照、步骤和证据匹配。新提案停在 pending，另一读图空间为 simulation |
 
 退出码 0 仅表示四份摘要相互一致，仍需人工核对。1 表示输入或归档检查失败，不可登记通过。2 表示已生成待补底稿。无论输入是否齐全，均不得用对照图替代原提案，或将三次图谱回查算成三条平台对话。
+
+### 防止历史记录混入本轮结果
+
+- A-before、A-after 使用 [原始命令](../scripts/check_trial_replay.py) 的直接输出。归档另有 checked_at 字段，直接改名会被拒绝。缺件时保留待补状态。文件内容不能证明采集时间，仍需执行人确认。
+- 关系数和证据数必须是 JSON 整数，校验标记必须是布尔值。B 的 evidence_ids 必须是字符串数组，未命中时填空数组。空字符串和以证据编号为键的对象均不通过。
+- 对照表的两行 B 结果取自本轮 B-replay.json 校验后的 proposer 与 separate_simulation。未收到时两行都显示待补。报告中 replay_graphs 与历史对照 historical_control 分开保存。
+- 可用 `python -X utf8 -m unittest tests.test_c3_handoff.C3Tests.test_cli_missing_complete_invalid -v` 检查缺件、合成齐件和归档误用三种情况。测试在临时目录运行，不会写入现场交接目录。
 
 ## C3 原文与证据定位
 

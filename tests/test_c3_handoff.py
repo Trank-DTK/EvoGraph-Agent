@@ -1,11 +1,14 @@
 """Synthetic receipts exercise the parser, never the actual publication path."""
 import json
+import subprocess
+import sys
 import unittest
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts.c3_handoff import FILES, RUN, archive, collect, evaluate, load, run
+from scripts.c3_report import render
 
 
 class C3Tests(unittest.TestCase):
@@ -49,6 +52,57 @@ class C3Tests(unittest.TestCase):
     def test_repeat_check(self):
         self.files[FILES[0]] = self.files[FILES[1]]
         self.assertIn("到场时已发布", self.check()["publication"])
+
+    def test_archived_before_is_not_current(self):
+        self.files[FILES[0]] = self.ref["historical"]
+        with self.assertRaisesRegex(ValueError, "历史归档"):
+            self.check()
+
+    def test_exact_json_types(self):
+        after = self.files[FILES[1]]
+        for row, key, bad in ((after["independent_replay"], "simulation_matches", 1),
+                              (after["independent_replay"], "evidence_count", 5.0),
+                              (after["integration"], "publication_verified", 1),
+                              (self.new["proposer"], "edges", 7.0)):
+            with self.subTest(key=key):
+                previous = row[key]
+                row[key] = bad
+                with self.assertRaises(ValueError):
+                    self.check()
+                row[key] = previous
+
+    def test_evidence_must_be_array(self):
+        for row in self.new["review"][0]["calls"] + self.new["trials"]:
+            original = row["evidence_ids"]
+            row["evidence_ids"] = dict.fromkeys(original) if original else ""
+            with self.subTest(role=row.get("role", row.get("tool"))), self.assertRaises(ValueError):
+                self.check()
+            row["evidence_ids"] = original
+
+    def test_cli_missing_complete_invalid(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def cli(label):
+                return subprocess.run([sys.executable, "-X", "utf8", "-m", "scripts.c3_handoff",
+                                       "--receipts", str(root), "--out", str(root / label)],
+                                      cwd=RUN.parents[1], capture_output=True).returncode
+
+            self.assertEqual(cli("empty"), 2)
+            empty = load(root / "empty/report.json")
+            self.assertEqual(empty["replay_graphs"], {})
+            self.assertIn("本轮 B · 独立读图 | 待补", render(empty)[0])
+            for name, value in self.files.items():
+                (root / name).write_text(json.dumps(value), encoding="utf8")
+            self.assertEqual(cli("full"), 0)
+            full = load(root / "full/report.json")
+            self.assertTrue(full["manual_review_required"])
+            self.assertEqual(full["replay_graphs"]["proposer"], self.new["proposer"])
+            full["historical_control"] = None
+            self.assertIn("本轮 B · 独立读图 | simulation | v2 | 8", render(full)[0])
+            (root / FILES[0]).write_bytes((RUN / "a3-integration.json").read_bytes())
+            self.assertEqual(cli("invalid"), 1)
+            self.assertFalse((root / "invalid").exists())
 
     def test_b_only(self):
         result = evaluate({FILES[3]: self.new}, self.ref)

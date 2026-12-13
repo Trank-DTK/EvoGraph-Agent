@@ -42,7 +42,7 @@ def graph(row, states):
     published = state in ("applied", "simulation")
     cases = (dict(dry="ok", wet="conflict", missing="pending") if published
              else dict.fromkeys(("dry", "wet", "missing"), "pending"))
-    require(row == dict(state=state, ontology="v2" if published else "v1",
+    require(type(row["edges"]) is int and row == dict(state=state, ontology="v2" if published else "v1",
                         edges=8 if published else 7, cases=cases), "本体、关系数或三种条件结果不一致")
     return row
 
@@ -78,12 +78,16 @@ def archive():
                 for field in ("device", "model", "revision")]
     ref = dict(independent=independent, baseline=baseline, runs=runs, requests=requests,
                metrics=results, historical=historical, path_ids=used)
-    integration(historical, ref, ("approved", "applied"))
+    integration(historical, ref, ("approved", "applied"), archived=True)
     return ref
 
 
-def integration(doc, ref, states):
-    require(doc["independent_replay"] == ref["independent"], "复跑基线或证据不匹配")
+def integration(doc, ref, states, *, archived=False):
+    # check_trial_replay --integration emits no checked_at. The tracked archive adds it.
+    require(archived or "checked_at" not in doc, "历史归档不能代替本轮 A 回执")
+    replay_ref = doc["independent_replay"]
+    require(replay_ref == ref["independent"] and replay_ref["simulation_matches"] is True
+            and type(replay_ref["evidence_count"]) is int, "复跑基线或证据不匹配")
     row = doc["integration"]
     require(row["receipt_ids"] == ref["runs"], "原平台四份回执编号不一致")
     actual = graph(row["proposer"], states)
@@ -102,6 +106,12 @@ def identifiers(rows):
         require(len(set(ids)) == len(ids) and all(re.fullmatch(pattern, key) for key in ids),
                 "运行或请求编号重复或格式不符")
     return runs, requests
+
+
+def same_evidence(row, original):
+    ids = row["evidence_ids"]
+    return (isinstance(ids, list) and all(isinstance(key, str) for key in ids)
+            and sorted(ids) == sorted(original["evidence_ids"]))
 
 
 def replay(rows, ref):
@@ -127,11 +137,11 @@ def replay(rows, ref):
         expected = {c["tool"]: c for c in old["calls"]}
         for call in calls:
             template = expected[call["tool"]]
-            require(call["status"] == template["status"] and
-                    sorted(call["evidence_ids"]) == sorted(template["evidence_ids"]), "维修引用或状态不符")
+            require(call["status"] == template["status"] and same_evidence(call, template),
+                    "维修引用或状态不符")
     for row, old in zip(rows["trials"], ref["baseline"]["trials"]):
         require(row["role"] == old["role"] and row["status"] == old["status"] and
-                sorted(row["evidence_ids"]) == sorted(old["evidence_ids"]), "提案或读图来源不符")
+                same_evidence(row, old), "提案或读图来源不符")
         calls = row["tools"]
         if row["role"] == "proposer":
             require(calls[0] == "read_skill_md" and calls[-1] == "propose_ontology_update"
@@ -143,7 +153,7 @@ def replay(rows, ref):
 
 def evaluate(files, ref):
     before, after, handoff, new = FILES
-    out = dict(missing=[f for f in FILES if f not in files], original={}, replay_ids=[],
+    out = dict(missing=[f for f in FILES if f not in files], original={}, replay_ids=[], replay_graphs={},
                manual_review_required=True)
     if before in files:
         out["original"]["before"] = integration(files[before], ref, ("approved", "applied"))
@@ -156,6 +166,7 @@ def evaluate(files, ref):
         out["original"]["handoff"] = graph(row["proposer"], ("applied",))
     if new in files:
         out["replay_ids"] = replay(files[new], ref)
+        out["replay_graphs"] = {k: files[new][k] for k in ("proposer", "separate_simulation")}
     complete = len(out["original"]) == 3
     out["publication"] = ("到场时已发布，完成复查" if complete and
                           out["original"]["before"]["state"] == "applied" else

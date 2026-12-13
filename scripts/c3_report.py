@@ -18,11 +18,9 @@ def render(r):
             ["本轮 A · 操作前", *describe(original.get("before"))],
             ["本轮 A · 操作后", *describe(original.get("after"))],
             ["本轮 A · 交接复查", *describe(original.get("handoff"))]]
-    if r["replay_ids"]:
-        rows.append(["本轮 B · 新提案", "pending", "v1", "7", "pending", "pending", "pending"])
-        rows.append(["本轮 B · 独立读图", *describe(r["historical_control"])])
-    else:
-        rows.append(["本轮 B · 新提案", *describe(None)])
+    replay = r["replay_graphs"]
+    rows.append(["本轮 B · 新提案", *describe(replay.get("proposer"))])
+    rows.append(["本轮 B · 独立读图", *describe(replay.get("separate_simulation"))])
     headers = ["范围", "状态", "本体", "关系数", "dry", "wet", "缺环境"]
     missing = "、".join(r["missing"]) or "无"
     received = "、".join(r["received"]) or "未收到"
@@ -90,7 +88,7 @@ mark{{background:#ffe6af;color:#684606;padding:4px 12px;border-radius:12px}}
 </style><main><header><b>EVOGRAPH　/　C3　·　A3 联调验收</b>
 <h1>发布与独立复跑对照　<mark>{status}</mark></h1>离线核验时间 {now}</header>
 <section><b>A　{escape(r['publication'])}　　B　{escape(r['independent'])}</b>
-<p>待补文件　{escape(missing)}</p><small>历史核验于 {archive}。本轮现场回执须独立核对。</small></section>
+<p>待补文件　{escape(missing)}</p><small>历史核验于 {escape(archive)}。本轮现场回执须独立核对。</small></section>
 <h2>01　图谱状态</h2><section>{grid(headers, rows)}
 <p>原提案只看 proposer。独立读图的 v2 不能证明原提案已发布。</p></section>
 <h2>02　案例与证据</h2><section>{grid(fields, metrics)}
