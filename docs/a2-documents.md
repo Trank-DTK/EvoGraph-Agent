@@ -27,7 +27,7 @@
 
 ## Windows 复验
 
-在私有仓库根目录执行。第一条仅使用本地文件。第二组命令需按 [Windows 说明](../windows.md) 启动本机 Markdown 服务、配置 MCP_TOKEN 并保留 logs/search.jsonl。两种方式均无需模型调用。
+在私有仓库根目录执行。第一条仅使用本地文件。第二组命令需按 [Windows 说明](windows.md) 启动本机 Markdown 服务、配置 MCP_TOKEN 并保留 logs/search.jsonl。两种方式均无需模型调用。
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m scripts.check_documents
