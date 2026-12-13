@@ -28,7 +28,11 @@ Set-Location -LiteralPath 'D:\EvoGraph-Agent'
 
 首页查询不保存任务。「加入方案对比」会按识别出的条件重新核验并存入 `build/decision-ui.sqlite`，与 [完整沙盘](http://127.0.0.1:8787/sandbox) 共享。海事资料库使用隔离的公开资料快照。Skill 协同使用模拟归档，不更新平台或图谱。
 
-## 可选的 Nexent 问答
+## 多模态问答
+
+新版入口位于左侧「多模态问答」。支持本机解析、可选媒体模型、Nexent 或直连回答，以及按次同意的联网配图。详见 [使用说明及限制](multimodal.md)。
+
+### 可选的 Nexent 问答
 
 在集成机启动 `D:\Nexent\启动Nexent.cmd`，检查 [Nexent](http://localhost:3000) 与 [维修核验草稿](review.md)。按需要运行 `pwsh -File scripts/start_fixture.ps1` 或 `pwsh -File scripts/start_public.ps1`。已经运行的服务无需重复启动。右上角只检查平台页面可达性。
 

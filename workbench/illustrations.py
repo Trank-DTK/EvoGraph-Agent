@@ -1,0 +1,145 @@
+"""Opt-in public illustration search with bounded previews and source links."""
+import ipaddress
+import socket
+from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
+from time import monotonic
+from typing import Literal
+from urllib.parse import urljoin, urlsplit
+
+import httpx
+from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from .media import MIB, jpeg, picture
+from .providers import data_url, settings
+
+
+class Illustration(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source: Literal["page", "tavily", "commons"]
+    term: str = Field(min_length=1, max_length=800, pattern=r"\S")
+    consent: Literal[True]
+
+
+def public_url(url):
+    parsed = urlsplit(url)
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+            or parsed.port not in (None, 443) or len(url) > 2048 or "\\" in url
+            or any(ord(c) < 33 for c in url)):
+        raise ValueError("Public HTTPS only")
+    host = parsed.hostname.encode("idna").decode("ascii")
+    if not host.isascii() or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789.-" for c in host):
+        raise ValueError("Invalid host")
+    if "." not in host or host.rstrip(".").endswith((".local", ".internal", ".localhost", ".lan")):
+        raise ValueError("Invalid domain")
+    return host
+
+
+def fetch(url, image):
+    limit = 4*MIB if image else 2*MIB
+    deadline = monotonic()+12
+    with httpx.Client(trust_env=False, timeout=5, follow_redirects=False, limits=httpx.Limits(max_keepalive_connections=0)) as client:
+        for _ in range(3):
+            host = public_url(url)
+            addresses = [ipaddress.ip_address(r[4][0]) for r in
+                         socket.getaddrinfo(host, 443, socket.AF_INET, socket.SOCK_STREAM)]
+            # Some desktop DNS proxies synthesize benchmark IPs for all public names.
+            # Accept only fixed/locally configured HTTPS hosts in this mode. Still
+            # verify the hostname by TLS, disable redirects, never trust a URL parameter.
+            trusted = {"en.wikipedia.org", "zh.wikipedia.org", "commons.wikimedia.org",
+                       "upload.wikimedia.org", "thumb.wikimedia.org"}
+            trusted.update(v.strip().lower() for v in (settings().get("MEDIA_PROXY_HOSTS") or "").split(","))
+            synthetic = host in trusted and all(ip in ipaddress.IPv4Network("198.18.0.0/15") for ip in addresses)
+            if not addresses or (not synthetic and any(
+                    not ip.is_global or ip.is_multicast or ip.is_reserved for ip in addresses)):
+                raise ValueError("Non-public destination")
+            # Pin validated IPv4. Preserve hostname for TLS, certificate verification and Host.
+            pinned = httpx.URL(url).copy_with(host=str(addresses[0]))
+            headers = {"Host": host, "Accept-Encoding": "identity", "User-Agent": "EvoGraph/1.0 (image preview)"}
+            client.cookies.clear()
+            with client.stream("GET", pinned, headers=headers, extensions={"sni_hostname": host}) as r:
+                if r.is_redirect:
+                    url = urljoin(url, r.headers["location"])
+                    continue
+                r.raise_for_status()
+                mime = r.headers.get("content-type", "").split(";")[0].lower()
+                if (mime not in ({"image/jpeg", "image/png", "image/webp"} if image else {"text/html"})
+                        or r.headers.get("content-encoding", "identity").lower() != "identity"):
+                    raise ValueError("Unsupported content")
+                buf = bytearray()
+                for chunk in r.iter_raw():
+                    if len(buf) + len(chunk) > limit or monotonic() > deadline:
+                        raise ValueError("Response too large or slow")
+                    buf.extend(chunk)
+                return bytes(buf), url
+    raise ValueError("Too many redirects")
+
+
+class Gallery(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.items = []
+
+    def handle_starttag(self, tag, attrs):
+        if len(self.items) >= 60:
+            return
+        values = dict(attrs)
+        if tag == "img" and values.get("src"):
+            self.items.append((values["src"], values.get("alt") or "网页图片"))
+        if tag == "meta" and values.get("property") == "og:image" and values.get("content"):
+            self.items.insert(0, (values["content"], "网页首图"))
+
+
+def candidates(source, term):
+    if source == "page":
+        html, page = fetch(term, False)
+        parser = Gallery()
+        parser.feed(html.decode("utf8", errors="replace"))
+        return [(urljoin(page, url), title, page) for url, title in parser.items]
+    with httpx.Client(trust_env=False, timeout=15, headers={"User-Agent": "EvoGraph/1.0 (local image search)"}) as c:
+        if source == "tavily":
+            key = settings().get("TAVILY_API_KEY")
+            if not key:
+                raise HTTPException(409, "请在 .env 填写 TAVILY_API_KEY。")
+            r = c.post("https://api.tavily.com/search", headers={"Authorization": "Bearer " + key},
+                       json={"query": term, "include_images": True, "include_image_descriptions": True,
+                             "max_results": 4, "search_depth": "basic"})
+            images = r.raise_for_status().json().get("images", [])
+            return [(v["url"], v.get("description") or term, v["url"]) if isinstance(v, dict)
+                    else (v, term, v) for v in images]
+        params = dict(action="query", generator="search", gsrsearch=term + " filetype:bitmap",
+                      gsrnamespace=6, gsrlimit=6, prop="imageinfo", iiprop="url", iiurlwidth=640, format="json")
+        r = c.get("https://commons.wikimedia.org/w/api.php", params=params)
+        pages = r.raise_for_status().json().get("query", {}).get("pages", {})
+        return [(info.get("thumburl", info["url"]), page["title"], info["descriptionurl"])
+                for page in pages.values() for info in page.get("imageinfo", [])]
+
+
+def preview(item):
+    url, title, source = item
+    try:
+        public_url(source)
+        raw, final = fetch(url, True)
+        image = picture(raw)
+        if min(image.size) < 90:
+            return None
+        return dict(preview=data_url("image/jpeg", jpeg(image, 620)), title=title[:140],
+                    image=final, source=source)
+    except Exception:
+        return None
+
+
+def illustrate(body):
+    try:
+        items = candidates(body.source, body.term.strip())
+        unique = {}
+        for item in items:
+            unique.setdefault(item[0], item)
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            images = [i for i in pool.map(preview, list(unique.values())[:6]) if i]
+        return {"images": images[:3]}
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(422, "未能取得公开图片。请检查网络、授权、检索服务或 HTTPS 地址。") from None

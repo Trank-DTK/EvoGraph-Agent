@@ -9,10 +9,13 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from mcp_server.domains import ROOT, load_scope
 from scripts.deploy_review import TOOLS, api, package
 
+from .providers import prompt
+
 
 class Ask(BaseModel):
     model_config = ConfigDict(extra="forbid")
     domain: Literal["fixture", "public"]
+    context: str = Field(default="", max_length=24000)
     question: str = Field(min_length=1, max_length=1200, pattern=r"\S")
     email: str = Field(min_length=1, max_length=200)
     password: SecretStr = Field(min_length=1, max_length=512)
@@ -67,7 +70,7 @@ def ask(body, emit):
         api(client, "user/signin", json={"email": body.email, "password": body.password.get_secret_value()})
         try:
             aid = agent_id(client, body.domain, skill)
-            payload = dict(agent_id=aid, history=[], is_debug=True, enable_plan=False, query=body.question)
+            payload = dict(agent_id=aid, history=[], is_debug=True, enable_plan=False, query=prompt(body.question, body.context))
             with client.stream("POST", "agent/run", json=payload) as response:
                 response.raise_for_status()
                 for event in events(response.iter_lines()):
