@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>EvoGraph · Skill 双向协同</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color:#172e43;background:#f1f5f8;--green:#007969;--blue:#255eaf;--muted:#556b7b;--border:#dbe4e9}
+body,h1,h2,h3,p,pre{margin:0}button{cursor:pointer;background:none;font:inherit;color:inherit;border:none}
+button:focus-visible,summary:focus-visible{outline:3px solid #3fbab5;outline-offset:3px}
+main,.top{width:min(1150px,94%);margin:auto}
+header{background:white;border-bottom:1px solid var(--border)}
+.top,.line,.tabs,.brand,.segments,.node,.path,.split{display:flex;align-items:center}
+.top{height:72px;gap:4%}.brand{font-weight:700;gap:9px;letter-spacing:-.6px;font-size:22px}
+.tabs{align-self:stretch;gap:24px}
+.tabs button{padding:0 4px;height:100%;border-bottom:3px solid transparent;color:var(--muted);font-weight:600}
+.tabs button:hover,.tabs [aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.right{margin-left:auto}.pill,.status,.tag{font-size:13px;font-weight:600;padding:4px 11px;border-radius:7px;background:#e2f6ef;color:var(--green)}
+.tag{background:#edf3fc;color:var(--blue)}
+.pill:before{content:"";display:inline-block;background:#0b9a7c;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:2px}
+.hero{margin:29px 0 21px;align-items:flex-end}.eyebrow{font:600 12px/1.7 "Segoe UI",sans-serif;color:var(--green);letter-spacing:1.6px}
+h1{font-size:31px;line-height:1.4;letter-spacing:-.6px;margin:3px 0 5px}
+h2{font-size:18px;font-weight:650}h3{font-size:16px}
+.sub,small,footer{color:var(--muted);font-size:14px}
+.split{justify-content:space-between;gap:12px}.line{gap:10px;flex-wrap:wrap}
+.segments{background:#e1e9ee;border-radius:11px;padding:4px;gap:3px}
+.segments button{font-size:14px;padding:6px 17px;border-radius:8px;white-space:nowrap;color:#456078}
+.segments button:hover{color:var(--green)}
+.segments button[aria-pressed=true]{color:var(--green);background:white;box-shadow:0 1px 5px #1026381e;font-weight:650}
+.grid{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(320px,1fr);gap:18px}
+.panel{background:white;border:1px solid var(--border);border-radius:18px;box-shadow:0 4px 15px #27456005;padding:23px 25px;min-width:0}
+.stack{display:grid;gap:16px}
+.graph{display:flex;flex-direction:column;justify-content:space-evenly;background-color:#102b40;background-image:radial-gradient(#8fb0c122 .9px,transparent 1px);background-size:19px 19px;color:white;border-color:#102b40;padding:22px 26px}
+.graph small{color:#abc4d2;font-size:13px}
+.graph .status{background:#4a402e;color:#ffcf7c}
+.graph .supported{background:#144844;color:#83f5ce}
+.graph .conflict{background:#59383f;color:#ffb8ae}
+@media(min-width:901px){.row{min-height:176px;display:flex;flex-direction:column;justify-content:space-evenly}}
+.row+.row{border-top:1px solid #ffffff29;padding-top:21px;margin-top:20px}
+.path{margin:18px 0 11px}
+.node{flex-direction:column;justify-content:center;background:#203f55;border:1px solid #466277;border-radius:12px;min-width:76px;height:69px}
+.node b{font-size:21px;line-height:1.28}
+.node:last-child{border-color:var(--tint);color:var(--tint)}
+.edge{flex:1;position:relative;margin:0 6px;text-align:center;min-width:32px;line-height:1.38;color:#9ee8d9;font-size:12px}
+.edge:after{content:"";position:absolute;top:calc(50% - 4px);right:-1px;border-left:8px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.edge span{display:block;border-bottom:2px solid currentColor;padding-bottom:6px;margin-bottom:6px}
+.edge.gap{color:var(--tint)}.gap span{border-bottom-style:dashed}
+.graph p{font-size:14px;color:#d3e2ea}.graph .line small{margin-left:auto}
+.source h2{margin-bottom:13px}
+.source .segments{margin:0 0 20px}.source button{flex:1;padding:6px}
+.source .segments button[aria-pressed=true]{background:#0a756b;color:white}
+code,.mono{font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere}
+.source .excerpt{margin:14px 0;border-left:3px solid #1a9182;background:#f3f8f8;padding:14px 15px;font-size:14px;line-height:1.9}
+.source .excerpt p+p{margin-top:4px}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.cells small{font-size:13px;display:inline-block;min-width:48px;margin-right:5px}
+.cells div:nth-child(n+5){grid-column:1/-1}
+.cells div:last-child{border-top:1px solid var(--border);padding-top:5px}
+.cells b{font-weight:600}
+.cells div{overflow-wrap:anywhere}
+.source img{display:block;width:100%;max-height:145px;object-fit:contain;margin:9px 0}
+#refs{margin-top:18px;border-top:1px solid var(--border);padding-top:12px}
+#refs code{display:block;margin-top:3px}
+.footbox{margin-top:17px}.footbox small{display:block;margin:5px 0}
+.more,.next{font-weight:600;color:var(--green);background:#e4f6f0;border-radius:9px;padding:9px 15px;font-size:14px;white-space:nowrap}
+.more:hover,.next:hover{background:#cbede3}
+.muted{color:var(--muted)}
+details{border-top:1px solid var(--border);margin-top:15px;padding-top:11px;font-size:14px}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+details code{display:block;margin:7px 0}
+.choices{display:grid;align-content:start;gap:10px}
+.choices button{border-radius:12px;text-align:left;padding:13px 18px;border:1px solid var(--border);background:white}
+.choices button span{display:block;font-size:13px;color:var(--muted)}
+.choices [aria-pressed=true]{border-color:#138c78;background:#effaf6;box-shadow:inset 4px 0 #00816c;color:var(--green)}
+.reverse{grid-template-columns:1fr 1.65fr}
+#flow{display:grid;grid-template-columns:1fr 20px 1fr 20px 1fr;align-items:center;gap:8px;margin:22px 0 15px}
+#flow span{border:1px solid var(--border);background:#f4f7f9;border-radius:9px;text-align:center;font-weight:600;padding:12px 3px}
+#flow span:last-child{background:#e2f6ef;color:var(--green);border-color:#b6e4d5}
+#flow i{font-style:normal;color:#718794}
+.note{background:#f2f6f9;border-radius:12px;margin:15px 0;padding:16px}
+.note code{display:block;margin-top:6px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:17px}
+.counts b{font-size:29px;display:block;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;margin-top:11px}
+thead{color:var(--muted);background:#f4f7f9}th,td{padding:13px 10px}
+td{border-bottom:1px solid var(--border)}
+.scroll{overflow-x:auto}.scroll table{min-width:650px}
+.warn{background:#fff2d8;color:#89530e}
+footer{font-size:13px;margin:22px 0;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ .grid{grid-template-columns:1fr}.hero{flex-wrap:wrap}.top{flex-wrap:wrap;height:auto;gap:6px;padding:10px 0 0}
+ .tabs{order:3;width:100%;height:45px;justify-content:space-around;gap:0}
+ .panel{padding:17px}.source .segments{max-width:450px}
+ .choices{grid-template-columns:1fr 1fr}.counts{gap:7px}.counts .panel{padding:11px}
+}
+@media(max-width:570px){
+ :root{font-size:14px}.brand{font-size:19px}.pill{font-size:12px}h1{font-size:24px}
+ h2{font-size:16px}.panel{padding:15px}.node{min-width:48px;height:57px;border-radius:9px}.node b{font-size:16px}
+ .edge{margin:0 4px;font-size:11px}.graph small{font-size:11px}.graph .line{gap:6px}
+ .graph p,.sub,small{font-size:13px}.segments button{padding:6px 12px}.source .segments button{padding:6px}
+ .footbox .split{flex-wrap:wrap}.choices button{padding:9px}
+ #flow{gap:4px;font-size:12px;grid-template-columns:1fr 13px 1fr 13px 1fr}
+ .counts b{font-size:21px}.counts .panel{font-size:12px}
+}
+@media(max-width:389px){
+ .node{min-width:39px}.node b{font-size:14px}.edge{min-width:22px;margin:0 3px;font-size:10px}
+ .panel{padding:12px}.brand{gap:5px;font-size:17px}.pill{padding:4px 6px}
+ .segments button{padding:6px 9px}.tabs button{padding:0}.source .segments button{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#087b6d"/><path d="M9 19 17 8 25 19 17 25Z" stroke="#9ce1d1" stroke-width="2" fill="none"/><g fill="white"><circle cx="9" cy="19" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="25" cy="19" r="3"/><circle cx="17" cy="25" r="3"/></g></svg>EvoGraph</div>
+<nav class="tabs" id="pages" aria-label="展示内容"><button>版本对照</button><button>缺口反馈</button><button>核验记录</button></nav>
+<span class="right pill">离线演示 · 模拟资料</span>
+</div></header>
+<main>
+<section id="compare">
+<div class="hero split"><div><div class="eyebrow">01　/　知识变化如何影响 SKILL</div>
+<h1>候选件 B 的适配依据</h1><p class="sub">固定 P-07 配电柜和 v2 模拟图谱，比较新增替代关系核验前后的判断。</p></div>
+<div class="line"><span class="sub">环境假设</span><div class="segments" id="env" role="group" aria-label="环境假设"><button>干燥</button><button>未知</button><button>潮湿</button></div></div></div>
+<div class="grid">
+<div class="panel graph" id="paths" aria-live="polite"></div>
+<aside class="panel source">
+<h2>核对原始证据</h2>
+<div class="segments" id="sources" role="group" aria-label="证据来源"><button>D2 铭牌</button><button>D3 配置</button><button>D4 替代</button></div>
+<div id="evidence" aria-live="polite"></div>
+</aside>
+</div>
+<div class="panel footbox">
+<div class="split"><div><h2>本次配置变更</h2><small>沿用型号和配置核验，新增 A → B 的关系白名单与 D4 来源回查。TEST-01 第 1 条独立核验。</small></div>
+<button class="next" id="toFeedback">查看缺口反馈　→</button></div>
+<details><summary>展开版本差异与事件编号</summary><div id="versions"></div></details>
+<details><summary>受影响的 Skill 与工具权限</summary><div id="skills"></div></details></div>
+</section>
+<section id="reverse" hidden>
+<div class="hero"><div class="eyebrow">02　/　SKILL 如何反馈结构缺口</div>
+<h1>什么情况需要提交本体提案？</h1><p class="sub">切换问题类型，查看各自的处理方式。这里使用另一份 v1 模拟图谱，维修 Skill 只有读取权限。</p></div>
+<div class="grid reverse">
+<div class="choices" id="failures" role="group" aria-label="选择问题类型">
+<button><b>现有本体无法表达条件</b><span>D4 有原文，v1 缺少有条件替代关系</span></button>
+<button><b>资料缺失</b><span>没有找到足够的原始依据</span></button>
+<button><b>工具超时</b><span>本次查询未能取得可靠返回</span></button>
+<button><b>模型误读</b><span>回答与原文或适用条件不符</span></button>
+</div>
+<div class="panel" id="feedback" aria-live="polite"></div></div>
+<div class="panel footbox"><div class="split"><div><h2>审批边界</h2><small>结构缺口由知识演化端提交至独立测试空间。记录停留在待审，未改动原 D4 提案。</small></div><button id="toRecords" class="next">核对执行记录　→</button></div></div>
+</section>
+<section id="records" hidden>
+<div class="hero"><div class="eyebrow">03　/　验证范围</div><h1>核验记录</h1><p class="sub">分开查看离线推演、独立 Neo4j 实测与 Nexent 调试回执。三类结果来自不同运行。</p></div>
+<div class="counts" id="totals"></div>
+<div class="panel" id="platform"></div>
+<div class="panel footbox"><h2>Neo4j 独立测试空间</h2><p class="sub">固定环境为干燥。旧版核对 D2 和 D3，新版增加 D4，切回旧版后恢复原结果。新建的另一测试空间只提交了待审请求，本体仍为 v1、7 条关系。</p>
+<details><summary>查看报告来源</summary><div id="provenance"></div></details></div>
+</section>
+<footer><span>模拟资料仅供演示。候选结果需由专业人员复核，不构成维修批准。</span><span>EvoGraph　/　Skill 双向协同</span></footer>
+</main>
+<script type="application/json" id="data">__RECORD__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const el = (tag,text,css) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (css) node.className = css;
+  return node;
+};
+function group(id, select, initial=0) {
+  const buttons = Array.from($(id).children);
+  function activate(index) {
+    buttons.forEach((button,i) => button.setAttribute("aria-pressed",String(index===i)));
+    select(index);
+  }
+  buttons.forEach((button,i)=>button.onclick=()=>activate(i));
+  activate(initial);
+  return activate;
+}
+const changePage = group("pages",i=>{
+  ["compare","reverse","records"].forEach((id,j)=>$(id).hidden=i!==j);
+  window.scrollTo(0,0);
+});
+$("toFeedback").onclick=()=>{changePage(1);$("failures").children[0].focus()};
+$("toRecords").onclick=()=>{changePage(2);$("pages").children[2].focus()};
+let condition="dry", source=2;
+const labels={supported:"支持列为候选",pending:"待补证",conflict:"条件冲突"};
+const palette={supported:"#6de4c6",pending:"#ffd187",conflict:"#ffa394"};
+const why={
+  dry:"M、R2、干燥三项条件均匹配，D4 支持从 A 到 B 的单向替代。",
+  missing:"缺少现场环境记录。资料要求干燥，不能据此认定现场干燥。",
+  wet:"假设现场潮湿，与 D4 要求的干燥环境冲突，最后一跳被排除。"
+};
+function pathRow(key) {
+  const result=data.cases[condition][key], row=el("div",undefined,"row");
+  const line=el("div",undefined,"line"), path=el("div",undefined,"path");
+  row.style.setProperty("--tint",palette[result.status]);
+  line.append(el("h2",key==="before"?"旧版 Skill":"新版 Skill"),
+    el("span",labels[result.status],"status "+result.status),
+    el("small",result.relations.length+" 跳　·　"+result.evidence.length+" 条路径证据"));
+  ["P-07","M","A","B"].forEach((name,i)=>{
+    if(i) {
+      const link=el("button",undefined,"edge"+(i>result.relations.length?" gap":""));
+      link.append(el("span",["","铭牌","配置","替代"][i]),data.sources[i-1].asset);
+      link.setAttribute("aria-label","查看"+data.sources[i-1].asset+"原文");
+      link.onclick=()=>{selectSource(i-1);if(window.innerWidth<=900)$("sources").scrollIntoView({block:"center"})};
+      path.append(link);
+    }
+    const node=el("div",undefined,"node");
+    node.append(el("b",name),el("small",["设备","型号","原件","候选件"][i]));
+    path.append(node);
+  });
+  row.append(line,path,el("p",key==="before"?"旧版只查到原件 A，无法用历史工单证明 B 适配。":why[condition]));
+  return row;
+}
+function inspect(){
+  const s=data.sources[source], item=$("evidence"), title=el("div",undefined,"split");
+  const used=s.ids.every(id=>data.cases[condition].after.evidence.includes(id));
+  title.append(el("h3",["模拟铭牌 · R2","配置表 · 第 "+s.row+" 行","替代表 · 第 "+s.row+" 行"][source]),
+               el("span",used?"新版已匹配":"新版未匹配",used?"tag":"tag warn"));
+  const excerpt=el("div",undefined,"excerpt");
+  if(source===0) {
+    const img=el("img");img.src="data:image/png;base64,"+data.plate;img.alt="模拟铭牌 P-07，型号 M，修订版 R2";
+    excerpt.append(img);
+  }
+  if (s.cells.length) {
+    excerpt.classList.add("cells");
+    s.cells.forEach(([label,value])=>{
+      const cell=el("div");
+      cell.append(el("small",label),el("b",value));
+      excerpt.append(cell);
+    });
+  } else s.excerpts.forEach(t=>excerpt.append(el("p",t)));
+  const refs=el("div");refs.id="refs";refs.append(el("small","证据编号"));
+  s.ids.forEach(id=>refs.append(el("code",id)));
+  const notes=["按原图校正 OCR 误读的 P-e7 和小写 m。","同表第 3 行适用于 R3，不能用作本机 R2 的依据。",
+    used?"该行只支持 A → B，不能反向推断。":why[condition]];
+  item.replaceChildren(title,excerpt,el("p",notes[source],"sub"),refs);
+}
+const selectSource=group("sources",i=>{source=i;inspect()},2);
+group("env",i=>{
+  condition=["dry","missing","wet"][i];
+  $("paths").replaceChildren(pathRow("before"),pathRow("after"));
+  inspect();
+});
+const versions=$("versions");
+versions.append(el("code","旧版　HAS_MODEL  →  CONFIGURED_WITH"),
+                el("code","新增　+ CONDITIONAL_ALTERNATIVE"),
+                el("code","旧配置　"+data.cases.dry.before.version),
+                el("code","新配置　"+data.cases.dry.after.version),
+                el("code","模拟事件　"+data.event),el("code","补丁　"+data.patch));
+Object.entries(data.skills).forEach(([name,s])=>{
+  const section=el("div",undefined,"note");
+  section.append(el("b",name+"　·　"+s.purpose),el("code","工具　"+s.tools.join(" / ")));
+  data.steps.filter(step=>step.skill===name).forEach(step=>{
+    section.append(el("p",step.step+"　"+step.reason));
+  });
+  section.append(el("code","模拟域版本　"+s.version));
+  $("skills").append(section);
+});
+group("failures",i=>{
+  const f=data.feedback;
+  const code=i===0?"pending":f.controls[["missing_source","timeout","misread"][i-1]];
+  const routes={
+    pending:["核对结构缺口","知识演化端","等待人工审核","有原文、方向和适用条件，但 v1 无法表示带条件的替代关系。独立测试记录已进入待审。"],
+    retrieve:["资料不足","定向补检","仍缺则转人工","先核对资料覆盖范围并补检一次。缺少资料不能证明本体需要扩展。"],
+    retry:["调用超时","检查工具","恢复后重试","工具异常时保留判断，待服务恢复后再查询，不把中断误判为知识缺口。"],
+    clarify:["原文不符","核对语义","澄清后再判断","先检查方向、型号与环境条件，发现误读应澄清，不依据错误回答修改本体。"]
+  };
+  const [a,b,c,reason]=routes[code], flow=el("div");flow.id="flow";
+  flow.append(el("span",a),el("i","→"),el("span",b),el("i","→"),el("span",c));
+  const note=el("div",undefined,"note");
+  if(i===0){
+    const r=f.required;
+    note.append(el("b","D4 第 2 行　"+r.direction.join(" → ")),
+      el("p","必要条件　"+[r.conditions.model,r.conditions.revision,r.conditions.environment].join(" / ")),
+      el("code",f.evidence.join(" ")),el("code","反馈原因　"+f.reason));
+  }else{
+    note.append(el("b","本次处理不提交提案"),el("p","原知识版本保持不变。","sub"));
+  }
+  $("feedback").replaceChildren(el("span",i===0?"独立测试库 · 待审":"离线分流测试","pill"),
+    flow,el("p",reason),note,el("code","处理状态　"+code));
+});
+const drafts=data.drafts;
+function metric(n,caption){
+  const card=el("div",undefined,"panel");card.append(el("b",n),caption);$("totals").append(card);
+}
+metric("6 组","离线条件组合");
+metric("2 → 3","独立读图库来源回查次数");
+metric(drafts.length?drafts.length+" 次":"未加载","Nexent 草稿对话");
+const platform=$("platform");
+if(drafts.length){
+  platform.append(el("h2","Nexent 草稿调试 · 干燥条件"),
+    el("p","三次使用相同问题。首次并行后重复检索，答复与证据一致，但调用顺序未通过。","sub"));
+  const box=el("div",undefined,"scroll"),table=el("table"),head=table.createTHead().insertRow();
+  ["配置","路径状态","实际来源查询","有效证据","答复核对","调用顺序"].forEach(t=>head.append(el("th",t)));
+  const body=table.createTBody();
+  drafts.forEach((r,i)=>{
+    const row=body.insertRow();
+    const cols=[["旧版","新版","切回旧版"][i],r.graph_status==="ok"?"命中":"待补证",r.source_calls.join(" → "),
+      r.path_evidence_ids.length+" 条",r.answer_checked?"通过":"未通过",r.sequence_matches?"通过":"有偏差"];
+    cols.forEach((value,j)=>{
+      const cell=row.insertCell();
+      if(j===5)cell.append(el("span",value,r.sequence_matches?"status":"status warn"));
+      else cell.textContent=value;
+    });
+  });
+  box.append(table);
+  const more=el("details");more.append(el("summary","查看调试编号和 Skill 名称"));
+  drafts.forEach(r=>more.append(el("code",r.run_id+"　"+r.skill)));
+  platform.append(box,more);
+}else{
+  platform.append(el("h2","当前文件仅含离线推演和独立测试库摘要"),
+    el("p","没有附加 Nexent 调试记录。本页不把模拟结果计为实际平台调用。","sub"));
+}
+$("provenance").append(el("code","docs/run/fixture.json · test-02 / test-05"),
+  el("code","docs/run/b-minimal-evolution.json · 模拟变更"),
+  el("code","docs/run/a-skill-bridge.json · 本地执行与独立测试库"));
+if(drafts.length)$("provenance").append(el("code","586903e · docs/run/a-skill-drafts.json · 脱敏草稿记录"));
+</script>
+</body>
+</html>
