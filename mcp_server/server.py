@@ -49,12 +49,14 @@ def create_app(directory, token, audit):
         equipment_id: str | None = None,
         asset_ids: list[str] | None = None,
         limit: Annotated[int, Field(ge=1, le=20)] = 5,
+        table_only: bool = False,
     ) -> dict:
         """检索船舶 Markdown 原文。query 用文中短语，不含问句。可按 asset_ids 约束。
+        查表时设 table_only=true，按单元格原文短语查找，引用时保留表号、行列和合并范围。
         暂无设备映射，请省略 equipment_id。引用证据时保留文件名、行号和 evidence_id。
         """
         try:
-            result = docs.search(query, equipment_id, asset_ids, limit)
+            result = docs.search(query, equipment_id, asset_ids, limit, table_only=table_only)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
         event = {
@@ -65,6 +67,10 @@ def create_app(directory, token, audit):
                         | {"line": e["locator"]["line"], "column": e["locator"]["column"]}
                         for e in result["evidence"]],
         }
+        if table_only:
+            event["table_only"] = True
+            for item, hit in zip(event["sources"], result["evidence"], strict=True):
+                item.update({k: hit["locator"][k] for k in ("table", "row", "col", "rowspan", "colspan")})
         with audit.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(event) + "\n")
         return result

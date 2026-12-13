@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 from uuid import uuid4
 
+from .tables import TableParser
+
 
 def digest(value: str) -> str:
     return sha256(value.encode("utf8")).hexdigest()[:16]
@@ -39,8 +41,9 @@ class Passage:
         }
 
 
-def read_passages(path: Path):
-    raw = path.read_bytes()
+def read_passages(path: Path, raw=None):
+    if raw is None:
+        raw = path.read_bytes()
     version = sha256(raw).hexdigest()[:16]
     asset = "md-" + digest(path.name)
     headings = {}
@@ -66,19 +69,43 @@ def read_passages(path: Path):
 class Documents:
     def __init__(self, directory: Path):
         files = sorted(p for p in directory.glob("*.md") if p.is_file() and not p.is_symlink())
-        self.passages = [p for path in files for p in read_passages(path)]
-        self.assets = {p.asset for p in self.passages}
-        if not self.passages:
+        self.passages = []
+        self.tables = {}
+        self.rejected_tables = {}
+        for path in files:
+            raw = path.read_bytes()
+            self.passages.extend(read_passages(path, raw))
+            if b"<table" not in raw.lower():
+                continue
+            parser = TableParser()
+            try:
+                parser.feed("\n".join(raw.decode("utf-8-sig").splitlines()))
+                parser.close()
+            except (AssertionError, ValueError):
+                # Unsupported HTML must not prevent ordinary Markdown retrieval.
+                self.rejected_tables["md-" + digest(path.name)] = [None]
+                continue
+            asset = "md-" + digest(path.name)
+            if parser.rejected:
+                self.rejected_tables[asset] = parser.rejected
+            self.tables[asset] = (path.name, sha256(raw).hexdigest()[:16], parser.cells)
+        self.assets = {p.asset for p in self.passages} | self.tables.keys() | self.rejected_tables.keys()
+        if not self.passages and not self.tables:
             raise ValueError("No searchable Markdown in data/documents")
 
-    def search(self, query, equipment_id=None, asset_ids=None, limit=5):
+    def search(self, query, equipment_id=None, asset_ids=None, limit=5, table_only=False):
         # No verified equipment mapping yet. Never widen the scope silently.
         q = normalize(query)
         if len(q) < 2 or len(query) > 100 or not 1 <= limit <= 20:
             raise ValueError("请提供 2 至 100 个有效字符的关键词，limit 限 1 至 20。")
         scope = self.assets if asset_ids is None else self.assets.intersection(asset_ids)
         hits = []
-        if equipment_id is None and scope:
+        if table_only and equipment_id is None:
+            # Match literal cell contents, preserving punctuation in model and part numbers.
+            hits = [cell.evidence(name, asset, version)
+                    for asset, (name, version, cells) in self.tables.items() if asset in scope
+                    for cell in cells if query.strip() in cell.text][:limit]
+        elif equipment_id is None and scope:
             keys = {q[i:i+2] for i in range(len(q) - 1)}
             best = {}
             for p in self.passages:
@@ -101,7 +128,10 @@ class Documents:
         if not scope:
             missing.append("asset_ids")
         if not hits and not missing:
-            missing.append("matching_passage")
+            missing.append("matching_cell" if table_only else "matching_passage")
+        warnings = ["仅为资料原文，适用性未经审核。"] if hits else ["未找到符合范围的证据。"]
+        if table_only and scope.intersection(self.rejected_tables):
+            warnings.append("部分表格结构异常，已跳过，请核对原件。")
         return {
             "request_id": "req-" + uuid4().hex[:16],
             "status": "ok" if hits else "insufficient_evidence",
@@ -110,6 +140,6 @@ class Documents:
                 for e in hits
             ]},
             "evidence": hits,
-            "warnings": ["仅为资料原文，适用性未经审核。"] if hits else ["未找到符合范围的证据。"],
+            "warnings": warnings,
             "missing_fields": missing,
         }
