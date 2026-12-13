@@ -27,6 +27,8 @@ $ids = @($rows.run_id)
 .\.venv\Scripts\python.exe -B -m scripts.skill_drafts --check @ids
 ~~~
 
+请把旧版、新版和回退的三个调试编号放在同一次 `--check` 中。程序会检查调试编号是否重复，并核对不同对话的文档与图谱 MCP 请求编号是否有重叠。同一次图查询的开始和结束记录必须共用编号。单独核验一份回执无法证明多次运行相互独立。
+
 若需新对话，先按 [维修核验](review.md) 和 [独立读图](trial.md) 确认本机 Nexent、8002 的 evograph-fixture 和 8005 的 evograph-trial-reader 可用。只使用 search_faultcase、query_graph、search_documents、check_standard 四个只读业务工具，不需要 8004。原项目 .env 的 CHAT_MODEL 对应平台模型显示名。Nexent 邮箱和密码在终端交互输入，不写入仓库。
 
 ~~~powershell
@@ -36,7 +38,7 @@ $ids = @($rows.run_id)
 .\.venv\Scripts\python.exe -B -m scripts.skill_drafts --run before
 ~~~
 
---prepare 仅创建或校验草稿。每次 --run 发送一轮计费调试，不自动重试。逐条运行，遇到异常先检查日志。程序在核验前保存本机 logs/skill-debug-*.json，若执行顺序异常则返回非零退出码。可使用 --check 加相应 debug 编号复核。原始回答、账号和密钥不交付。
+--prepare 仅创建或校验草稿。每次 --run 发送一轮计费调试，不自动重试。逐条运行，遇到异常先检查日志。首次运行无需预建 fixture.jsonl 或 trial-reader.jsonl。程序分别从各文件原有末尾读取新增记录，缺失的文件从头读取。调用后任一文件缺失或无新增记录时会报错。两份日志都有新增记录后，程序在核验前保存本机 logs/skill-debug-*.json，若执行顺序异常则返回非零退出码。可使用 --check 加相应 debug 编号复核。原始回答、账号和密钥不交付。
 
 ## 边界与后续验收
 

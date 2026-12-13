@@ -130,7 +130,7 @@ def deploy(client, variant, model):
 
 def run(client, variant, aid):
     logs = {k: ROOT / "logs" / file for k, file in AUDITS.items()}
-    offsets = {k: path.stat().st_size for k, path in logs.items()}
+    offsets = {k: path.stat().st_size if path.exists() else 0 for k, path in logs.items()}
     response = client.post("agent/run", json=dict(agent_id=aid, history=[], query=QUESTION,
                                                   is_debug=True, enable_plan=False))
     response.raise_for_status()
@@ -138,9 +138,11 @@ def run(client, variant, aid):
     require(re.fullmatch(r"debug-[0-9a-f]{32}", rid), "not a debug run")
     record = parse(response.iter_lines())
     for key, path in logs.items():
+        require(path.is_file(), f"missing {key} audit after run")
         with path.open("rb") as stream:
             stream.seek(offsets[key])
             record[key] = [json.loads(line) for line in stream if line.strip()]
+        require(record[key], f"no new {key} audit rows")
     receipt = dict(record, run_id=rid, question=QUESTION, variant=variant)
     with (ROOT / "logs" / f"skill-{rid}.json").open("x", encoding="utf8") as f:
         json.dump(receipt, f, ensure_ascii=False, indent=2)
@@ -223,14 +225,29 @@ def verify(record, audits):
                 path_evidence_ids=matched, standard_status="applicable")
 
 
-def check(rid):
-    require(re.fullmatch(r"debug-[0-9a-f]{32}", rid), "invalid debug id")
+def check_many(rids):
+    require(len(set(rids)) == len(rids), "repeated debug ID")
+    for rid in rids:
+        require(re.fullmatch(r"debug-[0-9a-f]{32}", rid), "invalid debug id")
     logs = ROOT / "logs"
-    record = json.loads((logs / f"skill-{rid}.json").read_bytes())
-    require(record["run_id"] == rid, "receipt ID mismatch")
     audits = {k: [json.loads(line) for line in (logs / path).read_bytes().splitlines() if line.strip()]
               for k, path in AUDITS.items()}
-    return verify(record, audits)
+    seen = set()
+    summaries = []
+    for rid in rids:
+        record = json.loads((logs / f"skill-{rid}.json").read_bytes())
+        require(record["run_id"] == rid, "receipt ID mismatch")
+        summary = verify(record, audits)
+        # A graph request has two rows (started and result) within a single run.
+        requests = {row["request_id"] for key in AUDITS for row in record[key]}
+        require(seen.isdisjoint(requests), "MCP request_id reused across runs")
+        seen.update(requests)
+        summaries.append(summary)
+    return summaries
+
+
+def check(rid):
+    return check_many([rid])[0]
 
 
 def main():
@@ -241,8 +258,7 @@ def main():
     mode.add_argument("--run", choices=VARIANTS, help="One paid draft conversation")
     args = parser.parse_args()
     if args.check:
-        require(len(set(args.check)) == len(args.check), "repeated debug ID")
-        print(json.dumps([check(i) for i in args.check], indent=2))
+        print(json.dumps(check_many(args.check), indent=2))
         return
     with httpx.Client(base_url="http://localhost:3000/api/", trust_env=False, timeout=180) as client:
         api(client, "user/signin", json={"email": input("Nexent email: "), "password": getpass()})

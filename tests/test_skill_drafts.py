@@ -1,9 +1,14 @@
 """No credentials, network or private receipts needed for the #21 adapter checks."""
 from copy import deepcopy
 from hashlib import sha256
+from io import StringIO
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import Mock, patch
 
+from scripts import skill_drafts as drafts
 from scripts.skill_drafts import QUESTION, ROOT, SERVICES, bindings, package, verify
 
 
@@ -35,6 +40,100 @@ def sample(variant):
                   path_evidence_ids=ids)
     return dict(run_id="debug-" + "0"*32, variant=variant, question=QUESTION, errors=[],
                 answer=json.dumps(answer), calls=calls, documents=docs, graph=[dict(start, status="started"), graph])
+
+
+class DraftAuditTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        patched = patch.object(drafts, "ROOT", root)
+        patched.start()
+        self.addCleanup(patched.stop)
+        self.logs = root / "logs"
+        self.logs.mkdir()
+        for name in ("skills/maintenance-review/SKILL.md", "docs/run/fixture.json", "docs/trial-traces.json"):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_bytes((ROOT / name).read_bytes())
+
+    def clear_logs(self):
+        for path in self.logs.iterdir():
+            path.unlink()
+
+    def append_audit(self, key, rows):
+        with (self.logs / drafts.AUDITS[key]).open("a", encoding="utf8") as stream:
+            for row in rows:
+                print(json.dumps(row), file=stream)
+
+    def run_mock(self, record, omit=None):
+        def post(*args, **kwargs):
+            for key in drafts.AUDITS:
+                if key != omit:
+                    self.append_audit(key, record[key])
+            return Mock(headers={"run_id": record["run_id"]})
+
+        client = Mock()
+        client.post.side_effect = post
+        parsed = {k: record[k] for k in ("calls", "answer", "errors")}
+        with patch.object(drafts, "parse", return_value=parsed), patch("sys.stdout", new=StringIO()):
+            result = drafts.run(client, "before", 1)
+        client.post.assert_called_once()
+        return result
+
+    def test_first_run_and_one_missing_log_only_capture_new_rows(self):
+        for existing in (None, "documents", "graph"):
+            with self.subTest(existing=existing):
+                self.clear_logs()
+                if existing:
+                    self.append_audit(existing, [{"request_id": "old"}])
+                record = sample("before")
+                self.assertEqual(self.run_mock(record), record)
+
+    def test_no_new_audit_after_call_fails(self):
+        for key in drafts.AUDITS:
+            for existing in (False, True):
+                with self.subTest(key=key, existing=existing):
+                    self.clear_logs()
+                    if existing:
+                        self.append_audit(key, [{"request_id": "old"}])
+                    with self.assertRaisesRegex(ValueError, key):
+                        self.run_mock(sample("before"), omit=key)
+
+    def check_cli(self, records):
+        for record in records:
+            path = self.logs / f"skill-{record['run_id']}.json"
+            path.write_text(json.dumps(record), encoding="utf8")
+        argv = ["skill_drafts", "--check", *(r["run_id"] for r in records)]
+        with patch("sys.argv", argv), patch("sys.stdout", new=StringIO()) as output:
+            drafts.main()
+        return json.loads(output.getvalue())
+
+    def test_rollback_must_have_independent_mcp_requests(self):
+        records = []
+        for i, variant in enumerate(("before", "after", "before"), 1):
+            record = sample(variant)
+            record["run_id"] = f"debug-{i:032x}"
+            for j, row in enumerate(record["documents"]):
+                row["request_id"] = f"req-{100*i+j:016x}"
+            for row in record["graph"]:  # started and end belong to the same request
+                row["request_id"] = f"req-{100*i+99:016x}"
+            for key in drafts.AUDITS:
+                self.append_audit(key, record[key])
+            records.append(record)
+        summaries = self.check_cli(records)
+        self.assertEqual(len(summaries), 3)
+        self.assertTrue(all(s["answer_checked"] and s["sequence_matches"] for s in summaries))
+        with self.assertRaisesRegex(ValueError, "repeated debug ID"):
+            self.check_cli([records[0], records[0]])
+        for keys in (("documents", "graph"), ("documents",), ("graph",)):
+            with self.subTest(reused=keys):
+                rollback = dict(records[2], **{k: records[0][k] for k in keys})
+                with self.assertRaisesRegex(ValueError, "request"):
+                    self.check_cli([*records[:2], rollback])
+        partial = deepcopy(records[2])
+        partial["documents"][0] = records[0]["documents"][0]
+        with self.assertRaisesRegex(ValueError, "request"):
+            self.check_cli([*records[:2], partial])
 
 
 class SkillDraftTests(unittest.TestCase):
