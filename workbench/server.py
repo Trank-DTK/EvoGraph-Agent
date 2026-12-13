@@ -27,6 +27,7 @@ from scripts.check_handoff import decision, receipts
 from scripts.trial_operator import operate
 
 from .bridge import Ask, ask
+from .routes import mount
 
 HERE = Path(__file__).parent
 
@@ -152,6 +153,8 @@ def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, review_t
             response.headers["Content-Security-Policy"] = (
                 "default-src 'none'; img-src data:; script-src 'unsafe-inline'; "
                 "style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
+        if request.url.path == "/":
+            response.headers["Content-Security-Policy"] += "; img-src 'self' data:; media-src 'self' blob:"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
@@ -225,4 +228,5 @@ def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, review_t
             raise HTTPException(403, "未开启审核或口令无效。")
         return proposal(body)
 
+    mount(app, HERE, stream)
     return app

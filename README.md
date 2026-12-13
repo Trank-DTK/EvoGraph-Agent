@@ -20,6 +20,8 @@
 
 ## Windows 本地工作台
 
+新增 [多模态问答与联网配图](docs/multimodal.md)，支持文字、图片、语音、视频、PDF、MD 和 DOCX。可选择 Nexent 或自选模型。
+
 在已配置本机 Neo4j 模拟读库的集成机双击 `start-evograph.cmd`，通过 [127.0.0.1:8787](http://127.0.0.1:8787/) 查看核验路径、证据、方案对比、海事资料与原提案状态。首页不会调用在线模型。独立的 Nexent 问答需主动确认后发送。详见 [启动与操作手册](docs/local-workbench.md)。
 
 ## 快速开始

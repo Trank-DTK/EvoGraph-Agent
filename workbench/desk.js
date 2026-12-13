@@ -56,7 +56,7 @@ async function stream(path,data,trace) {
   return result;
 }
 function traceItem(e){
-  return '<li class="'+(e.state==="start"?"busy":"")+'"><div class="line"><b>'+esc(steps[e.step]||e.tool)+'</b><span>'+esc(states[e.state]||e.state)+'</span></div><code>'+esc(e.step?e.tool:"Nexent · Skill")+'</code></li>';
+  return '<li class="'+(e.state==="start"?"busy":"")+'"><div class="line"><b>'+esc(steps[e.step]||e.tool)+'</b><span>'+esc(states[e.state]||e.state)+'</span></div><code>'+esc(e.step?e.tool:(e.direct?"直连模型":"Nexent · Skill"))+'</code></li>';
 }
 function showEvidence(list,title) {
   $("detailTitle").textContent=title;
@@ -206,34 +206,6 @@ $("copy").onclick=()=>guard(async()=>{
   await api("tasks/"+p.task_id+"/"+p.plan_id+"/copy",{environment:$("env").value||null,records_complete:$("records").value?$("records").value==="yes":null});
   if($("tasks").value===p.task_id)await loadPlans(idx);
 },$("copy"));
-
-$("domain").onchange=()=>{
-  $("prompt").value=$("domain").value==="public"?"请核验公开资料中的 SwitchboardBreaker 铭牌条款，列出前提和证据编号。":"查一下模拟历史工单 H-01 的温升告警，列出来源。";
-  $("consent").checked=false;
-};
-$("chat").onsubmit=async e=>{
-  e.preventDefault();
-  const data={email:$("email").value,password:$("password").value,domain:$("domain").value,question:$("prompt").value,consent:$("consent").checked};
-  $("password").value="";$("consent").checked=false;
-  $("chatTrace").replaceChildren();
-  $("answer").textContent="等待本机 Nexent 返回已核验的工具事件和回答…";
-  all("#chat input,#chat button,#chat textarea,#chat select").forEach(b=>b.disabled=true);
-  try{
-    const v=await stream("nexent",data,t=>$("chatTrace").insertAdjacentHTML("beforeend",traceItem(t)));
-    $("answer").textContent=v.answer+"\n\n"+v.skill+"\n";
-    const links=document.createElement("div");
-    links.className="relation";
-    for(const ref of v.evidence){
-      const link=document.createElement("button");
-      link.className="plain";
-      link.textContent=ref.asset_id+" · "+ref.evidence_id.slice(-6)+" ↗";
-      link.onclick=()=>showEvidence([ref],"本地快照 · "+ref.asset_id);
-      links.append(link);
-    }
-    $("answer").append(v.evidence.length?"本域快照中找到以下引用，请核对原文。":"回答中未匹配到本域完整证据编号。",links);
-  }catch(err){$("answer").textContent=err.message;}
-  finally{all("#chat input,#chat button,#chat textarea,#chat select").forEach(b=>b.disabled=false);}
-};
 
 async function review(){
   $("proposal").textContent="正在核对本机回执与提案…";

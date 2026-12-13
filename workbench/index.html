@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EvoGraph · 船舶设备决策工作台</title>
 <link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
+<link rel="stylesheet" href="/media.css"><script src="/media.js" defer></script>
 </head>
 <body>
 <aside>
@@ -11,7 +12,7 @@
   <nav>
     <label>决策中心</label>
     <button data-tab="home" data-icon="home">决策工作台</button>
-    <button data-tab="ask" data-icon="ask">Nexent 问答</button>
+    <button data-tab="ask" data-icon="ask">多模态问答</button>
     <button data-tab="compare" data-icon="compare">方案对比</button>
     <label>知识管理</label>
     <button data-tab="marine" data-icon="book">海事资料库</button>
@@ -59,22 +60,62 @@
   <div id="comparison"></div>
 </section>
 <section id="ask" hidden>
-  <div class="heading"><h1>Nexent 问答</h1><span class="tag amber">在线模型 · 可能计费</span></div>
-  <div class="grid">
+  <div class="heading"><div><small>MULTIMODAL ASSISTANT</small><h1>多模态问答</h1></div><span class="tag" id="modelState">检查服务…</span></div>
+  <div class="grid mediaGrid">
     <div>
       <form class="card pad" id="chat" autocomplete="off">
-        <h2>维修资料预核验</h2><p>使用本机 Nexent 的只读资料工具。候选件适配请回到决策工作台查图谱。</p>
-        <div class="controls"><label>资料范围<select id="domain"><option value="fixture">模拟案例</option><option value="public">公开资料</option></select></label>
-        <label>本机 Nexent 邮箱<input type="email" id="email" required></label>
-        <label>登录密码<input id="password" type="password" required autocomplete="off"></label></div>
-        <textarea id="prompt" aria-label="问题" rows="4" required maxlength="1200">查一下模拟历史工单 H-01 中 P-01 温升告警的记录，列出证据编号及来源。</textarea>
-        <label><input type="checkbox" id="consent" required> 我同意将问题和检索片段发给已配置的模型。仅使用获授权的脱敏内容。</label>
-        <p>工作台不保存登录信息。Nexent 与模型服务可能记录问答。</p>
-        <button class="primary">发送一次</button>
+        <div class="line"><h2>提问与材料</h2><button class="plain" type="button" id="resetChat">清空本次</button></div>
+        <textarea id="prompt" aria-label="问题" rows="3" maxlength="1200" placeholder="输入问题，或用下方麦克风录入。可结合多份设备资料一起提问。"></textarea>
+        <div class="drop" id="drop">
+          <input id="files" type="file" hidden multiple accept=".png,.jpg,.jpeg,.webp,.pdf,.md,.docx,.wav,.mp3,.ogg,.m4a,.webm,.mov,.mp4">
+          <div class="line"><div><b>拖入材料，或粘贴图片</b><div class="muted">图片、录音、视频、PDF、MD、DOCX</div></div>
+          <div class="relation"><button id="mic" type="button" class="plain">● 录音</button><button id="pick" type="button" class="primary">＋ 添加文件</button></div></div>
+          <div class="muted">最多 6 份 · 每份 20 MiB · 先预览，确认后再发送</div>
+        </div>
+        <p id="mediaMessage" role="status"></p><div id="attachments"></div>
+        <div class="controls">
+          <label>回答方式<select id="answerModel"><option value="nexent">Nexent · Skill 与工具</option></select></label>
+          <label class="nex">资料范围<select id="domain"><option value="fixture">模拟案例</option><option value="public">公开资料</option></select></label>
+          <button type="button" id="example" class="plain">填入示例</button>
+        </div>
+        <p id="modeHint"></p>
+        <div class="controls nex"><label>本机 Nexent 邮箱<input type="email" id="email" required></label>
+          <label>登录密码<input id="password" type="password" autocomplete="off" required></label>
+        </div>
+        <div class="submitBar"><label><input type="checkbox" id="consent" required> 同意将问题、校对后的文字及检索片段发给所选服务。可能计费，仅用获授权内容。</label>
+          <button id="send" type="submit" class="primary">发送问题 →</button></div>
       </form>
-      <article class="card pad" id="answer" aria-live="polite">等待提问</article>
+      <article class="card pad" id="answerCard">
+        <div class="line"><h2>回答与配图</h2><span class="muted" id="answerBy"></span></div>
+        <div id="answer" aria-live="polite">等待提问</div>
+        <div class="gallery" id="localPictures"></div>
+        <div id="onlinePictures"></div>
+      </article>
     </div>
-    <article class="card"><div class="title"><h2>平台调用</h2></div><ol id="chatTrace"></ol></article>
+    <div>
+      <article class="card pad">
+        <h2>媒体解析</h2><p>默认在本机处理。请先选好方式，再添加附件。</p>
+        <div class="models">
+          <label>图片<select id="vision"><option value="local">本地 · 铭牌 OCR</option></select></label>
+          <label>语音<select id="asr"><option value="local">本地 · 中文转写</option></select></label>
+          <label>视频<select id="video"><option value="local">本地 · 抽帧 OCR</option></select></label>
+        </div>
+        <details><summary>接入自己的模型</summary><p>编辑项目根目录 .env，用 CHAT 或 ALT_CHAT 配置回答模型，VISION、ASR、VIDEO 分别配置媒体服务。每组填写 _API_BASE_URL、_MODEL、_API_KEY。视频需支持 video_url 内嵌数据。保存后刷新页面。</p></details>
+      </article>
+      <article class="card pad">
+        <h2>联网配图</h2><p>单独查图，仅发送你填的关键词或网址。不会自动上传问题或附件。</p>
+        <div class="models">
+          <select id="imageSource" aria-label="图片来源"><option value="">关闭联网</option><option value="commons">Wikimedia Commons</option><option value="page">提取网页图片</option><option value="tavily">Tavily 图片搜索</option></select>
+          <div id="searchPanel" hidden>
+            <input id="imageTerm" aria-label="检索词或网页" maxlength="800" placeholder="输入公开关键词">
+            <p id="netNote"></p>
+            <label><input id="netConsent" type="checkbox"> 同意访问外部站点和图片来源</label>
+            <button class="plain" id="lookup" type="button">查找配图</button>
+          </div>
+        </div><p id="netMessage" role="status"></p>
+      </article>
+      <article class="card"><div class="title"><h2>调用记录</h2></div><ol id="chatTrace"></ol></article>
+    </div>
   </div>
 </section>
 <section id="review" hidden><div class="heading"><h1>知识演化与审批</h1><button class="plain" id="refresh">刷新状态</button></div><div id="proposal"></div></section>
