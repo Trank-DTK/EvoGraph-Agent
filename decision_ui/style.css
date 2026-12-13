@@ -1,0 +1,71 @@
+*{box-sizing:border-box}
+:root{font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#193448;background:#f2f6f8;--line:#dae4e9;--sub:#546e80;--green:#087868}
+body,h1,h2,p{margin:0}
+.wrap{width:min(1110px,93%);margin:auto}
+.bar,.heading,.brand,label{display:flex;align-items:center;gap:12px}
+header{background:#102d40;color:white}
+header .bar{height:64px;gap:26px}
+.brand{font-size:21px;letter-spacing:-.6px;gap:9px}
+.nav{border-left:1px solid #ffffff45;padding-left:24px}
+.badge{color:#98edda;font-size:13px;margin-left:auto}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #ccdae1;border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--green);color:var(--green)}
+:focus-visible{outline:3px solid #43bdbb}
+button.primary{background:var(--green);color:white;border-color:var(--green);font-weight:600;padding-inline:21px}
+.primary:hover{background:#075b51}
+[aria-busy=true]{cursor:wait}
+[aria-busy=true] main{pointer-events:none;opacity:.72}
+.right{margin-left:auto}
+.tools{margin:22px 0}
+#tasks{max-width:47%;font-weight:600}
+.heading{justify-content:space-between;margin:22px 0 16px}
+h1{font-size:28px;letter-spacing:-.6px}
+h1 span{font-size:23px;margin-left:5px;font-weight:600}
+h2{font-size:17px}
+small,.meta,footer,.sub,#counts{color:var(--sub);font-size:13px}
+.meta{text-align:right}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel,dialog{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 6px #0c354805;padding:18px 22px}
+.card{--accent:var(--green);--tint:#e3f6f1;min-width:0}
+.pending{--accent:#995a07;--tint:#fff2d8}
+.conflict{--accent:#b13e35;--tint:#fce9e6}
+.card select{font-weight:600;padding:4px 9px}
+.tag{color:var(--accent);background:var(--tint);padding:5px 11px;border-radius:7px;font-weight:600;margin-left:auto}
+.facts{margin-top:14px;color:#3b5263}
+.facts small{margin-right:10px}
+.route{display:flex;align-items:center;padding:14px 0 12px}
+.node{display:grid;place-items:center;background:#eef3f7;font-size:17px;font-weight:650;border-radius:9px;height:43px;min-width:53px}
+.node:last-child{color:var(--accent);background:var(--tint)}
+.edge{flex:1;text-align:center;color:var(--sub);font-size:12px;position:relative;border-bottom:2px solid #7eacaa;padding-bottom:4px;margin:0 7px 23px}
+.edge:after{content:"";position:absolute;bottom:-4px;right:0;border:3px solid transparent;border-right:0;border-left:6px solid #7eacaa}
+.gap{border-bottom:2px dashed var(--accent);color:var(--accent)}
+.gap:after{border-left-color:var(--accent)}
+.reason{min-height:44px;margin:2px 0 10px}
+.link{color:var(--green);border:none;padding:3px 0;font-weight:600}
+.bottom{border-top:1px solid var(--line);padding-top:10px;justify-content:space-between}
+#edit{margin:15px 0;gap:25px;padding-block:14px}
+#edit label{color:var(--sub)}
+#edit select{color:#143044}
+.audit .bar{padding-bottom:12px}
+.step{border-top:1px solid #e7edf0;display:grid;align-items:center;grid-template-columns:35px 138px 1fr 75px 2fr;gap:10px;padding:10px 0}
+code{font:13px Consolas,monospace;color:var(--sub)}
+.run,.reuse,.skip{font-weight:600;color:#386aa3}
+.reuse{color:var(--green)}
+.skip{color:var(--sub)}
+#check,#error{background:#e1f3ed;color:#145c50;padding:10px 14px;border-radius:7px;margin-bottom:10px}
+#error,#check.warn{background:#ffebdf;color:#963e1d}
+footer{text-align:center;margin:20px auto 30px}
+dialog{width:min(620px,95%);max-height:83vh;color:inherit;padding:24px}
+dialog::backdrop{background:#0e263a77}
+#detail{overflow-wrap:anywhere}
+#detail p{margin:12px 0}
+article{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+pre{white-space:pre-wrap;font:13px/1.6 Consolas,monospace}
+input{width:100%;cursor:text}
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}.bar,.heading{flex-wrap:wrap;gap:8px}
+  header .bar{gap:10px}.nav,.step code{display:none}
+  .panel{padding:14px}.meta{text-align:left}.step{grid-template-columns:22px 1fr 55px 1.5fr;gap:5px}
+  #edit{gap:10px}#edit b{width:100%}.tools button,select{padding:6px}#tasks{max-width:40%}
+  .node{min-width:42px}.edge{margin-inline:3px}.brand{font-size:17px}.badge{font-size:11px}
+}
