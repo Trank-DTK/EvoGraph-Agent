@@ -31,4 +31,4 @@
 - 对照 config、rollback 和 steps 查看配置差异与原因。skill_versions 是模板及配置的摘要，local_replay 中的 skill_version 是执行配置摘要。
 - 对照 neo4j.reader.before / after 的 source_checks 查看真实工具返回的证据编号。neo4j 为 null 表示仅跑了离线检查。
 - feedback 保存执行摘要与必要语义，neo4j.fresh_namespace.submission 标明待审状态。完整提案号、凭据与登录身份不进入报告。
-- 此入口只消费仓库固定模拟事件，未做在线事件订阅、真实人工 Skill 审核或 Nexent 草稿导入。未调用在线模型，未发布集成机 D4。后续平台验收需分开记录真实审核与草稿执行结果。
+- 此入口只消费仓库固定模拟事件，未做在线事件订阅、真实人工 Skill 审核或 Nexent 草稿导入。未调用在线模型，未发布集成机 D4。后续的 [Nexent 草稿实测与回退](a-skill-drafts.md) 单独记录，真实人工审核仍需另行确认。

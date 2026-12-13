@@ -28,7 +28,12 @@ def plan_event(event, pack, schema, previous):
         return dict(state="no_schema_change", steps=[])
     if event["kind"] != "ontology":
         return dict(state="manual_scope", steps=[])
-    if ALT in event["refs"]["type"]:
+    refs = event.get("refs")
+    kinds = refs.get("type") if isinstance(refs, dict) else None
+    if (not isinstance(kinds, list) or not kinds
+            or not all(isinstance(kind, str) and kind.strip() for kind in kinds)):
+        return dict(state="manual_scope", steps=[])
+    if ALT in kinds:
         archive = load(ARCHIVE)
         row = archive["published"]
         require(archive["simulated_reviews"] is True and event == row["event"]

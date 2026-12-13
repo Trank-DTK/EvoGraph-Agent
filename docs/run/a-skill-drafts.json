@@ -1,0 +1,66 @@
+[
+  {
+    "run_id": "debug-102e5595e8fc470fa454852a7d2cdc41",
+    "variant": "before",
+    "skill": "evo-sim-before-bbbace1b0573",
+    "snapshot": "06e173be66d42fbbb6b1998372ee750047114b0fbaf3bb03af510f06e59766c0",
+    "answer_checked": true,
+    "sequence_matches": false,
+    "source_calls": [
+      "D2",
+      "D3",
+      "D2",
+      "D3"
+    ],
+    "graph_status": "pending",
+    "path_evidence_ids": [
+      "ev-8b93ae725aa08690a79aa336",
+      "ev-e1b47e5b1c5a721e47404f3e",
+      "ev-fac722acb21dfe06b00ed00a",
+      "ev-c0bb0181fbd72b0c149b4672"
+    ],
+    "standard_status": "applicable"
+  },
+  {
+    "run_id": "debug-076a448fbbd84fc495539d9ba2c5d66b",
+    "variant": "after",
+    "skill": "evo-sim-after-398dd6ac2341",
+    "snapshot": "06e173be66d42fbbb6b1998372ee750047114b0fbaf3bb03af510f06e59766c0",
+    "answer_checked": true,
+    "sequence_matches": true,
+    "source_calls": [
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "graph_status": "ok",
+    "path_evidence_ids": [
+      "ev-8b93ae725aa08690a79aa336",
+      "ev-e1b47e5b1c5a721e47404f3e",
+      "ev-fac722acb21dfe06b00ed00a",
+      "ev-c0bb0181fbd72b0c149b4672",
+      "ev-26f619b286145a88afeb3b23"
+    ],
+    "standard_status": "applicable"
+  },
+  {
+    "run_id": "debug-e68f5ab368234d6299a8563efcc2cb44",
+    "variant": "before",
+    "skill": "evo-sim-before-bbbace1b0573",
+    "snapshot": "06e173be66d42fbbb6b1998372ee750047114b0fbaf3bb03af510f06e59766c0",
+    "answer_checked": true,
+    "sequence_matches": true,
+    "source_calls": [
+      "D2",
+      "D3"
+    ],
+    "graph_status": "pending",
+    "path_evidence_ids": [
+      "ev-8b93ae725aa08690a79aa336",
+      "ev-e1b47e5b1c5a721e47404f3e",
+      "ev-fac722acb21dfe06b00ed00a",
+      "ev-c0bb0181fbd72b0c149b4672"
+    ],
+    "standard_status": "applicable"
+  }
+]
