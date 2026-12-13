@@ -51,7 +51,7 @@ class IncompleteCompletion(ValueError):
         super().__init__("模型输出未完成，" + message)
 
 
-def call(slot, content):
+def call(slot, content, *, history=None):
     config = profile(slot, settings())
     if config is None:
         raise HTTPException(409, f"请先在本机 .env 配置 {slot}。")
@@ -65,7 +65,8 @@ def call(slot, content):
             answer = r.json()["text"]
         else:
             r = client.post(base + "/chat/completions", json={"model": model,
-                            "messages": [{"role": "user", "content": content}], "stream": False})
+                            "messages": [*(history or []), {"role": "user", "content": content}],
+                            "stream": False})
             r.raise_for_status()
             choice = r.json()["choices"][0]
             reason = choice.get("finish_reason")

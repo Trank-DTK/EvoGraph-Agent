@@ -15,7 +15,7 @@ import httpx
 from dotenv import dotenv_values
 from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from decision_ui.engine import ROOT, reader, run
@@ -27,6 +27,8 @@ from scripts import ict_marine, skill_showcase
 from scripts.check_handoff import decision, receipts
 from scripts.trial_operator import operate
 
+from . import conversations
+from .accounts import Accounts
 from .bridge import Ask, ask
 from .providers import IncompleteCompletion
 from .routes import mount
@@ -169,16 +171,45 @@ def marine():
 
 def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, review_token=None):
     app = sandbox_app(db, connect, home=HERE / "index.html")
+    private = ROOT / "private" if db.parent == ROOT / "build" else db.parent
+    store = Accounts(private / (db.stem + "-users.sqlite"))
+    store.mount(app)
+    conversations.mount(app, store, stream)
+
+    @app.get("/login")
+    def login():
+        return FileResponse(HERE / "login.html")
+
+    @app.get("/login.js")
+    def login_js():
+        return FileResponse(HERE / "login.js", media_type="text/javascript")
+
+    @app.get("/chat.css")
+    def chat_style():
+        return FileResponse(HERE / "chat.css", media_type="text/css")
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request, exc):
-        return JSONResponse({"detail": "请检查输入、授权选项及必填项。"}, status_code=422)
+        return JSONResponse({"detail": "请检查输入格式及必填项。"}, status_code=422)
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
         origin = request.headers.get("origin")
         if origin and origin != str(request.base_url).rstrip("/"):
             return JSONResponse({"detail": "仅允许本机同源请求"}, status_code=403)
+        path = request.url.path
+        public = {"/login", "/login.js", "/desk.css", "/chat.css", "/favicon.ico",
+                  "/api/status", "/api/auth/register", "/api/auth/login"}
+        actor = store.current(request)
+        if path not in public:
+            if not actor:
+                if path.startswith("/api/"):
+                    return JSONResponse({"detail": "请先登录工作台。"}, status_code=401)
+                return RedirectResponse("/login", status_code=303, headers={"Cache-Control": "no-store"})
+            if request.headers.get("X-Account", actor.uid) != actor.uid:
+                return JSONResponse({"detail": "账号已切换，请刷新页面。"}, status_code=401)
+            request.state.actor = actor
+            request.state.plans = private / (db.stem + "-" + actor.uid + ".sqlite")
         try:
             response = await call_next(request)
         except Exception:

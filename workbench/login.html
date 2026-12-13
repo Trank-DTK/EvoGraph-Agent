@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · EvoGraph</title>
+<link rel="stylesheet" href="/desk.css"><link rel="stylesheet" href="/chat.css">
+<script src="/login.js" defer></script>
+</head>
+<body class="gate">
+<div class="loginShell">
+  <div class="scene">
+    <div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M5 19 20 12 35 19 30 30 20 35 10 30Z M11 16V9L20 5 29 9V16 M20 12V35 M5 19 20 26 35 19"/></svg><div>EvoGraph</div></div>
+    <div class="slogan"><small>MARINE INTELLIGENCE</small><h1>船舶设备智能决策</h1><p>从设备资料到每一条可追溯的判断。</p></div>
+    <svg viewBox="0 0 500 295" class="ocean" aria-hidden="true">
+      <defs>
+        <linearGradient id="hull" x2="0.3" y2="1"><stop stop-color="#147975"/><stop offset="1" stop-color="#0a3347"/></linearGradient>
+        <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#3f8188" opacity=".24"/></pattern>
+        <g id="bin"><rect width="54" height="23" fill="#104254" stroke="#6ab4b4"/><path d="M7 3v17m8 0V3m8 0v17m8 0V3m8 0v17m8 0V3" stroke="#326579"/></g>
+      </defs>
+      <rect width="500" height="295" fill="url(#grid)"/>
+      <g stroke="#5fa9a8" fill="none"><circle cx="325" cy="132" r="109" opacity=".45"/><circle cx="325" cy="132" r="84" stroke-dasharray="3 7"/><path d="M325 0V265M190 132H465" opacity=".4"/><path stroke-dasharray="4 5" d="M22 102 127 50 231 93 325 48 433 87 495 38"/></g>
+      <g fill="#7ff8d1"><circle cx="127" cy="50" r="4"/><circle cx="231" cy="93" r="4"/><circle cx="325" cy="48" r="4"/><circle cx="433" cy="87" r="4"/></g>
+      <g stroke="#97d8d0" stroke-linejoin="round" fill="#144759"><path d="M72 181v-62h69v62M65 144h86v10H65zM68 109h77v12H68zM93 109V91h30v18M106 91V69M87 80h39M407 161v-55m-12 18h25"/><path d="M79 115h8m6 0h8m6 0h8m6 0h8M80 135h8m6 0h8m6 0h8" stroke-width="3"/></g>
+      <use href="#bin" x="158" y="155"/><use href="#bin" x="158" y="130"/><use href="#bin" x="214" y="155"/><use href="#bin" x="214" y="130"/><use href="#bin" x="270" y="155"/><use href="#bin" x="270" y="130"/><use href="#bin" x="326" y="155"/>
+      <path d="M39 179H348L443 151 401 220H77Z" fill="url(#hull)" stroke="#8de3ce" stroke-width="2"/>
+      <path d="M60 201H410M358 188h32M83 191h34" stroke="#7adcc5" fill="none"/>
+      <g fill="none" stroke="#51b8b2"><path d="M0 224Q50 215 100 224T200 224T300 224T400 224T500 224"/><path opacity=".56" d="M0 238Q50 229 100 238T200 238T300 238T400 238T500 238"/><path opacity=".28" d="M0 252Q50 243 100 252T200 252T300 252T400 252T500 252"/></g>
+    </svg>
+  </div>
+  <form id="loginForm">
+    <div class="tabs"><button type="button" id="toLogin" class="active">登录</button><button type="button" id="toRegister">注册</button></div>
+    <h1 id="gateTitle">欢迎回来</h1>
+    <p id="gateHint">使用本机 EvoGraph 账号登录。首次使用请注册。</p>
+    <label>用户名<input id="username" autocomplete="username" required minlength="2" maxlength="32" placeholder="2–32 位中文、字母、数字或 . _ -"></label>
+    <label>密码<input id="pass" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="至少 8 位" required></label>
+    <label id="again" hidden>确认密码<input id="repeat" type="password" autocomplete="new-password" placeholder="再次输入密码"></label>
+    <p id="gateError" role="alert"></p>
+    <button class="primary" id="go">登录工作台 →</button>
+    <div class="muted">Nexent 账号可在登录后的「用户配置」中绑定。</div>
+  </form>
+</div>
+</body></html>

@@ -12,14 +12,33 @@ from scripts.deploy_review import TOOLS, api, package
 from .providers import prompt
 
 
-class Ask(BaseModel):
+class RunInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     domain: Literal["fixture", "public"]
     context: str = Field(default="", max_length=24000)
     question: str = Field(min_length=1, max_length=1200, pattern=r"\S")
     email: str = Field(min_length=1, max_length=200)
     password: SecretStr = Field(min_length=1, max_length=512)
+
+
+class Ask(RunInput):
     consent: Literal[True]
+
+
+def parallel_tools(args):
+    """Nexent serializes tasks as [tool, kwargs, optional_label] tuples."""
+    if isinstance(args, str):
+        args = json.loads(args)
+    tasks = args.get("tasks") if isinstance(args, dict) else None
+    if not isinstance(tasks, list) or not tasks:
+        raise ValueError("Missing parallel tasks")
+    for task in tasks:
+        if (not isinstance(task, list) or len(task) not in (2, 3)
+                or not isinstance(task[0], str) or task[0] not in TOOLS
+                or not isinstance(task[1], dict)
+                or (len(task) == 3 and not isinstance(task[2], str))):
+            raise ValueError("Unexpected parallel task")
+    return [task[0] for task in tasks]
 
 
 def agent_id(client, domain, skill):
@@ -62,7 +81,7 @@ def events(lines):
         raise ValueError("Truncated SSE")
 
 
-def ask(body, emit):
+def ask(body, emit, *, history=None, question=None):
     skill = package(body.domain)[0]
     answer = ""
     loaded = called = finished = False
@@ -70,7 +89,8 @@ def ask(body, emit):
         api(client, "user/signin", json={"email": body.email, "password": body.password.get_secret_value()})
         try:
             aid = agent_id(client, body.domain, skill)
-            payload = dict(agent_id=aid, history=[], is_debug=True, enable_plan=False, query=prompt(body.question, body.context))
+            payload = dict(agent_id=aid, history=history or [], is_debug=True, enable_plan=False,
+                           query=prompt(question or body.question, body.context))
             with client.stream("POST", "agent/run", json=payload) as response:
                 response.raise_for_status()
                 for event in events(response.iter_lines()):
@@ -91,6 +111,12 @@ def ask(body, emit):
                             loaded = args.get("skill_name") == skill
                             if not loaded:
                                 raise ValueError("Wrong skill")
+                        elif loaded and name == "parallel_executor":
+                            names = parallel_tools(event.get("tool_arguments"))
+                            for tool in names:
+                                emit(dict(event="tool", tool=tool, state="called", parallel=True))
+                            called = True
+                            continue
                         elif name in TOOLS and loaded:
                             called = True
                         else:
@@ -113,6 +139,9 @@ def ask(body, emit):
                             raise ValueError("Unknown answer phase")
         finally:
             client.post("user/logout")
+    if history and not called and finished and answer.strip():
+        # A conversational follow-up has no new retrieval or verified citations.
+        return {"answer": answer, "context_only": True, "evidence": []}
     if not (loaded and called and finished and answer.strip()):
         raise ValueError("Incomplete run")
     # Link only exact in-scope IDs. A match does not attest to the model's interpretation.

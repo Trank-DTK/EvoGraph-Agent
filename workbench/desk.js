@@ -16,7 +16,7 @@ const icons = {
 all("[data-icon]").forEach(el=>el.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[el.dataset.icon]+'"/></svg>'));
 const presets = [$("question").value, "P-07 环境潮湿，资料完整，B 能否列入候选？", "七号柜环境未知，资料完整，候选件 B 是否适配？", "P-07 环境干燥，资料不全，能否使用候选件 B？"];
 const labels = {supported:"支持列为候选",conflict:"条件冲突",pending:"需补充证据"};
-const assets = {D1:"历史工单",D2:"设备铭牌",D3:"配置清单",D4:"替代条件",D5:"模拟条款"};
+const assets = {D1:"历史工单",D2:"设备铭牌",D3:"配置清单",D4:"替代条件",D5:"测试条款"};
 const fields = {environment:"环境",records_complete:"资料完整性",published_path:"已发布路径",fitment_evidence:"适配证据",applicable_clause:"适用条款"};
 const steps = {history:"历史案例检索",path:"图谱路径查询",standard:"适用条款核对",supplement:"缺失信息补检",report:"决策汇总"};
 const states = {start:"执行中",called:"已调用",ok:"完成",applicable:"适用",conflict:"冲突",pending:"待补充",not_found:"无结果",not_applicable:"不适用",run:"计算",skip:"跳过",reuse:"复用"};
@@ -25,12 +25,14 @@ const env = p => ({dry:"干燥",wet:"潮湿"})[p.assumptions.environment]||"未�
 const records = p => ({true:"完整",false:"不全"})[p.assumptions.records_complete]||"未知";
 const row = (a,b,changed=false)=>'<div class="line '+(changed?'changed':'')+'"><dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd></div>';
 const button = (id,txt)=>'<button data-evidence="'+esc(id)+'">'+esc(txt)+' ↗</button>';
-let plan, historyPlans = [], running = false;
+let plan, historyPlans = [], running = false, accountId;
 
 async function request(path, data) {
   const options={headers:{"X-EvoGraph":"sandbox"}};
   if(data) Object.assign(options,{method:"POST",body:JSON.stringify(data),headers:{...options.headers,"Content-Type":"application/json"}});
+  if(accountId)options.headers["X-Account"]=accountId;
   const response = await fetch("/api/"+path,options);
+  if(response.status===401){location.replace("/login");throw Error("请重新登录。");}
   if(!response.ok) throw Error((await response.json().catch(()=>({}))).detail||"本地服务未响应");
   return response;
 }
@@ -56,14 +58,14 @@ async function stream(path,data,trace) {
   return result;
 }
 function traceItem(e){
-  return '<li class="'+(e.state==="start"?"busy":"")+'"><div class="line"><b>'+esc(steps[e.step]||e.tool)+'</b><span>'+esc(states[e.state]||e.state)+'</span></div><code>'+esc(e.step?e.tool:(e.direct?"直连模型":"Nexent · Skill"))+'</code></li>';
+  return '<li class="'+(e.state==="start"?"busy":"")+'"><div class="line"><b>'+esc(steps[e.step]||e.tool)+'</b><span>'+esc(states[e.state]||e.state)+'</span></div><code>'+esc(e.step?e.tool:(e.direct?"直连模型":e.parallel?"Nexent · 并行检索":"Nexent · Skill"))+'</code></li>';
 }
 function showEvidence(list,title) {
   $("detailTitle").textContent=title;
   $("excerpt").innerHTML=list.map(e=>{
     const l=e.locator;
     let location="";
-    if(l.image_size) location='<img src="/plate/'+esc(e.asset_id)+'" alt="模拟设备铭牌">'+row("识别区域",l.box.join(", "))+row("OCR 原文",l.ocr_text)+row("核对值",l.corrected||l.ocr_text);
+    if(l.image_size) location='<img src="/plate/'+esc(e.asset_id)+'" alt="设备铭牌">'+row("识别区域",l.box.join(", "))+row("OCR 原文",l.ocr_text)+row("核对值",l.corrected||l.ocr_text);
     else if(l.cells) location=Object.entries(l.cells).map(([k,v])=>row(l.columns[k]+" · "+k,v)).join("");
     else if(l.section) location=row(l.section,"第 "+l.line_start+"–"+l.line_end+" 行");
     else if(l.clause) location=row("条款",l.clause);
@@ -105,10 +107,10 @@ function graph(p) {
 }
 function display(p) {
   const supported=p.status==="supported";
-  const why=supported?"三跳关系与模拟条款均满足，仍需人工复核。":p.status==="pending"?"待补充 "+gap(p)+"。历史案例不能补齐现场条件。":[env(p)==="潮湿"?"替代关系限干燥环境":"",records(p)==="不全"?"模拟条款要求资料完整":""].filter(Boolean).join("，")||"请检查路径及条款。";
+  const why=supported?"三跳关系与测试条款均满足，仍需人工复核。":p.status==="pending"?"待补充 "+gap(p)+"。历史案例不能补齐现场条件。":[env(p)==="潮湿"?"替代关系限干燥环境":"",records(p)==="不全"?"测试条款要求资料完整":""].filter(Boolean).join("，")||"请检查路径及条款。";
   $("result").innerHTML='<div class="summary"><span class="tag symbol '+p.status+'">'+(supported?"✓":"!")+'</span><div><h3>'+esc(labels[p.status])+'</h3><p>'+esc(why)+'</p></div><button class="plain" id="save">加入方案对比 →</button></div>';
   $("save").onclick=save;
-  $("facts").innerHTML='<dl>'+row("设备 / 候选件","P-07  /  B")+row("现场环境",env(p))+row("资料状态",records(p))+row("模拟规则","TEST-01 · T1")+row("缺失字段",gap(p))+'</dl>';
+  $("facts").innerHTML='<dl>'+row("设备 / 候选件","P-07  /  B")+row("现场环境",env(p))+row("资料状态",records(p))+row("核验规则","TEST-01 · T1")+row("缺失字段",gap(p))+'</dl>';
   $("version").textContent="读库 v"+p.knowledge.graph_version+"  ·  "+p.path.length+" 跳  ·  点击节点查证";
   graph(p);
   const refs=p.assessment.evidence;
@@ -130,7 +132,7 @@ async function query(){
   const trace={};
   for(const id of ["notice","sources","trace","version","facts","edge","count","graph"]) $(id).replaceChildren();
   $("phase").textContent="查询中";
-  $("result").innerHTML='<div class="summary">正在核对模拟读库与知识版本…</div>';
+  $("result").innerHTML='<div class="summary">正在核对图谱与知识版本…</div>';
   try{
     plan=await stream("query",{question:q},e=>{
       trace[e.step]=e;
@@ -214,7 +216,7 @@ async function review(){
   catch(e){$("proposal").textContent="本机原提案不可用，未推断审核结果。";throw e;}
   const status={approved:"已批准 · 尚未发布",applied:"已发布",rejected:"已驳回",pending:"待审核"};
   $("proposal").innerHTML='<article class="card pad"><div class="line"><h2>D4 · 新增条件替代关系</h2><span class="tag">'+esc(status[r.state])+'</span></div><p>提案库与工作台读库相互隔离。读库中的三跳结果不能证明此提案已发布。</p><dl>'+
-    row("原提案",r.id)+row("本体基线",r.base)+row("模拟快照",r.version)+row("证据编号",r.evidence.join("、"))+
+    row("原提案",r.id)+row("本体基线",r.base)+row("快照版本",r.version)+row("证据编号",r.evidence.join("、"))+
     (r.review?row("审核人",r.review.reviewer)+row("审核时间",new Date(r.review.reviewed_at).toLocaleString())+row("意见",r.review.reason):"")+'</dl><details><summary>查看变更内容</summary><pre>'+esc(JSON.stringify(r.changes,null,2))+'</pre></details></article>';
   if(r.state!=="pending")return;
   if(!r.enabled){
@@ -239,11 +241,13 @@ async function navigate(tab,task){
   all("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
   all("section").forEach(s=>s.hidden=s.id!==(viewer?"viewer":tab));
   $("crumb").textContent="EvoGraph  /  "+name;
-  if(tab!=="ask"){$("password").value="";$("consent").checked=false;}
+  document.body.classList.toggle("chatMode",tab==="ask");
+  document.body.classList.remove("showThreads");
+  if(tab==="home"&&!plan&&!running)query();
   if(tab!=="review")$("proposal").replaceChildren();
   if(viewer){
     $("viewTitle").textContent=name;
-    $("scope").textContent=tab==="skills"?"模拟归档 · 不发布":"公开资料 · 独立快照";
+    $("scope").textContent=tab==="skills"?"版本归档":"公开资料 · 独立快照";
     document.querySelector("iframe").src="/"+tab;
   }else if(tab==="compare"){
     const tasks=await api("tasks");
@@ -253,6 +257,5 @@ async function navigate(tab,task){
   }else if(tab==="review")await review();
 }
 all("nav button").forEach(b=>b.onclick=()=>guard(()=>navigate(b.dataset.tab)));
-navigate("home");
-query();
+navigate("ask");
 api("status").then(s=>{$("network").innerHTML=s.nexent_web?"<i></i>Nexent 页面在线":"Nexent 页面离线";}).catch(()=>{$("network").textContent="状态不可用";});

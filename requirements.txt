@@ -12,3 +12,4 @@ pypdfium2>=5,<6
 defusedxml==0.7.1
 imageio-ffmpeg>=0.6,<1
 vosk==0.3.45
+cryptography>=44,<52

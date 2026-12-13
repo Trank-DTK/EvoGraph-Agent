@@ -37,6 +37,8 @@ class MediaTests(unittest.TestCase):
         self.c = TestClient(create_app(Path(temp.name) / "ui.db"), base_url="http://127.0.0.1",
                             headers={"X-EvoGraph": "sandbox"})
         self.addCleanup(self.c.close)
+        self.assertEqual(self.c.post("/api/auth/register", json={
+            "username": "media-test", "password": "local-test-pass"}).status_code, 200)
 
     def upload(self, ext, raw, **headers):
         return self.c.post("/api/media/" + ext, content=raw, headers=headers)

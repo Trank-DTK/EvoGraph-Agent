@@ -15,41 +15,126 @@
     return el;
   };
   const note = txt => $("mediaMessage").textContent=txt;
+  let profile, current=null, threads=[], epoch=0, selected=-1;
+  const channel=new BroadcastChannel("eg-session");
+  channel.onmessage=()=>location.replace("/");
+  window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   function lock(value) {
     busy=value;
-    all("#chat input,#chat button,#chat textarea,#chat select,#vision,#asr,#video").forEach(b=>b.disabled=value);
-    if(!value) modeHint();
+    all("#chat input,#chat button,#chat textarea,#chat select,#vision,#asr,#video,#newChat,#addThread,#threads button,.suggestions button").forEach(b=>b.disabled=value);
+    if(!value)modeHint();
   }
   function modeHint(){
-    const useAgent=$("answerModel").value==="nexent";
-    all(".nex").forEach(el=>el.hidden=!useAgent);
-    for(const id of ["email","password"]) $(id).required=useAgent;
-    $("modeHint").textContent=useAgent?
-      "仅核对所选资料域。通用附件分析可切换到直连模型。":"直连模型分析附件文字，本次不使用 Nexent 工具或图谱。";
+    const agent=$("answerModel").value==="nexent";
+    $("domain").hidden=!agent;
+    const missing=agent&&!profile?.connected;
+    $("modeHint").textContent=missing?"先绑定 Nexent 或选择直连模型。":"Enter 发送 · Shift + Enter 换行 · 含近期上下文，在线模型可能计费";
+    if(missing){
+      const link=make("button","用户配置","inlineLink");link.onclick=openSettings;
+      $("modeHint").append(link);
+    }
   }
-  function invalidate(){ $("consent").checked=false; }
-  $("answerModel").onchange=()=>{invalidate();$("password").value="";modeHint();};
-  $("domain").onchange=invalidate;
-  $("prompt").oninput=invalidate;
-  $("example").onclick=()=>{
-    $("prompt").value=$("answerModel").value!=="nexent"?"请汇总各份附件的设备编号、型号和版本，指出不一致之处，逐项注明来源。":
-      $("domain").value==="fixture"?"查询模拟历史工单 H-01 的记录，列出完整证据编号及来源。":
-      "请核验公开资料中的 SwitchboardBreaker 铭牌条款，列出前提和证据编号。";
-    invalidate();
+  function showProfile(data){
+    accountId=data.uid;profile=data;
+    $("userName").textContent=data.username;
+    $("avatar").textContent=Array.from(data.username)[0].toUpperCase();
+    $("profileUser").textContent="本机账号 · "+data.username;
+    $("binding").textContent=data.connected?"已绑定 "+data.email+"。留空密码可保留原绑定。":"填写一次，保存时验证并加密。也可直接使用已配置的直连模型。";
+    $("unbind").hidden=!data.connected;
+    modeHint();memoryState();
+  }
+  function openSettings(){
+    if(!profile)return;
+    $("email").value=profile.email;
+    $("password").value="";
+    $("memory").value=profile.memory;
+    $("profileError").textContent="";
+    $("settings").showModal();
+  }
+  all("[data-settings]").forEach(b=>b.onclick=openSettings);
+  $("closeSettings").onclick=()=>$("settings").close();
+  $("settings").onclose=()=>{$("password").value="";};
+  $("logout").onclick=()=>guard(async()=>{
+    stop(true);await api("logout",{});channel.postMessage("logout");location.replace("/login");
+  });
+  async function saveProfile(remove=false){
+    const email=$("email").value.trim(), password=$("password").value;
+    const action=remove?"remove":password||email!==profile.email?"bind":"keep";
+    $("saveProfile").disabled=$("unbind").disabled=true;
+    $("profileError").textContent="";
+    try{
+      const data=await api("account",{action,email:action==="bind"?email:"",password:action==="bind"?password:"",memory:$("memory").value});
+      const changed=data.email!==profile.email;
+      showProfile(data);
+      if(changed&&!busy){fresh(!current);$("answerModel").value=data.connected?"nexent":$("answerModel").options[1]?.value||"nexent";modeHint();}
+      $("settings").close();
+    }catch(e){$("profileError").textContent=e.message;}
+    finally{$("password").value="";$("saveProfile").disabled=$("unbind").disabled=false;}
+  }
+  $("profileForm").onsubmit=e=>{e.preventDefault();saveProfile();};
+  $("unbind").onclick=()=>{if(confirm("删除本机保存的 Nexent 账号和密码？"))saveProfile(true);};
+
+  function tab(id){
+    all(".subPanel").forEach(el=>el.hidden=el.id!==id);
+    all("[data-panel]").forEach(el=>el.classList.toggle("selected",el.dataset.panel===id));
+  }
+  all("[data-panel]").forEach(el=>el.onclick=()=>tab(el.dataset.panel));
+  function tools(show){
+    $("chatLayout").classList.toggle("folded",!show);
+    $("togglePanel").setAttribute("aria-expanded",String(show));
+  }
+  const smallScreen=matchMedia("(max-width: 1100px)");
+  tools(!smallScreen.matches);
+  smallScreen.addEventListener("change",e=>tools(!e.matches));
+  $("togglePanel").onclick=()=>tools($("chatLayout").classList.contains("folded"));
+  $("closePanel").onclick=()=>tools(false);
+  $("mobileThreads").onclick=()=>document.body.classList.toggle("showThreads");
+  function memoryState(){
+    const count=Math.min(current?.revision||0,8);
+    $("memoryState").textContent=(count?"最多带入近期 "+count+" 轮 · 限 1.2 万字":"尚无历史上下文")+(profile?.memory?" · 已设长期偏好":"");
+  }
+  function scope(){
+    return $("answerModel").value==="nexent"?$("domain").value:$("answerModel").value;
+  }
+  function viewScope(id){
+    const agent=["public","fixture"].includes(id);
+    if(!agent&&![...$("answerModel").options].some(o=>o.value===id))$("answerModel").add(new Option(id+" · 已停用",id));
+    $("answerModel").value=agent?"nexent":id;
+    if(agent)$("domain").value=id;
+    modeHint();
+  }
+  function switchScope(){
+    if(current&&current.scope!==scope())fresh(true);
+    modeHint();
+  }
+  $("answerModel").onchange=$("domain").onchange=switchScope;
+  $("prompt").oninput=()=>{
+    $("prompt").style.height="auto";$("prompt").style.height=Math.min(160,$("prompt").scrollHeight)+"px";
   };
-  modeHint();
-  api("providers").then(({models,local_voice,tavily})=>{
+  $("prompt").onkeydown=e=>{
+    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){
+      e.preventDefault();if(!busy)$("chat").requestSubmit();
+    }
+  };
+  all("[data-prompt]").forEach(b=>b.onclick=()=>{
+    $("prompt").value=b.dataset.prompt;$("prompt").oninput();$("prompt").focus();
+  });
+
+  async function initialize(){
+    const [account,config]=await Promise.all([api("account"),api("providers")]);
+    const {models,local_voice,tavily}=config;
+    showProfile(account);
     for(const key of ["CHAT","ALT_CHAT","ASR","VIDEO","VISION"]){
-      if(!models[key]) continue;
-      const chat=key.endsWith("CHAT");
-      const select=chat?"answerModel":key.toLowerCase();
+      if(!models[key])continue;
+      const chat=key.endsWith("CHAT"), select=chat?"answerModel":key.toLowerCase();
       $(select).add(new Option((chat?"直连 · ":"模型 · ")+models[key],chat?key:select));
     }
-    $("modelState").textContent="本机解析 · "+(local_voice?"中文语音就绪":"缺少本地语音包");
-    const t=$("imageSource").querySelector('[value="tavily"]');
-    if(!tavily) t.textContent+="（需配置密钥）";
-  }).catch(()=>{$("modelState").textContent="未连接媒体服务";});
-
+    $("modelState").textContent=local_voice?"中文语音已就绪":"缺少本地语音包";
+    if(!tavily)$("imageSource").querySelector('[value="tavily"]').textContent+="（需密钥）";
+    if(!account.connected&&$("answerModel").options.length>1)$("answerModel").selectedIndex=1;
+    modeHint();inspect(null);await listThreads();
+  }
+  const micIcon=$("mic").innerHTML;
   function preview(target,src,title,href){
     const fig=make("figure","");
     const img=new Image();
@@ -80,10 +165,9 @@
     const field=make("textarea","");
     field.placeholder="未识别到文字，请补充可见信息或重新选择媒体模型。";field.rows=3;field.maxLength=16000;field.value=data.text;
     field.setAttribute("aria-label","校对 "+file.name);
-    field.oninput=invalidate;
     const item={name:file.name,field,previews:data.previews};
     items.push(item);
-    remove.onclick=()=>{items.splice(items.indexOf(item),1);el.remove();invalidate();};
+    remove.onclick=()=>{items.splice(items.indexOf(item),1);el.remove();};
     el.append(bar);
     if(data.previews.length){
       const thumbs=make("div","","gallery thumbs");
@@ -105,9 +189,9 @@
   }
 
   async function upload(files){
-    if(busy || !files.length)return;
+    if(!profile||busy || !files.length)return;
     if(items.length+files.length>6){note("一次最多 6 份附件。");return;}
-    invalidate();
+
     lock(true);
     const failures=[];
     try{
@@ -119,7 +203,7 @@
           if(!kind||(!file.name.includes(".")))throw Error("不支持该格式。");
           if(!file.size||file.size>20*1024*1024)throw Error("文件为空或超过 20 MiB。");
           const mode=kind==="docs"?"local":$(kind).value;
-          const headers={"X-EvoGraph":"sandbox","Content-Type":"application/octet-stream"};
+          const headers={"X-EvoGraph":"sandbox","X-Account":accountId,"Content-Type":"application/octet-stream"};
           if(mode!=="local"){
             const title=$(kind).selectedOptions[0].text;
             const material=mode==="vision"?"图片内容":mode==="asr"?"前 180 秒音频":"完整原视频";
@@ -129,6 +213,7 @@
           }
           note("正在解析 "+file.name+" …");
           const response=await fetch("/api/media/"+ext+"?mode="+mode,{method:"POST",body:file,headers});
+          if(response.status===401)location.replace("/login");
           const data=await response.json();
           if(!response.ok)throw Error(data.detail||"解析失败。");
           addItem(file,ext,data);
@@ -143,7 +228,7 @@
   $("drop").ondragleave=()=>$("drop").classList.remove("drag");
   $("drop").ondrop=e=>{e.preventDefault();$("drop").ondragleave();upload(Array.from(e.dataTransfer.files));};
   document.addEventListener("paste",e=>{
-    if($("ask").hidden || !e.clipboardData.files.length)return;
+    if($("ask").hidden || document.querySelector("dialog[open]") || !e.clipboardData.files.length)return;
     e.preventDefault();upload(Array.from(e.clipboardData.files));
   });
   function stop(discard){
@@ -167,11 +252,11 @@
       recorder.onstop=()=>{
         const discard=recorder.discard;
         media.getTracks().forEach(t=>t.stop());
-        recorder=null;clearTimeout(timer);lock(false);$("mic").textContent="● 录音";note("");
+        recorder=null;clearTimeout(timer);lock(false);$("mic").innerHTML=micIcon;note("");
         if(!discard)upload([new File(chunks,"录音.weba",{type:"audio/webm"})]);
       };
       recorder.start();
-      $("mic").disabled=false;$("mic").textContent="■ 结束";
+      $("mic").disabled=false;$("mic").textContent="■";
       note("正在录音，最长 180 秒。切换页面会丢弃本段录音。");
       timer=setTimeout(()=>stop(false),180000);
     }catch{
@@ -185,16 +270,8 @@
   function resetWeb(){
     searchId++;
     $("onlinePictures").replaceChildren();
-    $("netConsent").checked=false;
     $("lookup").disabled=false;$("netMessage").textContent="";
   }
-  $("resetChat").onclick=()=>{
-    $("chat").reset(); items.length=0;note("");invalidate();
-    for(const id of ["vision","asr","video","imageSource","imageTerm"]) $(id).value=id==="imageSource"||id==="imageTerm"?"":"local";
-    $("imageSource").onchange();
-    for(const id of ["attachments","localPictures","chatTrace","answerBy"]) $(id).replaceChildren();
-    $("answer").textContent="等待提问";modeHint();
-  };
   $("imageSource").onchange=()=>{
     resetWeb();
     const v=$("imageSource").value;
@@ -207,7 +284,7 @@
   $("imageTerm").oninput=resetWeb;
   $("lookup").onclick=async()=>{
     const source=$("imageSource").value,term=$("imageTerm").value.trim();
-    if(!term || !$("netConsent").checked){$("netMessage").textContent="请填写检索内容并确认联网。";return;}
+    if(!term){$("netMessage").textContent="请填写检索内容。";return;}
     resetWeb();
     const id=searchId;
     $("netMessage").textContent="正在查找公开配图…";$("lookup").disabled=true;
@@ -224,8 +301,7 @@
     finally{if(id===searchId)$("lookup").disabled=false;}
   };
   // Render headings, emphasis and tables as DOM nodes. Never execute model HTML or links.
-  function renderAnswer(text){
-    const answer=$("answer");
+  function renderAnswer(text,answer){
     answer.replaceChildren();
     const lines=text.split(/\r?\n/);
     function inline(node,s){
@@ -254,42 +330,127 @@
       if(line)answer.append(inline(make(heading?"h3":"div",""),line.replace(/^#{1,5} /,"").replace(/^[-*] /,"• ")));
     }
   }
-  $("chat").onsubmit=async e=>{
-    e.preventDefault();
-    if(busy)return;
-    const context=items.map((it,i)=>"[附件 "+(i+1)+"]\n"+it.field.value.trim()).join("\n\n");
-    const question=$("prompt").value.trim();
-    if(!question&&!items.length){note("请输入问题或添加材料。");return;}
-    if(context.length>24000 || items.some(it=>!it.field.value.trim())){
-      note("请检查附件文字。每份不能为空，合计不得超过 24000 字。");return;
+  function inspect(turn,index=-1){
+    selected=index;
+    $("chatTrace").innerHTML=(turn?.trace||[]).map(traceItem).join("");
+    $("traceEmpty").hidden=Boolean(turn?.trace?.length);
+    $("refs").replaceChildren();
+    for(const ref of turn?.evidence||[]){
+      const link=make("button",ref.asset_id+" · "+ref.evidence_id.slice(-6)+" ↗","plain");
+      link.onclick=()=>showEvidence([ref],"本地快照 · "+ref.asset_id);
+      $("refs").append(link);
     }
-    const slot=$("answerModel").value;
-    const agent=slot==="nexent";
-    const data={question:question||"请按材料逐项总结，标明来源与缺失信息。",context,consent:$("consent").checked};
-    if(agent) Object.assign(data,{email:$("email").value,password:$("password").value,domain:$("domain").value});
-    else data.slot=slot;
-    $("password").value="";invalidate();note("");lock(true);
-    $("chatTrace").replaceChildren();$("localPictures").replaceChildren();
-    $("answer").textContent="正在等待模型回答…";$("answerBy").textContent="";
-    $("answerCard").scrollIntoView({block:"nearest"});
-    try{
-      const v=await stream(agent?"nexent":"direct",data,t=>$("chatTrace").insertAdjacentHTML("beforeend",traceItem({...t,direct:!agent})));
-      $("answerBy").textContent=agent?v.skill:"直连 · "+v.model;
-      renderAnswer(v.answer);
-      const links=make("div","","relation");
-      const shown=new Set();
-      for(const ref of v.evidence||[]){
-        const link=make("button",ref.asset_id+" · "+ref.evidence_id.slice(-6)+" ↗","plain");
-        link.onclick=()=>showEvidence([ref],"本地快照 · "+ref.asset_id);
-        links.append(link);
-        if(["D2","D2-08","D2-09"].includes(ref.asset_id)&&!shown.has(ref.asset_id)){
-          shown.add(ref.asset_id);
-          preview($("localPictures"),"/plate/"+ref.asset_id,"本域证据 "+ref.asset_id);
-        }
+    if(!$("refs").children.length)$("refs").append(make("p",turn?.context_only?"沿用对话上下文，本轮无新检索。":turn?.model?"直连模型未调用资料库。":"暂无可定位的本域引用。"));
+    all(".inspect").forEach((btn,i)=>btn.classList.toggle("selected",i===selected));
+    memoryState();
+  }
+  function scroll(){const box=$("scrollChat");box.scrollTop=box.scrollHeight;}
+  function userTurn(question,context){
+    $("welcome").hidden=true;
+    const user=make("article","","bubble user");
+    user.append(make("div",question));
+    if(context){
+      const file=make("details","");
+      file.append(make("summary","查看附件文字"),make("div",context));
+      user.append(file);
+    }
+    $("messages").append(user);
+    return user;
+  }
+  function reply(turn,i,attachments=[]){
+    const agent=make("article","","bubble agent");
+    const head=make("div","","byline");
+    const link=make("button","调用与证据 "+(turn.evidence?.length||"")+" ↗","inspect");
+    link.onclick=()=>{inspect(turn,i);tab("runPanel");tools(true);};
+    head.append(make("b","EvoGraph"),make("span",turn.model||(turn.context_only?"Nexent · 本轮无新检索":"Nexent")),link);
+    const answer=make("div","","answerBody");renderAnswer(turn.answer,answer);
+    const gallery=make("div","","gallery");
+    const shown=new Set();
+    for(const ref of turn.evidence||[]){
+      if(["D2","D2-08","D2-09"].includes(ref.asset_id)&&!shown.has(ref.asset_id)){
+        shown.add(ref.asset_id);preview(gallery,"/plate/"+ref.asset_id,"证据 "+ref.asset_id);
       }
-      if(agent)$("answer").append(make("p",v.evidence.length?"本域快照引用，请核对原文。":"未匹配到本域完整证据编号。"),links);
-      items.forEach((it,i)=>it.previews.forEach((url,j)=>preview($("localPictures"),url,"附件 "+(i+1)+" · "+it.name+" · 图 "+(j+1))));
-    }catch(err){$("answer").textContent=err.message;}
-    finally{lock(false);}
+    }
+    attachments.forEach((it,n)=>it.previews.forEach((url,j)=>preview(gallery,url,"附件 "+(n+1)+" · 图 "+(j+1))));
+    agent.append(head,answer,gallery);$("messages").append(agent);
+  }
+  function drawThreads(){
+    $("threads").replaceChildren();
+    for(const item of threads){
+      const row=make("div","","threadRow"+(item.id===current?.id?" active":""));
+      const btn=make("button",item.title);btn.title=item.title;
+      btn.onclick=()=>guard(()=>openThread(item.id));
+      const del=make("button","×");del.title="删除对话";del.setAttribute("aria-label","删除对话 "+item.title);
+      del.onclick=()=>guard(async()=>{
+        if(busy||!confirm("删除这条对话及全部消息？此操作无法撤销。"))return;
+        await api("threads/"+item.id+"/delete",{});
+        if(current?.id===item.id)fresh();
+        await listThreads();
+      },del);
+      row.append(btn,del);$("threads").append(row);
+    }
+    if(!threads.length)$("threads").append(make("p","还没有对话"));
+  }
+  async function listThreads(){threads=await api("threads");drawThreads();}
+  function resetDraft(){
+    items.length=0;$("attachments").replaceChildren();
+    $("prompt").value="";$("prompt").oninput();note("");
+  }
+  function fresh(keepDraft=false){
+    if(busy)return;
+    epoch++;current=null;
+    $("messages").replaceChildren();$("welcome").hidden=false;
+    $("threadTitle").textContent="新对话";$("error").textContent="";
+    if(!keepDraft)resetDraft();
+    $("imageSource").value="";$("imageSource").onchange();
+    inspect(null);drawThreads();tab("runPanel");
+    if($("ask").hidden)navigate("ask");
+    document.body.classList.remove("showThreads");
+  }
+  async function openThread(id){
+    if(busy)return;
+    const version=++epoch;
+    const data=await api("threads/"+id);
+    if(version!==epoch||busy)return;
+    fresh();current=data;viewScope(data.scope);
+    $("threadTitle").textContent=data.title;
+    data.turns.forEach((t,i)=>{userTurn(t.question,t.context);reply(t,i);});
+    inspect(data.turns.at(-1),data.revision-1);drawThreads();scroll();
+  }
+  $("newChat").onclick=$("addThread").onclick=()=>{fresh();$("prompt").focus();};
+  $("chat").onsubmit=async e=>{
+    e.preventDefault();if(busy||!profile)return;
+    const context=items.map((it,i)=>"[附件 "+(i+1)+"]\n"+it.field.value.trim()).join("\n\n");
+    const question=$("prompt").value.trim()||(items.length?"请按材料逐项总结，标明来源与缺失信息。":"");
+    if(!question){$("prompt").focus();return;}
+    if(context.length>24000||items.some(it=>!it.field.value.trim())){
+      note("请检查附件文字，每份不能为空，合计最多 24000 字。");return;
+    }
+    if($("answerModel").value==="nexent"&&!profile.connected){openSettings();return;}
+    const data={thread:current?.id||null,revision:current?.revision||0,slot:$("answerModel").value,domain:$("domain").value,question,context};
+    epoch++;lock(true);note("");tab("runPanel");inspect(null);
+    const user=userTurn(question,context);
+    const pending=make("div","正在整理回答…","working");$("messages").append(pending);
+    $("prompt").value="";$("prompt").oninput();$("attachments").hidden=true;
+    scroll();
+    try{
+      const v=await stream("chat",data,t=>{
+        $("traceEmpty").hidden=true;
+        $("chatTrace").insertAdjacentHTML("beforeend",traceItem(t));
+        pending.textContent="正在调用 "+t.tool+" …";
+      });
+      pending.remove();
+      current={id:v.id,scope:scope(),revision:v.revision,title:current?.title||question.slice(0,48)};
+      $("threadTitle").textContent=current.title;
+      reply(v.turn,v.revision-1,items);
+      inspect(v.turn,v.revision-1);resetDraft();scroll();
+      listThreads().catch(()=>note("回答已保存，刷新后可查看历史。"));
+    }catch(err){
+      user.remove();pending.remove();$("welcome").hidden=Boolean(current);
+      $("prompt").value=question;$("prompt").oninput();note(err.message);
+    }finally{
+      $("attachments").hidden=false;lock(false);$("prompt").focus();
+    }
   };
+  initialize().catch(e=>note(e.message));
 })();
