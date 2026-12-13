@@ -16,6 +16,10 @@ def verify_local(doc, ref, guide):
     require(doc["scope"] == "Independent local Neo4j and MCP only"
             and doc["replay_commit"] == guide, "B 本机范围或复跑版本不符")
     match(doc["snapshot_version"], 2, "资料快照版本不符")
+    for review in ref["baseline"]["review"]:
+        domain = review["dataset"]
+        require(doc["local_skill_packages"].get(domain) == review["skill"],
+                f"{domain} 本机维修 Skill 版本与手册 758a7a4 不符")
     for domain in ("public", "fixture"):
         digest = sha256((RUN / (domain + ".json")).read_bytes()).hexdigest()
         require(doc[domain + "_sha256"] == digest, "B 本机快照摘要不符")

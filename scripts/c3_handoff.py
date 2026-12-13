@@ -14,6 +14,11 @@ from scripts.c3_local import verify_local
 
 FILES = ("A-before.json", "A-after.json", "A-handoff.json", "B-replay.json")
 GUIDE = "758a7a4d22ad38d3f0f1a960f168f77b71490f0c"
+# Full Skill names from docs/review-traces.json at GUIDE. A new edition needs its own baseline.
+REVIEW_SKILLS = {
+    "public": "maintenance-review-public-0d3c43f2",
+    "fixture": "maintenance-review-fixture-2ddb8771",
+}
 
 
 def unique(pairs):
@@ -53,6 +58,8 @@ def archive():
     require(results == load(RUN / "metrics.json"), "本地指标与归档不一致")
     independent = verify(load(RUN / "Neo4j-trial-dc345d0.json"))
     reviews = {r["dataset"]: r for r in load(RUN.parent / "review-traces.json")}
+    require({domain: row.get("skill") for domain, row in reviews.items()} == REVIEW_SKILLS,
+            "维修 Skill 归档与手册 758a7a4 不符")
     trials = {t["result"]["role"]: dict(run_id=t["run_id"], tools=t["tools"], **{
         k: t["result"][k] for k in ("role", "request_id", "status", "evidence_ids")})
         for t in load(RUN.parent / "trial-traces.json")}
@@ -123,10 +130,11 @@ def replay(rows, ref):
             "独立复跑复用了原始编号")
     for row, old in zip(rows["review"], ref["baseline"]["review"]):
         domain = old["dataset"]
+        require(row.get("skill") == old["skill"] == REVIEW_SKILLS[domain],
+                f"{domain} 维修 Skill 版本与手册 758a7a4 不符")
         require(row["dataset"] == domain and row["snapshot"] == old["snapshot"]
-                and row["version"] == old["version"] and row["expected_asset"] == old["expected_asset"]
-                and re.fullmatch("maintenance-review-" + domain + "-[a-f0-9]{8}", row["skill"]),
-                "维修核验域、Skill 或快照不符")
+                and row["version"] == old["version"] and row["expected_asset"] == old["expected_asset"],
+                "维修核验域、资料版本或快照不符")
         calls = row["calls"]
         if domain == "public":
             require(row["follow_up_field"] == "subchapter_j_applicable" and

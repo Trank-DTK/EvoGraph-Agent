@@ -21,6 +21,7 @@ def sample(ref):
         call.update(request_id=f"req-{n:016x}", missing_fields=["subchapter_j_applicable"] if n <= 2 else [])
     keys = "source target type relation_id conditions evidence_ids published_ontology_version".split()
     return dict(scope="Independent local Neo4j and MCP only", replay_commit=GUIDE,
+        local_skill_packages={r["dataset"]: r["skill"] for r in reviews},
         public_sha256=reviews[0]["snapshot"], fixture_sha256=reviews[1]["snapshot"], snapshot_version=2,
         original_integration=dict(status="not_verified", publication_verified=None, published_by_this_run=False),
         nexent=dict(new_dialogues=0, model_calls=0, new_debug_ids=[], handoff_verified=False),
@@ -69,6 +70,13 @@ class LocalB(unittest.TestCase):
         self.doc["nexent"]["new_dialogues"] = 4
         with self.assertRaises(ValueError):
             verify_local(self.doc, self.ref, GUIDE)
+
+    def test_local_skill_edition(self):
+        for domain in ("public", "fixture"):
+            doc = sample(self.ref)
+            doc["local_skill_packages"][domain] = f"maintenance-review-{domain}-deadbeef"
+            with self.subTest(domain=domain), self.assertRaisesRegex(ValueError, domain + ".*Skill"):
+                verify_local(doc, self.ref, GUIDE)
 
     def test_reject_bad_snapshots_or_counts(self):
         for key, wrong in (("public_sha256", self.doc["fixture_sha256"]), ("replay_commit", "other"),

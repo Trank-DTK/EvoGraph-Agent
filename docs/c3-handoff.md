@@ -11,7 +11,7 @@
 | 案例通过 / 总数 | 4 / 4 | 6 / 6 |
 | 有证据支持的预设断言 / 总数 | 5 / 5 | 11 / 11 |
 
-本次重建的指标与 [metrics.json](run/metrics.json) 一致。统计范围为固定离线样例，详见 [案例生成逻辑](../evidence/demo.py)。Python 3.8.9 和 3.12.9 各通过同一套 131 项 C 组离线及接口测试，其中 32 项覆盖 C3 核验。两轮结果不能相加，也不能计为新平台对话。
+本次重建的指标与 [metrics.json](run/metrics.json) 一致。统计范围为固定离线样例，详见 [案例生成逻辑](../evidence/demo.py)。Python 3.8.9 和 3.12.9 各通过同一套 134 项 C 组离线及接口测试，其中 35 项覆盖 C3 核验。两轮结果不能相加，也不能计为新平台对话。
 
 - [集成机历史摘要](run/a3-integration.json) 于北京时间 09:57:13 记录原提案为 approved、v1、7 条，publication_verified 为 false，三种环境条件均 pending。未取得之后的现场发布实测回执。
 - [独立模拟报告](run/Neo4j-trial-dc345d0.json) 只用于对照。读图模拟域为 v2、8 条，dry、wet、缺环境分别为 ok、conflict、pending。不能据此登记原提案已发布，也不能代替手册 B 的新对话。
@@ -35,6 +35,10 @@ python -X utf8 -m unittest tests.test_c3_handoff tests.test_c3_local
 | 平台 | 0 次新对话。原提案发布状态未知，四份正式回执仍待补 |
 
 只提供本机 JSON 时退出码仍为 2。report.json 的 local_b 单列文件摘要与统计，不复制请求编号、路径或未知输入字段。平台与本机复用请求编号时拒绝通过。工具核对脱敏记录的一致性，无法据此鉴定执行者身份或还原现场日志。该校验针对本次固定基线，不接受其他测试规模或版本作为同一批次。
+
+## 维修 Skill 版本核对
+
+按 [758a7a4 的两域轨迹](https://github.com/Trank-DTK/EvoGraph-Agent/blob/758a7a4d22ad38d3f0f1a960f168f77b71490f0c/docs/review-traces.json) 逐字核对完整名称。公开域仅接受 `maintenance-review-public-0d3c43f2`，模拟域仅接受 `maintenance-review-fixture-2ddb8771`。同域不同后缀也会失败。此约束同时覆盖归档、B-replay 的 review 和 B 本机摘要的 local_skill_packages。版本不符时退出码为 1，不生成输出目录。若团队更新了模板或配置，应核准新基线并重新采集，不能改写回执中的名称。
 
 ## Windows 操作
 

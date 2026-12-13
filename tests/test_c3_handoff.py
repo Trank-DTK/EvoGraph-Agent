@@ -125,6 +125,34 @@ class C3Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Skill"):
             self.check()
 
+    def test_cli_rejects_different_skill_in_same_domain(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, value in self.files.items():
+                (root / name).write_text(json.dumps(value), encoding="utf8")
+            for row in self.new["review"]:
+                domain = row["dataset"]
+                with self.subTest(domain=domain):
+                    original = row["skill"]
+                    row["skill"] = f"maintenance-review-{domain}-deadbeef"
+                    (root / FILES[3]).write_text(json.dumps(self.new), encoding="utf8")
+                    row["skill"] = original
+                    dest = root / domain
+                    result = subprocess.run([sys.executable, "-X", "utf8", "-m", "scripts.c3_handoff",
+                                             "--receipts", str(root), "--out", str(dest)],
+                                            cwd=RUN.parents[1], capture_output=True, encoding="utf8")
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn(domain + " 维修 Skill", result.stderr)
+                    self.assertNotIn("摘要一致", result.stdout)
+                    self.assertFalse(dest.exists())
+
+    def test_reject_skill_drift_even_when_both_inputs_match(self):
+        ref = deepcopy(self.ref)
+        for row in (ref["baseline"]["review"][0], self.new["review"][0]):
+            row["skill"] = "maintenance-review-public-deadbeef"
+        with self.assertRaisesRegex(ValueError, "Skill"):
+            evaluate({FILES[3]: self.new}, ref)
+
     def test_one_history_lookup_allowed(self):
         self.new["review"][1]["calls"].pop()
         self.assertEqual(self.check()["replay_ids"][1], "req-0000000000000014")
