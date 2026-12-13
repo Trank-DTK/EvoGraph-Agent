@@ -5,10 +5,13 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from evolution.inference import empty_schema, infer
+from graph_reasoning.snapshot import digest, text
 from mcp_server.domains import load_scope, skill_config
-from .bundle import active, checked, load
+from .bundle import active, checked, load, norm
 from .demo import run
-from .tools import EvidenceTools
+from .lineage import reconcile_plate, verified_index
+from .tools import EvidenceTools, compare
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -20,17 +23,10 @@ def require(ok, context):
         raise ValueError(context)
 
 
-def index(pack):
-    rows = [e for e in active(pack) if checked(e)]
-    by_id = {e["evidence_id"]: e for e in rows}
-    require(len(rows) == len(by_id), "duplicate evidence")
-    return by_id
-
-
 def check_trace(trace, raw):
     domain = trace["dataset"]
     pack = load_scope(raw, domain)
-    refs = index(pack)
+    refs = verified_index(pack)
     require(sha256(raw).hexdigest() == trace["snapshot"], "snapshot mismatch")
     public = domain == "public"
     asset = "S1" if public else "D1"
@@ -56,12 +52,33 @@ def check_trace(trace, raw):
             "statuses": [c["status"] for c in calls]}
 
 
+def _check_conditions(path, facts, relations, names):
+    """Replay B3 constraints from C's verified relations, not self-reported matches."""
+    if facts is None:
+        facts = {}
+    require(isinstance(facts, dict), "invalid graph facts")
+    context = dict(facts)
+    for edge in path:
+        rel = relations[edge["relation_id"]]
+        expected = dict(rel["conditions"])
+        if rel["type"] == "HAS_MODEL":
+            expected["model"] = names[rel["target_entity_id"]]
+            context, conflicts = reconcile_plate(context, expected)
+            require(not conflicts, "nameplate conflicts with independent model or revision")
+        elif rel["type"] == "CONFIGURED_WITH":
+            expected["model"] = names[rel["source_entity_id"]]
+        missing, conflicts, matched = compare(expected, context)
+        require(not missing, "missing independent fact: " + ", ".join(missing))
+        require(not conflicts, "path condition mismatch: " + rel["relation_id"])
+        require(edge["matched"] == matched, "unmatched constraint: " + rel["relation_id"])
+
+
 def check_graph(pack, sample):
     out = sample["output"]
     data = out["data"]
     domain = pack["dataset"]
     require(out["status"] == "ok" and data["dataset"] == domain, "graph scope")
-    refs = index(pack)
+    refs = verified_index(pack)
     returned = {e["evidence_id"]: e for e in out["evidence"]}
     require(len(returned) == len(out["evidence"]) and
             all(refs.get(i) == e for i, e in returned.items()), "stale or altered evidence")
@@ -79,7 +96,8 @@ def check_graph(pack, sample):
         chains.append([edge["relation_id"] for edge in path])
     edges = [edge for path in data["paths"] for edge in path]
     for edge in edges + data["excluded"]:
-        rel = relations[edge["relation_id"]]
+        rel = relations.get(edge["relation_id"])
+        require(rel is not None, "unknown relation")
         require(edge["status"] == "published" and edge["ontology_version"] == data["ontology_version"]
                 and edge["type"] in request["relations"], "publication or relation scope")
         for key in ("source_entity_id", "target_entity_id", "type", "conditions"):
@@ -87,13 +105,11 @@ def check_graph(pack, sample):
         for end in ("source", "target"):
             require(names[edge[end + "_entity_id"]] == edge[end], "entity mismatch")
         ids = set(edge["evidence_ids"])
-        require(ids and ids == set(rel["evidence_ids"]) and ids <= returned.keys(), "edge citation")
-        if edge in edges:
-            require(all(edge["matched"].get(k) == v for k, v in rel["conditions"].items()),
-                    "unmatched constraint")
-            for key, value in rel["conditions"].items():
-                if key not in ("model", "revision"):
-                    require(request.get("facts", {}).get(key) == value, "missing independent fact")
+        require(ids and len(ids) == len(edge["evidence_ids"]) and ids == set(rel["evidence_ids"])
+                and ids <= returned.keys(), "edge citation")
+    # Excluded rows are counterexamples; never carry their conditions into a valid path.
+    for path in data["paths"]:
+        _check_conditions(path, request.get("facts"), relations, names)
     return {"version": data["ontology_version"], "chains": chains,
             "excluded": len(data["excluded"]), "checked_edges": len(edges)}
 
@@ -111,7 +127,7 @@ def compare_reviews(reviews, folder):
                 sorted(answer["missing_fields"]) == sorted(row["missing_fields"]) and
                 len(answer["data"]["path"]) == row["hops"], name + " decision")
         pack = load(folder / ("before.json" if name == "test-01" else "fixture.json"))
-        refs = index(pack)
+        refs = verified_index(pack)
         require(all(i in refs for call in row["calls"] for i in call["evidence_ids"]), name + " source")
         graph = [c for c in row["calls"] if c["tool"] == "query_graph"]
         standards = [c for c in row["calls"] if c["tool"] == "check_standard"]
@@ -127,24 +143,88 @@ def compare_reviews(reviews, folder):
     return result
 
 
-def evolution(record, pack):
+def _check_approval(step):
+    approval, receipt = step["review"], step["receipt"]
+    reviewer, publisher = approval.get("reviewer"), receipt.get("publisher")
+    require(text(reviewer) and text(publisher) and norm(reviewer) != norm(publisher),
+            "approval requires reviewer/publisher separation")
+    require(approval["decision"] == "approve" and all(
+        text(approval.get(k)) and approval[k] == receipt.get(k)
+        for k in ("proposal_id", "review_record_id")), "approval mismatch")
+    signed = {k: v for k, v in approval.items() if k != "review_record_id"}
+    require(digest(signed) == approval["review_record_id"], "approval record digest mismatch")
+    require(type(step.get("snapshot")) is int and type(receipt.get("snapshot_version")) is int and
+            receipt["snapshot_version"] == step["snapshot"], "receipt snapshot mismatch")
+
+
+def _replay_step(step, snapshot, refs, schema):
+    """Rebuild the B2 sample selection from checked sources, independently of the receipt."""
+    assets = set(step["assets"])
+    require(assets and assets <= snapshot["active_versions"].keys(), "unknown step assets")
+    entities = {e["entity_id"]: e for e in snapshot["entities"]}
+    selected = {}
+    for rel in snapshot["relations"]:
+        sources = {refs[i]["asset_id"] for i in rel["evidence_ids"]}
+        if sources & assets:
+            selected[rel["relation_id"]] = dict(rel, source=entities[rel["source_entity_id"]],
+                                                target=entities[rel["target_entity_id"]])
+    affected = step["receipt"].get("affected_ids")
+    require(selected and isinstance(affected, list) and sorted(affected) == sorted(selected),
+            "receipt affected relations mismatch")
+    for change in step["changes"]:
+        relation = selected.get(change.get("relation_id"))
+        ids = change.get("evidence_ids")
+        require(relation and isinstance(ids, list) and ids and
+                sorted(ids) == sorted(relation["evidence_ids"]), "change source mismatch")
+
+    # A valid ID pair for another relation must not justify the claimed schema operation.
+    after, expected = infer(schema, selected.values())
+
+    def canonical(changes):
+        return [dict(c, evidence_ids=sorted(c["evidence_ids"])) for c in changes]
+
+    require(canonical(step["changes"]) == canonical(expected), "change definition mismatch")
+    require(step["classification"] == ("schema_change" if expected else "instance_only"),
+            "change classification mismatch")
+    return after
+
+
+def evolution(record, pack, before=None):
     require(record["dataset"] == "fixture" and record["simulated_reviews"] is True, "review domain")
-    refs = index(pack)
+    snapshots = {1: load(RUN / "before.json") if before is None else before, 2: pack}
+    require(all(p["dataset"] == record["dataset"] for p in snapshots.values()), "snapshot domain")
+    sources = {n: verified_index(p) for n, p in snapshots.items()}
+    # evolution.demo publishes the baseline, revalidates it on snapshot 2, then releases D4.
+    require([s["snapshot"] for s in record["steps"]] == [1, 2, 2], "unexpected snapshot sequence")
+    schema = empty_schema()
     versions = {}
+    proposals = set()
     for step in record["steps"]:
-        approval, receipt = step["review"], step["receipt"]
-        require(approval["decision"] == "approve" and all(approval[k] == receipt[k]
-                for k in ("proposal_id", "review_record_id")), "approval mismatch")
-        if step["classification"] != "schema_change":
-            continue
+        _check_approval(step)
+        receipt = step["receipt"]
+        require(receipt["proposal_id"] not in proposals, "duplicate proposal receipt")
+        proposals.add(receipt["proposal_id"])
+        number = step["snapshot"]
+        schema = _replay_step(step, snapshots[number], sources[number], schema)
         version = receipt["ontology_version"]
-        require(version not in versions and version in record["schemas"], "duplicate or absent version")
-        for change in step["changes"]:
-            require(change["evidence_ids"] and set(change["evidence_ids"]) <= refs.keys(), "change source")
-        versions[version] = [c["name"] for c in step["changes"]]
+        if step["classification"] == "schema_change":
+            require(version not in versions, "duplicate version")
+            versions[version] = [c["name"] for c in step["changes"]]
+        require(version == "v%d" % len(versions) and record["schemas"].get(version) == schema,
+                "receipt schema mismatch")
     key = "A CONDITIONAL_ALTERNATIVE"
-    require(not record["before_d4_approval"][key] and record["after"][key] and
-            not record["historical_snapshot_1"][key], "D4 release boundary")
+    require(record["before"] == record["before_d4_approval"] == record["historical_snapshot_1"]
+            and not record["before"][key] and record["after"][key], "D4 release boundary")
+    released = record["steps"][-1]["receipt"]["affected_ids"]
+    names = {e["entity_id"]: e["name"] for e in pack["entities"]}
+    expected_rows = [
+        dict(relation_id=r["relation_id"], source=names[r["source_entity_id"]],
+             target=names[r["target_entity_id"]], conditions=r["conditions"], evidence_ids=r["evidence_ids"])
+        for r in pack["relations"] if r["relation_id"] in released and r["type"] == "CONDITIONAL_ALTERNATIVE"
+    ]
+    require(record["after"][key] == expected_rows, "D4 release lookup mismatch")
+    require(record["new_evidence"] == [sources[2][i] for row in expected_rows for i in row["evidence_ids"]],
+            "D4 release evidence mismatch")
     return versions
 
 
@@ -170,7 +250,8 @@ def audit():
             report["graph_archive"][domain] = check_graph(pack, graph[domain])
         report["review_comparison"] = compare_reviews(graph["reviews"], folder)
         report["simulated_schema_changes"] = evolution(load(RUN / "b2-evolution.json"),
-                                                        load(folder / "fixture.json"))
+                                                        load(folder / "fixture.json"),
+                                                        load(folder / "before.json"))
         public = load(folder / "public.json")
         rows = [e for e in active(public) if e["fields"].get("device") == "COL-MSB" and checked(e)]
         require({e["fields"]["unit_id"] for e in rows if e["asset_id"] == "N2"
