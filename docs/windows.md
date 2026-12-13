@@ -57,7 +57,7 @@ if (!(Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 
 维修核验 Skill、模拟域 8002 服务及复跑步骤见 [A 组联调进度](review.md)。
 
-本机在 2026-12-13 实测 Windows 11 家庭中文版 10.0.26300、WSL 2（发行版 Nexent）、Docker Engine 29.10.2、Nexent 2.9.2、Python 3.11.9、Neo4j 2026.11.0、FastMCP 2.14.6。对话模型使用 deepseek-flash。当前未启用向量和视觉模型。图谱业务查询、提案和发布待接 B 组。
+本机在 2026-12-13 实测 Windows 11 家庭中文版 10.0.26300、WSL 2（发行版 Nexent）、Docker Engine 29.10.2、Nexent 2.9.2、Python 3.11.9、Neo4j 2026.11.0、FastMCP 2.14.6。对话模型使用 deepseek-flash。当前未启用向量和视觉模型。图谱查询和演化提案已接入隔离环境，审核和发布由[独立操作员](trial.md)处理。
 
 ### 1. 启动与隔离
 
@@ -90,7 +90,7 @@ $address = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object InterfaceAlias -
 .\.venv\Scripts\python.exe scripts/check_mcp.py --host $address --local-documents
 ~~~
 
-check_probe 仅连接本机 Bolt，创建带随机编号的临时关系，查询后强制回滚并断言没有测试节点残留。只读数据库账号只运行 check_env。check_mcp 不调用付费模型。公开服务检查三种工具、空结果和参数错误，本地服务检查第 9 行引用及空白名单。复跑公开问答请见[实测记录](integration.md)。团队已于 2026-12-13 确认独立复跑完成，见 [A1 验收记录](https://github.com/Trank-DTK/EvoGraph-Agent/issues/1)。
+check_probe 仅连接本机 Bolt，创建带随机编号的临时关系，查询后强制回滚并断言没有测试节点残留。只读数据库账号只运行 check_env。check_mcp 不调用付费模型。公开服务检查三种工具、空结果和参数错误，本地服务检查第 9 行引用及空白名单。九份船舶资料的版本、出处与空白名单可按[专项核验说明](a2-documents.md)复跑。复跑公开问答请见[实测记录](integration.md)。团队已于 2026-12-13 确认独立复跑完成，见 [A1 验收记录](https://github.com/Trank-DTK/EvoGraph-Agent/issues/1)。
 
 ### 3. Nexent 2.9.2 已知问题
 
