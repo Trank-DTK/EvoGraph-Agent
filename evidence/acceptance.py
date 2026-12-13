@@ -31,7 +31,7 @@ def history_examples(pack, inputs, folder):
         effective = datetime.now(timezone.utc)
         old_id = a["decision"]["record"]["assessment"]["data"]["path"][-1]["evidence_ids"][0]
         def make(kind, scope, refs):
-            return change_event("fixture", kind, "1", "2", effective.isoformat(),
+            return change_event("fixture", kind, "1", "withdrawn" if kind == "asset" else "2", effective.isoformat(),
                                 scope=scope, refs=refs, source="synthetic-" + kind)
 
         examples = [
@@ -47,8 +47,8 @@ def history_examples(pack, inputs, folder):
                              false_negatives=sorted(set(expected) - set(actual)),
                              reasons=[n["reasons"] for n in hits],
                              duplicate_notices=len(ledger.ingest(event, effective.isoformat()))))
-        # Simulate withdrawal by loading a view without the published third edge.
-        task.refresh(simulated("pending"))
+        # Explicitly remove D4 from the active evidence and check graph visibility too.
+        task.refresh(simulated("pending"), examples[0][0], withdrawn_assets=["D4"])
         eid = examples[0][0]["event_id"]
         auth = dict(operator="fixture-operator", approved=True, event=eid,
                     report=a["report_id"], reason="模拟旧证据撤换后重新核验")
