@@ -66,28 +66,37 @@ def retrieve(graph, *, question="", device="", symptom="", candidate="", facts=N
     history = run(tools.search_faultcase, device=device, symptom=symptom)
     answer = run(graph.query_graph, start=device, target=candidate,
                  relations=list(FITMENT), facts=facts)
-    data = dict(history=history["data"], graph=answer["data"])
+    data = dict(history=history["data"], graph=answer["data"], graph_status=answer["status"])
     gaps = set(answer["missing_fields"])
-    if answer["status"] in ("pending", "not_found"):
-        query = _supplement(tools, device, candidate, answer)
-        if query:
-            data["supplement"] = run(tools.search_documents, **query)["data"]
-            warnings.append("补检只提供复核线索，缺失条件或未发布的关系不能据此补齐")
+    def supplement():
+        if answer["status"] in ("pending", "not_found"):
+            query = _supplement(tools, device, candidate, answer)
+            if query:
+                data["supplement"] = run(tools.search_documents, **query)["data"]
+                warnings.append("补检只提供复核线索，缺失条件或未发布的关系不能据此补齐")
     # A shorter route to the original part cannot establish a substitution.
     complete = any(tuple(edge["type"] for edge in path) == FITMENT
                    for path in answer["data"]["paths"])
     if answer["status"] == "ok" and not complete:
         gaps.add("fitment_evidence")
-    if answer["status"] == "conflict":
-        return finish("review", "conflict", data, gaps)
-    if not complete or answer["status"] != "ok":
-        return finish("review", "pending", data, gaps or {"published_path"})
+    ready = complete and answer["status"] == "ok"
+    if not ready and not gaps and answer["status"] != "conflict":
+        gaps.add("published_path")
     if not standard:
-        return finish("review", "pending", data, ["standard"])
+        supplement()
+        status = "conflict" if answer["status"] == "conflict" else "pending"
+        return finish("review", status, data, gaps or (["standard"] if ready else []))
     check = run(tools.check_standard, **standard, facts=facts)
     data["standard"] = {"status": check["status"], "clauses": check["data"]}
     if check["status"] == "not_applicable":
         gaps.add("applicable_clause")
     gaps.update(check["missing_fields"])
-    status = {"applicable": "supported", "conflict": "conflict"}.get(check["status"], "pending")
+    # An explicit conflict survives missing facts. A clause alone cannot prove a path.
+    status = "pending"
+    if "conflict" in (answer["status"], check["status"]):
+        status = "conflict"
+    elif ready and check["status"] == "applicable" and not gaps:
+        status = "supported"
+    if status == "pending":
+        supplement()
     return finish("review", status, data, gaps)

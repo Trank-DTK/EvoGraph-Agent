@@ -31,7 +31,7 @@ def skill_config(domain: str):
     raw = (ROOT / f"docs/run/{domain}.json").read_bytes()
     bundle = load_scope(raw, domain)
     config.update(dataset=domain, asset_ids=list(VERSIONS[domain]), aliases=bundle["aliases"],
-                  relations=RELATIONS[domain], max_retries=1)
+                  relations=list(RELATIONS[domain]), max_retries=1)
     if domain == "fixture":
         config.update(standard_id="TEST-01", version="T1", item="candidate_review")
     if not set(config["relations"]) <= {r["type"] for r in bundle["relations"]}:

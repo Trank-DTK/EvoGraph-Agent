@@ -8,9 +8,8 @@
     "S1"
   ],
   "relations": [
-    "HAS_MODEL",
-    "CONFIGURED_WITH",
-    "CONDITIONAL_ALTERNATIVE"
+    "HAS_HISTORY",
+    "HAS_UNIT"
   ],
   "max_hops": 3,
   "max_retries": 1,
