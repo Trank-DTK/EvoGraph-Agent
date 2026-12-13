@@ -1178,6 +1178,42 @@
         }
       ]
     },
+    "B_local": {
+      "baseline": "758a7a4d22ad38d3f0f1a960f168f77b71490f0c",
+      "tests": {
+        "ran": 190,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "calls": 6,
+      "path_evidence": 5,
+      "excluded_R3": "ev-d5c9e921158467b647b251e6",
+      "proposal": {
+        "state": "pending",
+        "ontology": "v1",
+        "edges": 7,
+        "cases": {
+          "dry": "pending",
+          "wet": "pending",
+          "missing": "pending"
+        }
+      },
+      "control": {
+        "state": "simulation",
+        "ontology": "v2",
+        "edges": 8,
+        "cases": {
+          "dry": "ok",
+          "wet": "conflict",
+          "missing": "pending"
+        }
+      },
+      "platform_dialogues": 0,
+      "publication_verified": null,
+      "simulation_only": true,
+      "sha256": "32a37de648ecc7aab8a95be9609bfbf5050db0110a04b69b9663884afe6a4340"
+    },
     "A_separate_runs": {
       "query_graph": {
         "run_id": "debug-15be5221234547a9a96972cf29401313",
@@ -1489,5 +1525,147 @@
       "claims": 11,
       "covered": 11
     }
+  },
+  "public_extension": {
+    "scope": "independent public retrieval only",
+    "cases": 10,
+    "by_finding": {
+      "probable": 6,
+      "unresolved": 3,
+      "control": 1
+    },
+    "lookups": 20,
+    "records": [
+      {
+        "investigation": "DCA24FM035",
+        "vessel": "Flagship",
+        "finding": "probable",
+        "evidence_id": "ev-6e1394ccb912db9a7a44d835",
+        "source_uri": "https://www.ntsb.gov/investigations/pages/dca24fm035.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "Flagship · 24 V 锂电池组",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA13LM029",
+        "vessel": "Ocean Alexander 85E06",
+        "finding": "unresolved",
+        "evidence_id": "ev-e316e12a053c00a39d4b4246",
+        "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA13LM029.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "Ocean Alexander 85E06 · 前部住舱",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA21FM020",
+        "vessel": "La Dolce Vita",
+        "finding": "unresolved",
+        "evidence_id": "ev-240c8e36ec56ad02d6d35b84",
+        "source_uri": "https://www.ntsb.gov/investigations/pages/dca21fm020.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "La Dolce Vita · 右舷发电机隔音罩",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA23FM005",
+        "vessel": "S-Trust",
+        "finding": "probable",
+        "evidence_id": "ev-c44f694b2d540e40275cd9eb",
+        "source_uri": "https://www.ntsb.gov/investigations/pages/dca23fm005.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "S-Trust · 手持电台电池",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA24FM052",
+        "vessel": "Algoma Discovery",
+        "finding": "probable",
+        "evidence_id": "ev-053df7aa7e516e7cb4b3083b",
+        "source_uri": "https://www.ntsb.gov/investigations/pages/DCA24FM052.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "Algoma Discovery · 发电机自动电压调节器",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA24MM031",
+        "vessel": "Dali",
+        "finding": "probable",
+        "evidence_id": "ev-df8ed360478fd25de76bf616",
+        "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA24MM031.aspx/",
+        "version": "extract-1",
+        "locator": {
+          "section": "Dali · 端子排信号线",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA22FM005",
+        "vessel": "Marquette Warrior",
+        "finding": "probable",
+        "evidence_id": "ev-d808f716ee4c87b07ee42afe",
+        "source_uri": "https://www.ntsb.gov/investigations/pages/dca22fm005.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "Marquette Warrior · 发电机线束",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA18FM033",
+        "vessel": "Rose Marie",
+        "finding": "probable",
+        "evidence_id": "ev-3671dec69bdc698a4a50d5f5",
+        "source_uri": "https://www.ntsb.gov/investigations/pages/DCA18FM033.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "Rose Marie · 机舱顶部电线",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA23FM026",
+        "vessel": "Kodiak Enterprise",
+        "finding": "unresolved",
+        "evidence_id": "ev-5c976af457fdf28edae031a4",
+        "source_uri": "https://www.ntsb.gov/investigations/pages/DCA23FM026.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "Kodiak Enterprise · 干货储藏室",
+          "line_start": 1,
+          "line_end": 6
+        }
+      },
+      {
+        "investigation": "DCA20FM007",
+        "vessel": "Andiamo",
+        "finding": "control",
+        "evidence_id": "ev-423c4afc04f4478e0628fdde",
+        "source_uri": "https://www.ntsb.gov/investigations/pages/dca20fm007.aspx",
+        "version": "extract-1",
+        "locator": {
+          "section": "Andiamo · 客舱及火灾报警系统",
+          "line_start": 1,
+          "line_end": 6
+        }
+      }
+    ]
   }
 }

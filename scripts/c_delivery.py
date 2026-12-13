@@ -11,6 +11,7 @@ from evidence.lineage import verified_index
 from evidence.review import assess
 from evidence.tools import EvidenceTools
 from scripts.check_trial_replay import verify
+from scripts.c_marine import marine
 
 PDF = "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf"
 PDF_SHA = "0e6cc49402cc335425990c8601efd5f4f5f9940ab0b3cb67c04f2265ac560a74"
@@ -107,6 +108,21 @@ def decisions(pack, before, comparison):
     return result
 
 
+def check_local_summary(summary, ids, excluded):
+    """Cross-check the non-identifying projection exported by PR 27."""
+    reference = load(RUN / "Neo4j-trial-dc345d0.json")
+    expected = dict(
+        baseline="758a7a4d22ad38d3f0f1a960f168f77b71490f0c",
+        sha256="32a37de648ecc7aab8a95be9609bfbf5050db0110a04b69b9663884afe6a4340",
+        tests=dict(ran=190, failed=0, errors=0, skipped=0),
+        calls=6, path_evidence=len(set(ids)), excluded_R3=excluded, proposal=reference["proposer"],
+        control=reference["separate_simulation"], platform_dialogues=0,
+        publication_verified=None, simulation_only=True)
+    require(excluded not in ids and json.dumps(summary, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            "B local summary mismatch")
+    return summary
+
+
 def build_report(pdf=None):
     checks = audit()
     public, pack, before = [load(RUN / f) for f in ("public.json", "fixture.json", "before.json")]
@@ -136,10 +152,11 @@ def build_report(pdf=None):
         active_versions=dict(public=public["active_versions"], fixture=pack["active_versions"]),
         local=decisions(pack, before, checks["review_comparison"]),
         S1=dict(status=s1["status"], missing=s1["missing_fields"], citations=list(map(locate, s1["evidence"]))),
+        B_local=check_local_summary(load(RUN / "c-local-b-summary.json"), ids, replay["excluded_R3"]),
         A_separate_runs=original, B_simulation=b, B_graph_archive=dict(
             snapshot=graph["snapshot_version"], ontology=graph["ontology_version"],
             edges=edges, sources=[locate(refs[i]) for i in ids], excluded=locate(refs[replay["excluded_R3"]]))),
-        C3=checks["local_replay"])
+        C3=checks["local_replay"], public_extension=marine())
 
 
 if __name__ == "__main__":
@@ -149,6 +166,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     report = build_report(args.pdf)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("x", encoding="utf8") as stream:
+    with args.out.open("x", encoding="utf8", newline="\n") as stream:
         json.dump(report, stream, ensure_ascii=False, indent=2)
         stream.write("\n")

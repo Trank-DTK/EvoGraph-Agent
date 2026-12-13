@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from evidence.bundle import load
 from evidence.crosscheck import RUN
-from scripts.c_delivery import build_report, check_pdf, columbia, compare_b
+from scripts.c_delivery import build_report, check_local_summary, check_pdf, columbia, compare_b
 
 
 class Delivery(unittest.TestCase):
@@ -60,6 +60,15 @@ class Delivery(unittest.TestCase):
                     b["instance_only"]["ontology"] = "v3"
                 with self.assertRaises(ValueError):
                     compare_b(b, case, steps)
+
+    def test_local_is_not_platform(self):
+        report = build_report()["C2"]
+        local = report["B_local"]
+        ids = report["A_separate_runs"]["query_graph"]["path_ids"]
+        for field, value in (("platform_dialogues", 4), ("publication_verified", True),
+                             ("calls", 6.0), ("path_evidence", 6), ("excluded_R3", ids[0])):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "local summary"):
+                check_local_summary(dict(local, **{field: value}), ids, local["excluded_R3"])
 
     def test_final_judgments(self):
         c = build_report()["C2"]

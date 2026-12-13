@@ -1,0 +1,36 @@
+{
+  "baseline": "758a7a4d22ad38d3f0f1a960f168f77b71490f0c",
+  "tests": {
+    "ran": 190,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "calls": 6,
+  "path_evidence": 5,
+  "excluded_R3": "ev-d5c9e921158467b647b251e6",
+  "proposal": {
+    "state": "pending",
+    "ontology": "v1",
+    "edges": 7,
+    "cases": {
+      "dry": "pending",
+      "wet": "pending",
+      "missing": "pending"
+    }
+  },
+  "control": {
+    "state": "simulation",
+    "ontology": "v2",
+    "edges": 8,
+    "cases": {
+      "dry": "ok",
+      "wet": "conflict",
+      "missing": "pending"
+    }
+  },
+  "platform_dialogues": 0,
+  "publication_verified": null,
+  "simulation_only": true,
+  "sha256": "32a37de648ecc7aab8a95be9609bfbf5050db0110a04b69b9663884afe6a4340"
+}
