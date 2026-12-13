@@ -125,6 +125,34 @@ class SandboxTests(unittest.TestCase):
                         self.assertEqual(new["counts"]["reuse"], 0)
                         self.assertEqual(new["assessment"], parent["assessment"])
 
+    def check_damaged_display(self, field, value):
+        @contextmanager
+        def connect():
+            yield self.graph, self.stamp
+
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "plans.sqlite"
+            with TestClient(create_app(db, connect), base_url="http://127.0.0.1",
+                            headers={"X-EvoGraph": "sandbox"}) as client:
+                plan = client.post("/api/tasks", json=dict(DRY, environment=None, name="展示字段")).json()
+                url = "/api/tasks/{task_id}/{plan_id}/verify".format(**plan)
+                self.assertTrue(client.post(url).json()["matched"])
+                for row in (dict(plan, **{field: value}), {k: v for k, v in plan.items() if k != field}):
+                    with self.subTest(field=field, missing=field not in row):
+                        with closing(sqlite3.connect(db)) as conn, conn:
+                            conn.execute("UPDATE plans SET body=? WHERE id=?", (json.dumps(row), plan["plan_id"]))
+                        result = client.post(url).json()
+                        self.assertFalse(result["matched"])
+                        self.assertTrue(result["same_version"])
+                        self.assertEqual(result["result"]["status"], "pending")
+                        self.assertEqual(result["result"]["missing_fields"], ["environment"])
+
+    def test_verify_detects_damaged_display_status(self):
+        self.check_damaged_display("status", "supported")
+
+    def test_verify_detects_damaged_display_missing_fields(self):
+        self.check_damaged_display("missing_fields", [])
+
     def test_local_api_immutable_branches(self):
         @contextmanager
         def connect():

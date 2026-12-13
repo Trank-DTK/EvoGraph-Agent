@@ -117,7 +117,9 @@ def _consistent(parent):
             if not {"inputs", "result", "upstream", "tool"} <= steps[key].keys():
                 return False
         path, expected = _dependencies(steps)
-        return path == parent.get("path") and digest(expected) == digest(parent.get("dependencies"))
+        return (path == parent.get("path") and digest(expected) == digest(parent.get("dependencies"))
+                and parent["status"] == parent["assessment"]["status"]
+                and parent["missing_fields"] == parent["assessment"]["missing_fields"])
     except (AttributeError, KeyError, TypeError):
         return False
 
@@ -129,7 +131,7 @@ def run(graph, stamp, task_id, assumptions, parent=None, full=False):
         if parent.get("task_id") != task_id or parent.get("knowledge") != stamp:
             reason = "任务、授权范围或知识版本变化"
         elif not _consistent(parent):
-            reason = "依赖记录缺失或与步骤结果不一致"
+            reason = "方案字段缺失或与核验结果不一致"
         else:
             old, reason = parent["steps"], ""
     workflow = Steps(graph, old, reason)
@@ -153,8 +155,10 @@ def run(graph, stamp, task_id, assumptions, parent=None, full=False):
 
 def verify(graph, stamp, plan):
     fresh = run(graph, stamp, plan["task_id"], plan["assumptions"], plan, full=True)
-    same = stamp == plan["knowledge"]
-    matched = (same and _consistent(plan) and fresh["assessment"] == plan["assessment"]
-               and fresh["dependencies"] == plan["dependencies"])
+    same = stamp == plan.get("knowledge")
+    # Include the fields rendered by the comparison cards, not just the nested tool reply.
+    fields = ("status", "missing_fields", "path", "inputs", "assessment", "dependencies")
+    matched = (same and _consistent(plan)
+               and all(key in plan and plan[key] == fresh[key] for key in fields))
     return dict(same_version=same, matched=matched,
                 counts=fresh["counts"], result=fresh)

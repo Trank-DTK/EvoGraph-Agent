@@ -34,6 +34,13 @@ async function busy(fn) {
   }
 }
 
+function displayValid(p) {
+  return Object.hasOwn(statusText, p.status) && p.status === p.assessment?.status &&
+    Array.isArray(p.missing_fields) &&
+    JSON.stringify(p.missing_fields) === JSON.stringify(p.assessment.missing_fields) &&
+    Array.isArray(p.path) && Array.isArray(p.dependencies?.path_evidence_ids);
+}
+
 function explain(p) {
   const data = p.assessment.data, lines = [];
   if (p.status === "supported") return "R2 配置匹配 A，干燥条件满足 A → B 的要求。模拟条款核验通过。";
@@ -47,6 +54,13 @@ function explain(p) {
 function card(i, side) {
   const p = plans[i], a = p.assumptions;
   const options = plans.map((_,j) => `<option value="${j}" ${i === j ? "selected" : ""}>方案 ${j+1}</option>`).join("");
+  if (!displayValid(p)) {
+    return `<section class="card panel conflict">
+      <div class="bar"><small>${side === "left" ? "对照" : "当前"}</small>
+        <select id="${side}" aria-label="切换方案">${options}</select>
+        <span class="tag">记录异常</span></div>
+      <p class="reason">历史结论、缺失项或证据记录不完整或不一致。请选择该方案进行全量复算，或复制为新方案重新核验。</p></section>`;
+  }
   const route = ["P-07","M","A","B"].map((n,j) => {
     const edge = j ? `<span class="edge ${j > p.path.length ? "gap" : ""}">${["","铭牌","配置","适配"][j]}</span>` : "";
     return edge + `<span class="node">${n}</span>`;
