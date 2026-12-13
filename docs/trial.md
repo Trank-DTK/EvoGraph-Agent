@@ -4,16 +4,51 @@
 
 | 草稿 | 图谱状态 | 实际平台调用及结果 |
 |---|---|---|
-| EvoGraph 知识演化提案（模拟） | 快照 2，本体 v1，7 条已发布关系 | 加载 knowledge-evolution，读取配置，调用 propose_ontology_update 一次。新增 D4 的提案处于 pending，尚无审核或发布记录。 |
+| EvoGraph 知识演化提案（模拟） | 快照 2，本体 v1，7 条已发布关系 | 加载 knowledge-evolution，读取配置，调用 propose_ontology_update 一次。首次对话创建 D4 提案时为 pending，后续状态见下方核对结果。 |
 | EvoGraph 三跳路径核验（模拟） | 快照 2，本体 v2，8 条已发布关系 | 在另一个命名空间中，已用离线模拟审批准备数据。调用 query_graph 一次，回查 P-07 → M → A → B。 |
 
-**不能把这两次对话拼成一次人工批准并发布的记录。** 实际待审提案留给独立复核人员处理。离线测试另在全新数据域完成同一提案的待审、审核、受控发布、幂等重放、回查。真实业务授权仍须接入可信的组织身份与权限体系。
+**不能把这两次对话拼成一次人工批准并发布的记录。** 集成机提案的审核和发布记录按原提案编号回查。离线测试另在全新数据域完成同一提案的待审、审核、受控发布、幂等重放、回查。真实业务授权仍须接入可信的组织身份与权限体系。
+
+## 2026-12-13 两台机器的核对结果
+
+**集成机 D4 已批准，尚未发布。** 09:57 北京时间的[只读核验摘要](run/a3-integration.json)列出四次原始 Nexent 调试编号。已核对公开核验、模拟工单、演化提案和独立读图的原始回执与 MCP 日志。本次没有重新调用模型，没有操作发布。原始回执复核和另一名成员重新运行整套平台流程需分开记录。
+
+| 来源 | 本体及关系 | 核对结论 |
+|---|---|---|
+| [B 组独立复跑](run/Neo4j-trial-dc345d0.json)，新建提案 | pending，v1，7 条 | 新建于另一台电脑的空库，未读取集成机日志 |
+| B 组另一隔离空间，同一模拟提案全流程 | pending → approved → applied，v1 到 v2，7 到 8 条 | 自动化测试身份，记录了未批准、同人发布和驳回后的拦截，以及发布重放 |
+| 集成机 proposer | approved，v1，7 条 | 审核决定已记录，发布回执为空。dry、wet 和缺少环境均为 pending |
+| 两台机器各自的 reader 对照 | simulation，v2，8 条 | dry 命中三跳，wet 冲突，缺少环境待补证。两边结果相同 |
+
+B 组报告针对 [dc345d0](https://github.com/Trank-DTK/EvoGraph-Agent/tree/dc345d01d6ec1863537fa0697c0d15c3df876836)，报告自述 113 项测试全部通过。附件的 time 对应 JSON 记录时间，报告另列了首次连接时间。两份材料都明确为自动模拟。JSON 中 review_replay 记录了工具状态，没有 B 组原始证据列表或审计日志，相关字段只能按摘要比对。B 组机器缺少集成机私有回执，因此原报告的 handoff 保持 not_verified。集成机补查结果单独留存。
+
+### 复核入口
+
+在 Windows 仓库根目录按环境选择。第一条仅需 Python 3.11 和仓库文件，无需 Neo4j、账号或原始日志。它检查报告基线、快照摘要、来源方向、逐边证据、排除项、阶段状态和声明的测试统计，不执行数据库演练。
+
+~~~powershell
+python -m scripts.check_trial_replay
+~~~
+
+第二条在保留原始回执及 17687 测试库的集成机运行，调用现有的只读查询和回执检查。两条命令均不计费。
+
+~~~powershell
+.\.venv\Scripts\python.exe -m scripts.check_trial_replay --integration
+~~~
+
+默认结果中的 integration 为 null，表示没有查集成机。加参数后，只有 integration.publication_verified 为 true 才说明同一提案的发布回执、图谱版本和 D4 新关系均已核验。simulation_matches 为 true 仅表示 B 组汇总字段与预期一致。
+
+### C3 可用证据
+
+[铭牌图](../examples/fixture/plate-07.png)可见 P-07、M、R2。[OCR 原始结果](../examples/fixture/plate-07.ocr.json)中 P-e7 和小写 m 需按原图校正。[配置表](../examples/fixture/D3.csv)第 2 行给出 R2 的原件 A，第 3 行 R3 排除。[替代表](../examples/fixture/D4.csv)第 2 行给出 A → B，要求型号 M、R2、dry。三跳路径采用 5 个证据编号，另有 1 个排除项。该数据是虚构案例，不能作为真实设备适用性或维修效果指标。
+
+后续由另一名授权操作员在集成机执行[受控发布](#独立人工复核)。完成后再次运行带 --integration 的命令，将新摘要另存并保留批准阶段记录。不要在已批准的提案上重复执行待审用例，也不要提交原始日志、用户名或完整提案编号。
 
 ## 结果与证据
 
-- D4 在表格第 2 行引入 CONDITIONAL_ALTERNATIVE，方向为 A 到 B，条件为 M、R2、dry。图谱提案已核对完整 proposal_id、领域、D4 证据、版本、待审状态和空回执。
+- D4 在表格第 2 行引入 CONDITIONAL_ALTERNATIVE，方向为 A 到 B，条件为 M、R2、dry。图谱提案已核对完整 proposal_id、领域、D4 证据、版本、首次对话时的待审状态和空回执。
 - 根据独立给定的 dry 测试输入查图，D2 提供 3 个铭牌框，D3 提供 1 条 R2 配置，D4 提供 1 条替代关系。已核对三条边的关系编号和 5 个有效证据 ID。回答另引 1 条明确被排除的 R3 记录。未提供环境时为 pending，wet 时为 conflict，均无完整路径。
-- 当前使用本体 v2。各边首次发布时的版本依次为 v1、v1、v2。回答提到原始发布版本不同，这不表示当前读取混用了多个快照。图谱查询不能代替独立的规范核验。
+- 读图对照使用本体 v2。各边首次发布时的版本依次为 v1、v1、v2。回答提到原始发布版本不同，这不表示当前读取混用了多个快照。图谱查询不能代替独立的规范核验。
 - 首次回执脚本将 Skill 配置读取视为额外工具操作，且没有区分排除项。修正后已使用相同的两次平台记录回查 Neo4j。核验程序拒绝多次提案、无来源的引用及未标明排除的 R3 证据。
 
 ## Windows 复跑
@@ -102,9 +137,12 @@ $reason = Read-Host '实际复核依据'
 只有在确认批准后，另一位已获授权的操作员才能用不同的登录账号在同一集成机上运行发布命令。核对旧关系 P-07 → M 和新路径是否均可查到。驳回时停止，不要尝试发布。
 
 ~~~powershell
-$id = Read-Host '已批准的提案编号'
+# 发布人员用同一组回执查回提案，避免从另一台电脑复制编号
+$id = & .\.venv\Scripts\python.exe -m scripts.check_handoff --proposal-id
+if ($LASTEXITCODE -ne 0 -or $id -notmatch '^[a-f0-9]{64}$') { throw '核对失败，停止操作' }
 .\.venv\Scripts\python.exe -m scripts.trial_operator publish $id
+if ($LASTEXITCODE -ne 0) { throw '发布未确认，先核对回执' }
 .\.venv\Scripts\python.exe -m scripts.trial_operator check $id
 ~~~
 
-命令 check 读取的是该提案所在的命名空间。8005 读取另一套固定的演示状态，不能拿来证明这次人工发布的结果。自动回归按照 [B1 测试配置](b1-neo4j.md#测试) 设置进程环境变量 B1_TEST_URI、B1_TEST_PASSWORD 等，执行 `python -m unittest discover -v`。本次连接独立测试库共通过 101 项。
+命令 check 读取的是该提案所在的命名空间。8005 读取另一套固定的演示状态，不能拿来证明这次人工发布的结果。自动回归按照 [B1 测试配置](b1-neo4j.md#测试) 设置进程环境变量 B1_TEST_URI、B1_TEST_PASSWORD 等，执行 `python -m unittest discover -v`。本分支基于 dc345d0 的 113 项测试新增 3 项核验测试，连接独立测试库共通过 116 项。

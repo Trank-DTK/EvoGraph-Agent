@@ -6,7 +6,7 @@
 |---|---|---|
 | [#1](https://github.com/Trank-DTK/EvoGraph-Agent/issues/1) | Windows 环境、模型工具调用、容器访问 MCP、Neo4j 临时查询与事务回滚 | 团队已确认独立复跑完成，#1 已验收 |
 | [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) | 三个 C 组工具，N2 单元格与证据，B1 已发布单跳路径和证据回查 | [B2 提案、模拟受控发布、B3 三跳已验](trial.md)，待团队验收 |
-| [#3](https://github.com/Trank-DTK/EvoGraph-Agent/issues/3) | 维修核验 Skill 已按公开、模拟两域分别部署，完成缺证和历史卡调试 | [知识演化 Skill 已部署](trial.md)，待独立人员审核本机提案、发布回查与双流程复跑 |
+| [#3](https://github.com/Trank-DTK/EvoGraph-Agent/issues/3) | 维修核验 Skill 已按公开、模拟两域分别部署，完成缺证和历史卡调试 | [知识演化 Skill 已部署](trial.md)，本机提案已批准，待另一名授权人员发布、回查及团队复跑确认 |
 
 ## 1. 已验收的对话
 
@@ -57,4 +57,4 @@ Nexent 中分别设置地址 `http://<WSL 虚拟网卡 IPv4>:<端口>/mcp`，私
 - proposer 只允许向 propose_ontology_update 提交当前快照中的资产和基础版次。publisher 仅用于独立受控发布端。apply_ontology_update 接受提案、基础版次和已有审批记录的标识。普通智能体没有发布凭据。
 - 真实权限、审核人、审批状态、版本锁、幂等和事务一致性由 B 组后端验证。后端须独立核实传入条件、发布状态与授权范围。传输层不会自动重试写操作。若写请求中断，先查审批和发布回执再判断是否需要重试。
 
-N2 模拟审核的 HAS_UNIT 来源已核对。独立模拟环境已演练缺 D4、加入 D4、模拟审核、发布、重复提交与条件冲突。Nexent 实际提交的提案仍待独立人员复核。不得直接把快照 candidate 边当成已发布事实。
+N2 模拟审核的 HAS_UNIT 来源已核对。独立模拟环境已演练缺 D4、加入 D4、模拟审核、发布、重复提交与条件冲突。Nexent 提案已批准，尚未发布。见[两台机器的核对结果](trial.md#2026-12-13-两台机器的核对结果)。不得直接把快照 candidate 边当成已发布事实。

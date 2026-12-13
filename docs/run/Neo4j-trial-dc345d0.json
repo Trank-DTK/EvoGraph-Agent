@@ -1,0 +1,152 @@
+{
+  "time": "2026-12-13T09:50:11+08:00",
+  "commit": "dc345d01d6ec1863537fa0697c0d15c3df876836",
+  "python": "3.11.17",
+  "scope": "independent local fixture only",
+  "nexent_original_logs_verified": false,
+  "real_approval": false,
+  "fixture_sha256": "06e173be66d42fbbb6b1998372ee750047114b0fbaf3bb03af510f06e59766c0",
+  "engine": "Neo4j/2026.03.1",
+  "proposer": {
+    "state": "pending",
+    "ontology": "v1",
+    "edges": 7,
+    "cases": {
+      "dry": "pending",
+      "wet": "pending",
+      "missing": "pending"
+    }
+  },
+  "separate_simulation": {
+    "state": "simulation",
+    "ontology": "v2",
+    "edges": 8,
+    "cases": {
+      "dry": "ok",
+      "wet": "conflict",
+      "missing": "pending"
+    }
+  },
+  "path": [
+    {
+      "type": "HAS_MODEL",
+      "relation_id": "rel-a710ef6a9521317077f0151e",
+      "evidence_ids": [
+        "ev-8b93ae725aa08690a79aa336",
+        "ev-e1b47e5b1c5a721e47404f3e",
+        "ev-fac722acb21dfe06b00ed00a"
+      ]
+    },
+    {
+      "type": "CONFIGURED_WITH",
+      "relation_id": "rel-388538e067ae5859a7c5f1a3",
+      "evidence_ids": [
+        "ev-c0bb0181fbd72b0c149b4672"
+      ]
+    },
+    {
+      "type": "CONDITIONAL_ALTERNATIVE",
+      "relation_id": "rel-f3517229b65e525a36cb2896",
+      "evidence_ids": [
+        "ev-26f619b286145a88afeb3b23"
+      ]
+    }
+  ],
+  "edge_publication_versions": [
+    "v1",
+    "v1",
+    "v2"
+  ],
+  "excluded_R3": [
+    "ev-d5c9e921158467b647b251e6"
+  ],
+  "mcp_local": {
+    "proposer": {
+      "tool": "propose_ontology_update",
+      "port": 8004,
+      "status": [
+        "proposed"
+      ],
+      "audit_matches_reference_fields": true
+    },
+    "reader": {
+      "tool": "query_graph",
+      "port": 8005,
+      "status": [
+        "ok",
+        "conflict",
+        "pending"
+      ],
+      "audit_matches_reference_fields": true
+    }
+  },
+  "review_replay": {
+    "public": [
+      "pending",
+      "not_found"
+    ],
+    "fixture": [
+      "ok",
+      "ok"
+    ]
+  },
+  "automated_fixture_lifecycle": {
+    "stages": [
+      {
+        "state": "pending",
+        "ontology": "v1",
+        "edges": 7,
+        "cases": {
+          "dry": "pending",
+          "wet": "pending",
+          "missing": "pending"
+        }
+      },
+      {
+        "state": "approved",
+        "ontology": "v1",
+        "edges": 7,
+        "cases": {
+          "dry": "pending",
+          "wet": "pending",
+          "missing": "pending"
+        }
+      },
+      {
+        "state": "applied",
+        "ontology": "v2",
+        "edges": 8,
+        "cases": {
+          "dry": "ok",
+          "wet": "conflict",
+          "missing": "pending"
+        }
+      }
+    ],
+    "unapproved_publish_blocked": true,
+    "reviewer_publish_blocked": true,
+    "replayed_without_change": true,
+    "original_P07_M_preserved": true
+  },
+  "automated_fixture_rejection": {
+    "state": "rejected",
+    "ontology": "v1",
+    "edges": 7,
+    "cases": {
+      "dry": "pending",
+      "wet": "pending",
+      "missing": "pending"
+    }
+  },
+  "unit_and_integration_tests": {
+    "ran": 113,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "handoff": {
+    "status": "not_verified",
+    "reason": "original Nexent receipts and audit logs unavailable on this machine"
+  },
+  "completed": "2026-12-13T09:50:44+08:00"
+}
