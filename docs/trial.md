@@ -43,12 +43,54 @@ pwsh -File scripts/start_trial.ps1 -Role reader
 .\.venv\Scripts\python.exe -m scripts.run_trial reader --run
 ~~~
 
+## A3 复核与 C3 交接
+
+在集成机仓库根目录运行以下命令。默认按 [维修核验记录](review-traces.json) 和 [提案及读图记录](trial-traces.json) 中的编号定位四份原始回执。仅需本机 logs、build/fixture-services.json 和 17687 测试库，命令不会调用模型、写入图谱或代替人工审核。
+
+~~~powershell
+.\.venv\Scripts\python.exe -m scripts.check_handoff
+~~~
+
+核对输出中的 review、trials 与本机 Nexent 回答。维修核验原始回答位于 `logs/agent-<首个 request_id>.json`，另两份位于 `logs/trial-<run_id>.json`。脚本比对工具顺序、请求编号、日志、快照和证据，再直接查询两个图谱。dry、wet、missing 是三次图谱回查，只有 dry 有对应读图草稿对话。命令成功表示记录一致，待审或驳回也可能一致。
+
+| 检查项 | 原文定位 | 核对内容 |
+|---|---|---|
+| 公开资料 | [S1 快照](run/public.json) 中的 111.30-15(a)、(b) | 适用前提缺失，定向补检一次，仍无命中后转人工 |
+| 模拟工单 | [D1](../examples/fixture/D1.md) | H-01 与 P-01 属于同一历史记录 |
+| 模拟三跳 | [D2 铭牌](../examples/fixture/plate-07.png)、[识别框](../examples/fixture/plate-07.ocr.json)、[D3](../examples/fixture/D3.csv) 第 2 行 | P-07、M、R2 与原件 A 相符，第 3 行 R3 应排除 |
+| 模拟提案 | [D4](../examples/fixture/D4.csv) 第 2 行 | 方向 A → B，仅适用于 M、R2 和 dry |
+
+只用 `proposer` 判断本次提案的进度。`separate_simulation` 是独立的 v2 模拟对照。下表按 dry、wet、missing 排列查询结果。
+
+| proposer.state | 本体与已发布关系 | 回查结果 | 下一步 |
+|---|---|---|---|
+| pending | v1，7 条 | 全为 pending | 独立审核人核对原文并记录决定 |
+| rejected | v1，7 条 | 全为 pending | 停止发布，查阅驳回理由 |
+| approved | v1，7 条 | 全为 pending | 另一名授权操作员确认后发布 |
+| applied | v2，8 条 | ok、conflict、pending | 核对原关系、审核记录与新边的发布回执 |
+
+**独立复跑**　仅复制仓库无法读取集成机日志。需要新记录时，先按[维修核验](review.md)和上方 Windows 复跑步骤各运行两条草稿对话，涉及模型计费。提案复跑应在待审阶段进行。记录两个维修核验结果中各自的首个 request_id，以及提案、读图脚本输出的 debug 编号。使用下列命令明确选择新记录，审核和发布后仍使用同一组编号。
+
+~~~powershell
+$ids = @(
+    (Read-Host '公开核验 req 编号')
+    (Read-Host '模拟核验 req 编号')
+    (Read-Host '提案 debug 编号')
+    (Read-Host '读图 debug 编号')
+)
+.\.venv\Scripts\python.exe -m scripts.check_handoff --runs @ids
+~~~
+
+将输出摘要、执行时间、代码提交号、复跑人员和原文核对结果交给 C3。保留待审与审核后两次摘要。独立复跑人员需另行确认对话含义和原文是否一致。不要提交原始日志、完整提案编号、账号信息或密钥。缺少日志、出现重复回执或快照不符时，先查清差异，不能据此记录验收通过。
+
 ## 独立人工复核
 
 仅用于隔离演练。审核人从提案草稿取得完整编号，在可信的集成机终端查看原文、图谱方向、适用条件及证据。通过 show 检查后才能选择 approve 或 reject 并记录理由。发布端从数据库读取审核凭据。review、publish 均不暴露给模型。此脚本以本机登录用户名区分操作人，仅用于测试，不能替代生产身份验证。
 
 ~~~powershell
-$id = Read-Host '粘贴本机提案编号'
+# 核对默认记录。使用新记录时在末尾追加 --runs @ids
+$id = & .\.venv\Scripts\python.exe -m scripts.check_handoff --proposal-id
+if ($LASTEXITCODE -ne 0 -or $id -notmatch '^[a-f0-9]{64}$') { throw '核对失败，停止操作' }
 .\.venv\Scripts\python.exe -m scripts.trial_operator show $id
 .\.venv\Scripts\python.exe -m scripts.trial_operator check $id
 # 仅由审核人员在核对完毕后执行
@@ -65,4 +107,4 @@ $id = Read-Host '已批准的提案编号'
 .\.venv\Scripts\python.exe -m scripts.trial_operator check $id
 ~~~
 
-命令 check 读取的是该提案所在的命名空间。8005 读取另一套固定的演示状态，不能拿来证明这次人工发布的结果。自动回归按照 [B1 测试配置](b1-neo4j.md#测试) 设置进程环境变量 B1_TEST_URI、B1_TEST_PASSWORD 等，执行 `python -m unittest discover -v`。本次连接独立测试库共通过 98 项。
+命令 check 读取的是该提案所在的命名空间。8005 读取另一套固定的演示状态，不能拿来证明这次人工发布的结果。自动回归按照 [B1 测试配置](b1-neo4j.md#测试) 设置进程环境变量 B1_TEST_URI、B1_TEST_PASSWORD 等，执行 `python -m unittest discover -v`。本次连接独立测试库共通过 101 项。
