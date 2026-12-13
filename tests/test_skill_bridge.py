@@ -46,6 +46,17 @@ class SkillBridgeTests(unittest.TestCase):
             out = self.plan(dict(event, event_id=digest(event)))
             self.assertEqual(out, dict(state=status, steps=[]))
 
+    def test_missing_or_invalid_relation_types_require_manual_scope(self):
+        for refs in ({"relation": ["rel-example"]}, {}, None, {"type": []}, {"type": None},
+                     {"type": "HAS_HISTORY"}, {"type": [""]}, {"type": [{}]}):
+            with self.subTest(refs=refs):
+                event = dict(self.event, refs=refs)
+                del event["event_id"]
+                self.assertEqual(self.plan(dict(event, event_id=digest(event))),
+                                 dict(state="manual_scope", steps=[]))
+        with self.assertRaises(ValueError):
+            self.plan(dict(self.event, refs={}))
+
     def test_changed_scope_even_with_new_digest_is_rejected(self):
         for change in [dict(dataset="public"), dict(source="different"), dict(before="v0"),
                        dict(scope=dict(self.event["scope"], revision="R3"))]:
