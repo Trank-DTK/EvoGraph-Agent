@@ -4,10 +4,10 @@
 
 ## C 组数据与知识工程 v0.3.0
 
-在 Windows 仓库根目录执行。仅依赖 Python 标准库，实测 3.8.9 和 3.12.16。
+在 Windows 仓库根目录执行。C 组独立测试仅依赖 Python 标准库，实测 3.8.9 和 3.12.16。
 
 ~~~powershell
-python -m unittest discover -v
+python -m unittest tests.test_evidence -v
 python -m evidence demo
 python -m evidence query build/demo/public.json search_faultcase build/demo/cases/public-01.json
 python -m evidence query build/demo/fixture.json assess build/demo/cases/test-02.json
@@ -29,6 +29,16 @@ powershell.exe -NoProfile -File scripts/read_plate.ps1 -Image examples/fixture/p
 
 ## 三组联调
 
-见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。C 组的本地预核验可独立运行。B1 的 `graph_reasoning/` 提供 Neo4j 快照导入和来源回查。B2 的 `evolution/` 提供本体归纳、独立审核与版本发布，附[知识演化 Skill](skills/knowledge-evolution/SKILL.md)。
+见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。C 组的本地预核验可独立运行。A 组已完成 Nexent 维修核验、分域 MCP 和 B1 单跳查询联调。仓库未包含私有船舶资料。
 
-B3 的 `GraphTools.query_graph` 查询已发布的有向路径，逐条返回证据和条件。A2 可先对照[公开查询与六组模拟结果](docs/run/b3-graph.json)，再按[复跑说明](docs/b3-graphrag.md)接入 MCP 和 Nexent。平台联调待验证。仓库未包含私有船舶资料。
+B1 的 `graph_reasoning/` 提供 Neo4j 快照导入、人工基线审核与来源回查。B2 的 `evolution/` 提供本体归纳、独立审核与版本发布，附[知识演化 Skill](skills/knowledge-evolution/SKILL.md)。B3 的 `GraphTools.query_graph` 查询已发布的有向路径，逐条返回证据和条件。B2、B3 的平台接入仍待联调，A2 可对照[公开查询与六组模拟结果](docs/run/b3-graph.json)和[复跑说明](docs/b3-graphrag.md)。
+
+## A 组 Windows 集成
+
+[启动和复测](docs/windows.md) · [当前接口](docs/API.md) · [Nexent 实测记录](docs/integration.md) · [三组接口约定](docs/planning/interfaces.md)
+
+C 组离线流程仍可独立运行。MCP 集成请使用 Python 3.11 和 requirements.txt 中的依赖。
+
+[A 组维修核验 Skill、图谱接口与复跑](docs/review.md) · [可核对的两份脱敏轨迹](docs/review-traces.json)
+
+[Nexent 调用 B1 单跳图谱并回查 N2 的实测记录与复跑](docs/a2-b1.md)

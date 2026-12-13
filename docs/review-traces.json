@@ -1,0 +1,54 @@
+[
+  {
+    "dataset": "public",
+    "run_id": "debug-a0cf0d5a43954b76a19aa991ba3e13d2",
+    "snapshot": "ed7d359bed727d7be9e1d3b7ed7b07bc17dee89a06038bd7b9298eee7dc3ede5",
+    "calls": [
+      {
+        "tool": "check_standard",
+        "status": "pending",
+        "request_id": "req-03f76f7dd88c444e",
+        "evidence_ids": [
+          "ev-fd9dbf1f541d2a4aabb5f50c",
+          "ev-aba30e8e83098de4a7b79512"
+        ]
+      },
+      {
+        "tool": "search_documents",
+        "status": "not_found",
+        "request_id": "req-b317c6321c594896",
+        "evidence_ids": []
+      }
+    ],
+    "expected_asset": "S1",
+    "version": "2024-10-01",
+    "skill": "maintenance-review-public-0d3c43f2",
+    "follow_up_field": "subchapter_j_applicable"
+  },
+  {
+    "dataset": "fixture",
+    "run_id": "debug-042b1c6a6be547aa806e48ce5cc956bf",
+    "snapshot": "06e173be66d42fbbb6b1998372ee750047114b0fbaf3bb03af510f06e59766c0",
+    "calls": [
+      {
+        "tool": "search_faultcase",
+        "status": "ok",
+        "request_id": "req-6219f81326c748ce",
+        "evidence_ids": [
+          "ev-da0cb0499c086f9f45e476ff"
+        ]
+      },
+      {
+        "tool": "search_documents",
+        "status": "ok",
+        "request_id": "req-31e038f5a3b64f40",
+        "evidence_ids": [
+          "ev-da0cb0499c086f9f45e476ff"
+        ]
+      }
+    ],
+    "expected_asset": "D1",
+    "version": "1",
+    "skill": "maintenance-review-fixture-2ddb8771"
+  }
+]
