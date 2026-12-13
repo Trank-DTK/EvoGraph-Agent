@@ -15,8 +15,14 @@ def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
                       source="local_evidence_only", dataset=bundle.get("dataset")),
                       warnings=["活动快照与证据不一致，请从原件重新构建并复核"], missing=["snapshot_review"])
     tools = EvidenceTools(bundle)
-    code, target = tools.device_code(device), norm(candidate)
     facts = {} if facts is None else facts
+    trace = _trace(bundle, tools, device, candidate, symptom, facts)
+    check = tools.check_standard(facts=facts, **(standard or {}))
+    return _combine(bundle, tools, trace, check)
+
+
+def _trace(bundle, tools, device, candidate, symptom, facts):
+    code, target = tools.device_code(device), norm(candidate)
     if not isinstance(facts, dict):
         raise ValueError("facts 须为对象")
     evidence = {e["evidence_id"]: e for e in tools.records}
@@ -105,8 +111,18 @@ def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
                     conflicts.extend(excluded)
                 else:
                     missing.append("fitment_evidence")
-    standard = standard or {}
-    check = tools.check_standard(facts=facts, **standard)
+    return dict(selected=selected, code=code, target=target, conditions=conditions, history=history,
+                path=path, excluded=excluded, refs=refs, warnings=warnings, missing=missing,
+                conflicts=conflicts)
+
+
+def _combine(bundle, tools, trace, check):
+    # Keep cached technical results independent from clause and follow-up results.
+    code, target, conditions = trace["code"], trace["target"], trace["conditions"]
+    selected, history, path = trace["selected"], trace["history"], trace["path"]
+    excluded = trace["excluded"]
+    refs, warnings = list(trace["refs"]), list(trace["warnings"])
+    missing, conflicts = list(trace["missing"]), list(trace["conflicts"])
     refs.extend(check["evidence"])
     warnings.extend(check["warnings"])
     missing.extend(check["missing_fields"])
