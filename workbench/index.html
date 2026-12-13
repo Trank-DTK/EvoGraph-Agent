@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoGraph · 船舶设备决策工作台</title>
+<link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M5 19 20 12 35 19 30 30 20 35 10 30Z M11 16V9L20 5 29 9V16 M20 12V35 M5 19 20 26 35 19"/><circle cx="20" cy="25" r="3" fill="#112b3f"/></svg><div>EvoGraph<small>船舶设备智能决策</small></div></div>
+  <nav>
+    <label>决策中心</label>
+    <button data-tab="home" data-icon="home">决策工作台</button>
+    <button data-tab="ask" data-icon="ask">Nexent 问答</button>
+    <button data-tab="compare" data-icon="compare">方案对比</button>
+    <label>知识管理</label>
+    <button data-tab="marine" data-icon="book">海事资料库</button>
+    <button data-tab="review" data-icon="check">知识演化与审批</button>
+    <button data-tab="skills" data-icon="skill">Skill 协同</button>
+  </nav>
+  <svg class="vessel" viewBox="0 0 218 166" fill="none" stroke="currentColor"><path d="M0 126L143 125 203 102 176 138H37L15 127M18 124V86H73V124M24 86V74H67V86M38 74V47H44V74M21 60H63M29 67H54M9 96H83V105H10M82 125V110H112V125M118 125V110H146V123M152 121V103H178V110M181 109V82M177 89H186M36 131H113M26 79H32M38 79H44M50 79H56M0 140Q30 132 59 140T118 140T177 140T236 140M-12 147Q18 139 47 147T106 147T165 147T224 147M-26 154Q4 146 33 154T92 154T151 154T210 154"/><circle cx="161" cy="130" r="2"/><circle cx="171" cy="130" r="2"/></svg>
+  <footer><i></i> 本机运行 <span>127.0.0.1</span></footer>
+</aside>
+<main>
+<header><span id="crumb"></span><div class="row"><span id="network">检查 Nexent…</span><a href="http://localhost:3000" rel="noopener noreferrer" target="_blank">打开平台 ↗</a></div></header>
+<div class="wrap">
+<section id="home">
+  <div class="heading"><div><small>DECISION WORKSPACE</small><h1>设备适配核验</h1></div><span class="tag amber">模拟数据 · 仅供复核</span></div>
+  <form id="query" class="card search">
+    <div class="bar"><span data-icon="search"></span><input id="question" aria-label="P-07 适配问题" required maxlength="400" value="P-07 温升告警，环境干燥，资料完整，B 能否列入候选？"><button class="primary" data-icon="arrow">开始核验</button></div>
+    <div class="presets">切换情景 <button type="button" data-preset="0">干燥 · 资料完整</button><button type="button" data-preset="1">潮湿环境</button><button type="button" data-preset="2">环境未知</button><button type="button" data-preset="3">资料不全</button></div>
+  </form>
+  <p id="notice" role="alert"></p>
+  <div class="grid">
+    <div>
+      <article class="card" id="result" aria-live="polite"></article>
+      <article class="card">
+        <div class="title"><h2 data-icon="graph">知识图谱</h2><span id="version"></span></div>
+        <div id="graph"></div>
+        <div id="edge"></div>
+      </article>
+      <article class="card"><div class="title"><h2 data-icon="book">证据链</h2><span id="count"></span></div><div id="sources"></div></article>
+    </div>
+    <div>
+      <article class="card"><div class="title"><h2 data-icon="pulse">工具调用</h2><span id="phase"></span></div><ol id="trace"></ol></article>
+      <article class="card"><div class="title"><h2 data-icon="check">核验条件</h2></div><div id="facts"></div></article>
+    </div>
+  </div>
+</section>
+<section id="compare" hidden>
+  <div class="heading"><h1>方案对比</h1><a href="/sandbox" target="_blank" rel="noopener">完整沙盘 ↗</a></div>
+  <article class="card pad">
+    <div class="controls"><label>本机任务<select id="tasks"></select></label><label>基准方案<select id="base"></select></label>
+    <label>新环境<select id="env"><option value="wet">潮湿</option><option value="dry">干燥</option><option value="">未知</option></select></label>
+    <label>新资料状态<select id="records"><option value="yes">完整</option><option value="no">不全</option><option value="">未知</option></select></label>
+    <button id="copy" class="primary">生成对照方案</button></div>
+    <p>修改条件后保存为新方案。图谱或 Skill 版本变化时，系统将重新计算全部步骤。</p>
+  </article>
+  <div id="comparison"></div>
+</section>
+<section id="ask" hidden>
+  <div class="heading"><h1>Nexent 问答</h1><span class="tag amber">在线模型 · 可能计费</span></div>
+  <div class="grid">
+    <div>
+      <form class="card pad" id="chat" autocomplete="off">
+        <h2>维修资料预核验</h2><p>使用本机 Nexent 的只读资料工具。候选件适配请回到决策工作台查图谱。</p>
+        <div class="controls"><label>资料范围<select id="domain"><option value="fixture">模拟案例</option><option value="public">公开资料</option></select></label>
+        <label>本机 Nexent 邮箱<input type="email" id="email" required></label>
+        <label>登录密码<input id="password" type="password" required autocomplete="off"></label></div>
+        <textarea id="prompt" aria-label="问题" rows="4" required maxlength="1200">查一下模拟历史工单 H-01 中 P-01 温升告警的记录，列出证据编号及来源。</textarea>
+        <label><input type="checkbox" id="consent" required> 我同意将问题和检索片段发给已配置的模型。仅使用获授权的脱敏内容。</label>
+        <p>工作台不保存登录信息。Nexent 与模型服务可能记录问答。</p>
+        <button class="primary">发送一次</button>
+      </form>
+      <article class="card pad" id="answer" aria-live="polite">等待提问</article>
+    </div>
+    <article class="card"><div class="title"><h2>平台调用</h2></div><ol id="chatTrace"></ol></article>
+  </div>
+</section>
+<section id="review" hidden><div class="heading"><h1>知识演化与审批</h1><button class="plain" id="refresh">刷新状态</button></div><div id="proposal"></div></section>
+<section id="viewer" hidden><div class="heading"><h1 id="viewTitle"></h1><span id="scope" class="tag"></span></div><iframe title="独立资料视图" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></section>
+<p role="alert" id="error"></p>
+</div></main>
+<dialog id="detail"><div class="title"><h2 id="detailTitle"></h2><button class="plain" id="close">关闭 ×</button></div><div id="excerpt" class="pad"></div></dialog>
+</body></html>

@@ -1,5 +1,7 @@
 # EvoGraph-Agent 接口文档
 
+本机 8787 的查询流、Nexent 问答、方案与人工审核接口见 [本地工作台](local-workbench.md#接口与测试)。
+
 **2026-12-13 · A 组接口更新**
 
 当前公开接口以 [三组接口约定](planning/interfaces.md#2-从一条真实查询开始) 和 [C 组交接](handoff.md) 为准。启动步骤见 [Windows 联调](windows.md)，对话验收见 [实测记录](integration.md)。
