@@ -1,0 +1,45 @@
+{
+  "checked_at": "2026-12-13T09:57:13+08:00",
+  "independent_replay": {
+    "baseline": "dc345d01d6ec1863537fa0697c0d15c3df876836",
+    "fixture_sha256": "06e173be66d42fbbb6b1998372ee750047114b0fbaf3bb03af510f06e59766c0",
+    "path": [
+      "P-07",
+      "M",
+      "A",
+      "B"
+    ],
+    "evidence_count": 5,
+    "excluded_R3": "ev-d5c9e921158467b647b251e6",
+    "simulation_matches": true
+  },
+  "integration": {
+    "receipt_ids": [
+      "debug-a0cf0d5a43954b76a19aa991ba3e13d2",
+      "debug-042b1c6a6be547aa806e48ce5cc956bf",
+      "debug-e6b40be54b314cbaba1c449c24cdd77e",
+      "debug-15be5221234547a9a96972cf29401313"
+    ],
+    "proposer": {
+      "state": "approved",
+      "ontology": "v1",
+      "edges": 7,
+      "cases": {
+        "dry": "pending",
+        "wet": "pending",
+        "missing": "pending"
+      }
+    },
+    "separate_simulation": {
+      "state": "simulation",
+      "ontology": "v2",
+      "edges": 8,
+      "cases": {
+        "dry": "ok",
+        "wet": "conflict",
+        "missing": "pending"
+      }
+    },
+    "publication_verified": false
+  }
+}
