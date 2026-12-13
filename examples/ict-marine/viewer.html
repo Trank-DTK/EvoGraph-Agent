@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvoGraph · 海事证据库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152e39;background:#eff3f4;font:15px/1.62 "Microsoft YaHei",system-ui,sans-serif}
+header{background:#102f40;color:#fff;border-top:5px solid #31b699}
+.wrap{width:min(1300px,94%);margin:auto}header .wrap{padding:25px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:1px}header small{color:#9ce4d7;letter-spacing:2px}
+.stats{display:flex;gap:24px;flex-wrap:wrap}.stats span{color:#bfced4;font-size:13px}.stats strong{font:600 26px/1.4 system-ui;display:block;color:white}
+nav,.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+button,input,select{font:inherit;padding:9px 14px;background:white;border:1px solid #cddade;border-radius:8px;color:inherit;cursor:pointer}
+input{flex:1;min-width:180px;cursor:text}button:hover{border-color:#008370}button[aria-pressed=true]{background:#006d62;color:white;border-color:#006d62}
+main{display:grid;grid-template-columns:minmax(290px,33%) 1fr;gap:18px}
+aside,article{background:white;border:1px solid #dbe4e6;border-radius:14px;overflow:hidden}
+#total{padding:12px 18px;color:#526d79;background:#f9fbfb;border-bottom:1px solid #e1e9ea}
+#list{overflow:auto;max-height:68vh}#list button{display:block;width:100%;text-align:left;border-radius:0;border:0;border-bottom:1px solid #e6edee;padding:14px 16px}
+#list button:hover,#list button.current{background:#e3f4f0;box-shadow:inset 4px 0 #0c8978}
+b,small{display:block}small{font-size:13px;color:#56727d}article{padding:24px;min-width:0;overflow-wrap:anywhere}
+h2{font-size:26px;margin:8px 0}h3{font-size:16px;margin:20px 0 8px}
+.tag{display:inline-block;background:#e0f2ed;color:#066c60;padding:3px 10px;border-radius:5px;margin:0 8px 5px 0;font-size:13px}
+.note{background:#fff6e0;color:#6c511d;border-left:4px solid #e7ad3b;padding:14px 16px;margin:15px 0}
+dl{display:grid;grid-template-columns:100px 1fr;margin:10px 0}dt,dd{margin:0;padding:8px 4px;border-bottom:1px solid #ebf0f1}dt{color:#647880}
+img{width:100%;max-height:380px;object-fit:contain;background:#f1f5f6;border-radius:8px}figure{margin:12px 0}
+a{color:#006e73;text-underline-offset:3px}figcaption,footer{color:#55717c;font-size:13px}footer{padding:18px 0 35px}
+.path{background:#f1f6f8;padding:12px;border-radius:7px;font-size:14px}code{font:13px Consolas,monospace}
+@media(max-width:750px){main{grid-template-columns:1fr}#list{max-height:210px}.stats{gap:13px}.stats strong{font-size:21px}article{padding:16px}nav button{padding:7px 9px}h1{font-size:24px}}
+</style>
+<header><div class="wrap"><div><small>EVOGRAPH　/　ICT 创新赛</small><h1>海事事故与电气证据库</h1></div><div id="stats" class="stats"></div></div></header>
+<div class="wrap">
+<nav><button data-tab="case">年鉴档案 · 83</button><button data-tab="prior">原有案例 · 12</button><button data-tab="photo">年鉴图片 · 37</button><button data-tab="law">法规索引</button><button id="demo">演示 · 电池火灾</button></nav>
+<div class="filters"><input id="q" aria-label="检索" type="search"><select id="filter" aria-label="筛选"></select><button id="reset">重置</button></div>
+<main><aside><div id="total" aria-live="polite"></div><div id="list"></div></aside><article id="detail"></article></main>
+<footer>83 起年鉴事故与 12 起原有案例按调查编号去重，重合 4 起。证据和候选关系仅统计本次扩展集。资料来自 NTSB、U.S. Coast Guard 和 GovInfo 2024 年归档。候选关系尚未发布。打开原件需要联网。</footer>
+</div>
+<script>
+const db=/*DATA*/null;
+const el=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const data=db.cases, photos=db.photos, regs=db.sections, q=el("q"),filter=el("filter"),detail=el("detail");
+const link=(file,page,label)=>'<a rel="noopener" target="_blank" href="'+esc(db.sources[file].url)+(page?'#page='+page:'')+'">'+esc(label)+' ↗</a>';
+const tag=s=>'<span class="tag">'+esc(s)+'</span>';
+function fields(items){return '<dl>'+items.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
+el("stats").innerHTML=[['unique_cases','去重事故'],['photos','年鉴图片'],['sections','法规节'],['evidence','扩展证据'],['candidate_edges','候选关系']].map(([k,v])=>'<span><strong>'+db.counts[k]+'</strong>'+v+'</span>').join('');
+let tab,items;
+function photo(p){return '<figure><img alt="'+esc(p.title)+'" src="data:image/jpeg;base64,'+db.pictures[p.file]+'"><figcaption>'+esc(p.title)+' · U.S. Coast Guard · '+link(p.source,p.page,'PDF 第 '+p.page+' 页')+'</figcaption></figure>'}
+function show(i){
+ document.querySelectorAll('#list button').forEach((b,j)=>b.classList.toggle('current',i===j));
+ const r=items[i];
+ if(!r){detail.innerHTML='<h2>没有匹配的记录</h2><p>请清除筛选条件，或改用调查编号搜索。</p>';return}
+ if(tab==='law'){
+ detail.innerHTML=tag('适用性待复核')+tag(r.object_type)+'<h2>46 CFR § '+esc(r.clause)+'</h2><h3>'+esc(r.title)+'</h3><div class="note">此卡仅供查找条款。请核实船舶适用范围、有效版本和原文例外。不能据此判定合规。</div>'+fields([['版本',r.version],['发布机构',r.issuer],['XML 定位',r.source_xpath],['原文摘要值',r.text_sha256]])+link('part111.xml',null,'打开 GovInfo 第 111 部分 XML');return}
+ const prior=db.previous[r.case_id];
+ if(tab==='prior'){
+ detail.innerHTML=tag('原有公开摘编')+'<h2>'+esc(r.vessel)+'</h2>'+fields([['调查编号',r.case_id],['现象',r.symptom],['原因摘编',r.finding],['证据编号',r.evidence_id]])+'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">查看 NTSB 调查页 ↗</a> '+(r.linked?'<button id="more">对照年鉴</button>':'');
+ if(el('more'))el('more').onclick=()=>switchTo('case','',r.case_id);
+ if(r.case_id==='DCA00MM030')detail.innerHTML+='<figure><img alt="Columbia 主配电板" src="data:image/jpeg;base64,'+db.n4+'"><figcaption>Courtesy: National Transportation Safety Board. <a href="https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25" target="_blank" rel="noopener">图 6 ↗</a> · 待人工复核，仅用于设备定位。</figcaption></figure>';
+ return
+ }
+ const c=data.find(a=>a.case_id===r.case_id);
+ const pictures=tab==='photo'?[r]:photos.filter(p=>p.case_id===c.case_id);
+ let out=tag(c.category)+tag(c.topic)+'<small>'+c.case_id+'　/　'+c.report+'</small><h2>'+esc(c.vessel)+'</h2>';
+ if(c.finding)out+='<div class="note"><b>调查结论摘编</b>'+esc(c.finding)+' '+link(c.source,c.finding_page,'PDF 第 '+c.finding_page+' 页')+'</div>';
+ if(tab==='photo')out+=photo(r);
+ out+='<div class="path">'+esc(c.vessel)+'　←　'+c.case_id+'　→　'+esc(c.report)+'</div>';
+ out+=fields([['事发时间',c.date],['地点',c.location],['涉事船型',c.group],['人员伤亡',c.injuries==='None'?'无':c.injuries],['损失估计',c.damage],['报告发布',c.issued]]);
+ out+=link(c.source,c.page,'查看原始记录 · PDF 第 '+c.page+' 页');
+ if(tab==='case')out+=pictures.map(photo).join('');
+ if(tab==='photo')out+='<h3>原图 SHA-256</h3><code>'+esc(r.sha256)+'</code>';
+ if(!c.finding)out+='<small>本条仅提供事件索引，未标注事故原因。</small>';
+ if(c.case_id==='DCA24FM035'||c.case_id==='DCA24FM013')out+='<h3>延伸查阅</h3><button id="battery">蓄电池条款索引</button> <small>按主题推荐，未确认条款适用性。</small>';
+ if(prior)out+='<h3>同一调查的另一份记录</h3><p>'+esc(prior.finding)+'</p><button id="previous">查看先前摘编</button>';
+ detail.innerHTML=out;
+ if(el('previous'))el('previous').onclick=()=>switchTo('prior','',r.case_id);
+ if(el('battery'))el('battery').onclick=()=>switchTo('law','蓄电池');
+}
+function draw(){
+ const term=q.value.trim().toLowerCase();
+ const all=tab==='law'?regs:tab==='photo'?photos:tab==='prior'?Object.values(db.previous):data;
+ items=all.filter(r=>{
+ const c=tab==='photo'?data.find(a=>a.case_id===r.case_id):r;
+ return (!filter.value||filter.value===(tab==='law'?c.object_type:c.topic))&&Object.values({...c,...r}).join(' ').toLowerCase().includes(term)
+ });
+ el('total').textContent=items.length+' / '+all.length+' 条记录';
+ el('list').innerHTML=items.map((r,i)=>'<button data-id="'+i+'"><b>'+esc(tab==='law'?r.title:tab==='photo'?r.title:r.vessel)+'</b><small>'+esc(tab==='law'?r.clause:tab==='prior'?r.case_id+(r.linked?' · 可对照':''):r.case_id+' · '+(r.topic||'PDF '+r.page))+'</small></button>').join('');
+ el('list').scrollTop=0;show(0)
+}
+function switchTo(t,choice='',term=''){
+ tab=t;q.value=term;q.placeholder=t==='law'?'搜索主题或条款号，例如 111.15':'搜索船名、调查编号、地点或关键词';
+ filter.hidden=t==='prior';
+ const opts=t==='law'?regs.map(x=>x.object_type):data.filter(c=>t==='case'||photos.some(p=>p.case_id===c.case_id)).map(c=>c.topic);
+ filter.innerHTML='<option value="">全部主题</option>'+Array.from(new Set(opts)).map(s=>'<option>'+esc(s)+'</option>').join('');filter.value=choice;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));draw()
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTo(b.dataset.tab));
+el('list').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.id)};
+q.oninput=draw;filter.onchange=draw;el('reset').onclick=()=>switchTo(tab);
+el('demo').onclick=()=>switchTo('case','','DCA24FM013');
+data.sort((a,b)=>Number(b.case_id==='DCA24FM013')-Number(a.case_id==='DCA24FM013')||Number(!a.finding)-Number(!b.finding));
+switchTo('case')
+</script></html>

@@ -1,0 +1,800 @@
+[
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "设备布置和环境影响",
+    "object_type": "设备布置",
+    "item": "section_111.01-3",
+    "clause": "111.01-3",
+    "text": "核对主题：设备布置和环境影响。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.01-3']",
+    "text_sha256": "e91039b6133da74510be7eb61ce96e6cd78da8d2470f19c696b5def415b2183d"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "舱底水防护",
+    "object_type": "设备布置",
+    "item": "section_111.01-5",
+    "clause": "111.01-5",
+    "text": "核对主题：舱底水防护。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.01-5']",
+    "text_sha256": "a6cb0b9a28f9fbc7318c023611e14f677746112b1a3fb0161d405ccc8e419b0f"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "检修可达性和作业空间",
+    "object_type": "设备布置",
+    "item": "section_111.01-7",
+    "clause": "111.01-7",
+    "text": "核对主题：检修可达性和作业空间。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.01-7']",
+    "text_sha256": "79d46915bb328e8bc67a3856113a62ff6a8af4c59041fe971e11fe19b22be20d"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "易腐蚀部位的材料及防护",
+    "object_type": "设备布置",
+    "item": "section_111.01-11",
+    "clause": "111.01-11",
+    "text": "核对主题：易腐蚀部位的材料及防护。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.01-11']",
+    "text_sha256": "31819a29f25134a0a6883fe328208bd4b363d33fc8fd7d02f0f21c3879f1e87f"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "额定温度与环境温度",
+    "object_type": "设备布置",
+    "item": "section_111.01-15",
+    "clause": "111.01-15",
+    "text": "核对主题：额定温度与环境温度。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.01-15']",
+    "text_sha256": "27f78149b7cd78fd6d702b0faeecf78c00c5240d96247d70d11079095d4e7cd6"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "电压和频率变化范围",
+    "object_type": "设备布置",
+    "item": "section_111.01-17",
+    "clause": "111.01-17",
+    "text": "核对主题：电压和频率变化范围。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.01-17']",
+    "text_sha256": "b5e78d7ae5de3b4e25de1f0f656f4b0d4b22ee3c58e7249c56673e5b8c687d73"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "船舶倾斜条件",
+    "object_type": "设备布置",
+    "item": "section_111.01-19",
+    "clause": "111.01-19",
+    "text": "核对主题：船舶倾斜条件。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.01-19']",
+    "text_sha256": "20d53e07297020044ac27b0456e1c46a82d54d48fd1d88c0476b735fd1db2887"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "铠装和金属护套电缆",
+    "object_type": "接地",
+    "item": "section_111.05-7",
+    "clause": "111.05-7",
+    "text": "核对主题：铠装和金属护套电缆。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-7']",
+    "text_sha256": "62b11f897448591259a5f783185d0f5bbcf665f88f60e90c9ef1415ce3045121"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "接地连接点",
+    "object_type": "接地",
+    "item": "section_111.05-13",
+    "clause": "111.05-13",
+    "text": "核对主题：接地连接点。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-13']",
+    "text_sha256": "a5e4e1e024c8ff8e87f1a209a93db43eabc275995277541e0c10abac1210a44e"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "中性线接地",
+    "object_type": "接地",
+    "item": "section_111.05-15",
+    "clause": "111.05-15",
+    "text": "核对主题：中性线接地。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-15']",
+    "text_sha256": "5905cbde8fedf05ae5dc912bf58dcf7b287e4aedb1654710c2149ba6906aae84"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "接地检测的系统范围",
+    "object_type": "接地",
+    "item": "section_111.05-21",
+    "clause": "111.05-21",
+    "text": "核对主题：接地检测的系统范围。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-21']",
+    "text_sha256": "6fae043f49c905c2769209ddc5dfb068aead2c10e364cec0afe65390b6e8943c"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "接地指示器位置",
+    "object_type": "接地",
+    "item": "section_111.05-23",
+    "clause": "111.05-23",
+    "text": "核对主题：接地指示器位置。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-23']",
+    "text_sha256": "508aa349afbd6272373d1670ed3e8baa57689bcfba9b824f4a166b50cf6bedbd"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "不接地系统的连续指示",
+    "object_type": "接地",
+    "item": "section_111.05-25",
+    "clause": "111.05-25",
+    "text": "核对主题：不接地系统的连续指示。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-25']",
+    "text_sha256": "626f15601c15f167b6c6cddf018600b2524ae464135a7202788521c375841696"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "中性点接地的交流系统",
+    "object_type": "接地",
+    "item": "section_111.05-27",
+    "clause": "111.05-27",
+    "text": "核对主题：中性点接地的交流系统。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-27']",
+    "text_sha256": "b6795efd64aa9c265e90b1067cb659bcf2bdf377146f73df4e1dd3052b754bab"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "双电压直流系统",
+    "object_type": "接地",
+    "item": "section_111.05-29",
+    "clause": "111.05-29",
+    "text": "核对主题：双电压直流系统。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-29']",
+    "text_sha256": "5f8f2a5124ecf0d520f53635acb8fd82bf217540ec4eef9f3a1b99e8617b70ee"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "接地导体的过电流装置",
+    "object_type": "接地",
+    "item": "section_111.05-37",
+    "clause": "111.05-37",
+    "text": "核对主题：接地导体的过电流装置。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.05-37']",
+    "text_sha256": "d3bf844986efb98df7dd39feb617b00c9bb99b8b58ceb4727f68558c77dbd646"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "发电电源数量",
+    "object_type": "供电",
+    "item": "section_111.10-3",
+    "clause": "111.10-3",
+    "text": "核对主题：发电电源数量。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.10-3']",
+    "text_sha256": "37cd30eef3d482d8251082d49092ec4b9d305a35f474ff3fbb3f6a7d7d0bcad7"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "发电容量与用电需求",
+    "object_type": "供电",
+    "item": "section_111.10-4",
+    "clause": "111.10-4",
+    "text": "核对主题：发电容量与用电需求。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.10-4']",
+    "text_sha256": "0d0233015e76503647d408f367952963ee00cf4e8197c0491fb353a0f237a9f9"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "多能源供电及单一能源失效",
+    "object_type": "供电",
+    "item": "section_111.10-5",
+    "clause": "111.10-5",
+    "text": "核对主题：多能源供电及单一能源失效。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.10-5']",
+    "text_sha256": "f95415c4c3fc7444ab26067478a0093f845dfb0b68aac321d9dc4cc0823bf7e1"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "全船失电时的发电装置",
+    "object_type": "供电",
+    "item": "section_111.10-7",
+    "clause": "111.10-7",
+    "text": "核对主题：全船失电时的发电装置。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.10-7']",
+    "text_sha256": "c108d19e201f72218d18b4c52863c08e2d65d4ea8c99bdf96cf47d49dc308705"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "船用供电变压器配置",
+    "object_type": "供电",
+    "item": "section_111.10-9",
+    "clause": "111.10-9",
+    "text": "核对主题：船用供电变压器配置。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.10-9']",
+    "text_sha256": "1599a5da0b7797ad446294498744f25d52db1c0fc2c30d1dee7cd9f1e348a6ba"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "原动机引用标准",
+    "object_type": "发电机",
+    "item": "section_111.12-1",
+    "clause": "111.12-1",
+    "text": "核对主题：原动机引用标准。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.12-1']",
+    "text_sha256": "8976f004b5154cef74779741a09c2386837a84626042ec73ae9abc02304fb75c"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "励磁系统",
+    "object_type": "发电机",
+    "item": "section_111.12-3",
+    "clause": "111.12-3",
+    "text": "核对主题：励磁系统。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.12-3']",
+    "text_sha256": "ff1611ee282027401b570a5df63db5478d444bc1c076dfd07f769f14b0ebb643"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "发电机制造与试验",
+    "object_type": "发电机",
+    "item": "section_111.12-5",
+    "clause": "111.12-5",
+    "text": "核对主题：发电机制造与试验。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.12-5']",
+    "text_sha256": "7011a889a2e3986b996fa89d7fa8decd2e7c2394ae77c54b30e8e95eeeebc0a0"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "电压调节和并联运行",
+    "object_type": "发电机",
+    "item": "section_111.12-7",
+    "clause": "111.12-7",
+    "text": "核对主题：电压调节和并联运行。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.12-7']",
+    "text_sha256": "29db940ff67a8a69b7d6b9768aa35dc77a95ae76dfee15b95f2d1752090a9e70"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "发电机电缆载流量",
+    "object_type": "发电机",
+    "item": "section_111.12-9",
+    "clause": "111.12-9",
+    "text": "核对主题：发电机电缆载流量。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.12-9']",
+    "text_sha256": "1078513312c7347a94ed152096bebd1face34f8afabf9cc2eb0782c3fd7b422c"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "发电机保护及适用范围",
+    "object_type": "发电机",
+    "item": "section_111.12-11",
+    "clause": "111.12-11",
+    "text": "核对主题：发电机保护及适用范围。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.12-11']",
+    "text_sha256": "b93f6777f8b85121cc81d01519fadbd92d922fb77281751d7661e3c0621e1e0f"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "电池结构及电解液",
+    "object_type": "蓄电池",
+    "item": "section_111.15-2",
+    "clause": "111.15-2",
+    "text": "核对主题：电池结构及电解液。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.15-2']",
+    "text_sha256": "72592c20e672673fa5331ac3009841b8d2aa4a374acbbab7de1406d939dfa939"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "充电功率与电池装置分类",
+    "object_type": "蓄电池",
+    "item": "section_111.15-3",
+    "clause": "111.15-3",
+    "text": "核对主题：充电功率与电池装置分类。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.15-3']",
+    "text_sha256": "790f00856f1e253d83b7e162ab311361a5c71353dd083959f991a7193e32baef"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "电池安装位置和分类要求",
+    "object_type": "蓄电池",
+    "item": "section_111.15-5",
+    "clause": "111.15-5",
+    "text": "核对主题：电池安装位置和分类要求。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.15-5']",
+    "text_sha256": "4f5d91a9c6f64f0f3e9565475801ba9a18b90d08f957abde770d5bb4b009c995"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "蓄电池空间的通风",
+    "object_type": "蓄电池",
+    "item": "section_111.15-10",
+    "clause": "111.15-10",
+    "text": "核对主题：蓄电池空间的通风。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.15-10']",
+    "text_sha256": "8ff0a092cad0585f16b3e91ad2c56b0ad542fdbbc621ff278c6da022b6f82b4e"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "电池舱导体贯穿与端接",
+    "object_type": "蓄电池",
+    "item": "section_111.15-20",
+    "clause": "111.15-20",
+    "text": "核对主题：电池舱导体贯穿与端接。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.15-20']",
+    "text_sha256": "29ff5497af12e28d84ab73ab9beb447736ed6270f08738f5a34454f1f0fb1f9d"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "过载与反向电流保护",
+    "object_type": "蓄电池",
+    "item": "section_111.15-25",
+    "clause": "111.15-25",
+    "text": "核对主题：过载与反向电流保护。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.15-25']",
+    "text_sha256": "7f9c554914bba381ac6fb8426c9ab90c9b0c034310b75f482a7ad717d3a3f045"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "充电器外壳与选型",
+    "object_type": "蓄电池",
+    "item": "section_111.15-30",
+    "clause": "111.15-30",
+    "text": "核对主题：充电器外壳与选型。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.15-30']",
+    "text_sha256": "2afcc0e6e2d884f1ab6da03db1dbe286d065be12d9bcb67b4d86c39a188222d5"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "绝缘等级与温升",
+    "object_type": "变压器",
+    "item": "section_111.20-5",
+    "clause": "111.20-5",
+    "text": "核对主题：绝缘等级与温升。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.20-5']",
+    "text_sha256": "89204fbaf0b1fafb756a2487e243df5d82b2b654a69e4b496ab8a0936bc7d9d6"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "自耦变压器供电限制",
+    "object_type": "变压器",
+    "item": "section_111.20-10",
+    "clause": "111.20-10",
+    "text": "核对主题：自耦变压器供电限制。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.20-10']",
+    "text_sha256": "5d4cb78503e20f1b2b22eab24f1bc418713a4853aaf9e781fe51609665758e86"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "变压器过电流保护",
+    "object_type": "变压器",
+    "item": "section_111.20-15",
+    "clause": "111.20-15",
+    "text": "核对主题：变压器过电流保护。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.20-15']",
+    "text_sha256": "eea3f1619af0b4c63df75ee727d04dab2e7d28fe3119b6292aba6af4fd9aa775"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "配电板安装与位置",
+    "object_type": "配电板",
+    "item": "section_111.30-1",
+    "clause": "111.30-1",
+    "text": "核对主题：配电板安装与位置。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.30-1']",
+    "text_sha256": "ce04e58abcd8a29b64c408f6c311b950a8fd6c36366cc73bdf70b04f820ceac4"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "配电板元件和母线接头可达性",
+    "object_type": "配电板",
+    "item": "section_111.30-3",
+    "clause": "111.30-3",
+    "text": "核对主题：配电板元件和母线接头可达性。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.30-3']",
+    "text_sha256": "dc4fd9ff2b9c244b7bd5cce63a3b493d9b7e7844f86c43db8503076ed3b1a13c"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "断路器正面拆卸",
+    "object_type": "配电板",
+    "item": "section_111.30-4",
+    "clause": "111.30-4",
+    "text": "核对主题：断路器正面拆卸。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.30-4']",
+    "text_sha256": "99dbc62f033834ef51907930fe1539c2225cc5e5bbd75533967840712edbf1fc"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "配电板构造及电压级别",
+    "object_type": "配电板",
+    "item": "section_111.30-5",
+    "clause": "111.30-5",
+    "text": "核对主题：配电板构造及电压级别。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.30-5']",
+    "text_sha256": "a46636600b2ada0f084db98930d61b2d229afbd2cf591fb9b1688365299b849b"
+  },
+  {
+    "issuer": "USCG",
+    "standard_id": "46 CFR",
+    "version": "2024-10-01",
+    "title": "配电板附近绝缘甲板覆盖物",
+    "object_type": "配电板",
+    "item": "section_111.30-11",
+    "clause": "111.30-11",
+    "text": "核对主题：配电板附近绝缘甲板覆盖物。仅作条款定位，须查原文及例外。",
+    "scope": {
+      "subchapter_j_applicable": true,
+      "section_scope_verified": true
+    },
+    "requires": {
+      "original_section_reviewed": true
+    },
+    "source_xpath": "//SECTION[SECTNO='§ 111.30-11']",
+    "text_sha256": "0573e9b501599804c868745a2c46d3d6766fee325333c41c14265b8e2090e6a6"
+  }
+]
