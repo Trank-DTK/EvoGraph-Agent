@@ -8,7 +8,7 @@
 |---|---|---|
 | C → A 的文档检索、历史工单检索与规范核验 | Python 方法已实现。封装 MCP 时保留第 2 节的参数、返回结构和业务状态 | C2 [#8](https://github.com/Trank-DTK/EvoGraph-Agent/issues/8)、A2 [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) |
 | C → B 的证据包及增量同步 | 按第 3 节读取当前快照，候选关系需审核后发布 | C1 [#7](https://github.com/Trank-DTK/EvoGraph-Agent/issues/7)、B1 [#4](https://github.com/Trank-DTK/EvoGraph-Agent/issues/4) |
-| B → A 的图查询、变更提案与受控发布 | 第 4 节为接口提议，三组在首轮工具集成时共同确认 | B2 [#5](https://github.com/Trank-DTK/EvoGraph-Agent/issues/5)、B3 [#6](https://github.com/Trank-DTK/EvoGraph-Agent/issues/6)、A2 [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) |
+| B → A 的图查询、变更提案与受控发布 | [B2 提案与发布](../b2-ontology.md)、[B3 多跳查询](../b3-graphrag.md)已提供 Python 入口及样例，待接 MCP | B2 [#5](https://github.com/Trank-DTK/EvoGraph-Agent/issues/5)、B3 [#6](https://github.com/Trank-DTK/EvoGraph-Agent/issues/6)、A2 [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) |
 
 如需修改接口，请在对应 Issue 中说明变化、受影响的调用方和新旧样例，并随代码同步更新本页及测试。
 
@@ -24,10 +24,10 @@
 | `skills/maintenance-review/` | 已有，C 起草、A 部署 | 提问分流、只读工具、报告和缺证处理。由 B 核对图谱条件 |
 | `scripts/`、`tests/` | 已有，分模块维护 | 沿用读图脚本、现有单元测试。A 补 Windows 入口，B、C 补各自的业务测试 |
 | `contracts/` | 提议，A 维护、三组评审 | 共用请求、返回和错误样例。直接引用现有证据包，避免维护第二套格式 |
-| `graph_reasoning/` | 提议，B | 导入校验、Neo4j 存取、快照差异、已发布路径查询和条件判断 |
-| `evolution/` | 提议，B | 本体草案、表达缺口、提案、审核校验、版本和事务发布 |
+| `graph_reasoning/` | B1、B3 已实现，B | 导入校验、Neo4j 存取、快照差异、已发布事实查询、多跳条件核对与证据回查 |
+| `evolution/` | B2 已实现，B | 本体草案、表达缺口、提案、审核校验、版本和事务发布 |
 | `mcp_server/` | 提议，A | 工具注册、鉴权、参数校验、快照绑定、超时和日志。业务判断调用 B、C 的函数 |
-| `skills/knowledge-evolution/` | 提议，B 起草、A 部署 | 发起提案、等待独立人工审核、受控发布、回查。C 复核来源与规范 |
+| `skills/knowledge-evolution/` | B 已起草，A 待部署 | 发起提案、等待独立人工审核、受控发布、回查。C 复核来源与规范 |
 | `data_local/`、`build/` | 本地使用 | 分别保存受限资料和运行产物。不要提交原件、密钥、模型凭据和未脱敏日志 |
 
 旧项目中的 MiniRAG 仅在确认来源、许可、版本和复用价值后引入。现有检索方法可先支撑联调，无需把旧项目全量合入。
@@ -107,13 +107,15 @@ for hit in reply["data"]:
 
 **新增资料的实际差异**　提交内的 before 有 7 条候选关系，fixture 有 8 条。唯一新增的 `rel-f3517229b65e525a36cb2896` 类型为 `CONDITIONAL_ALTERNATIVE`，条件为 model=M、revision=R2、environment=dry。它是模拟事实。只有当前本体缺少这种关系或约束时，才需要结构变更。
 
-## 4. A 与 B 的新增接口提议
+## 4. A 与 B 的工具接口
 
-这三项是待开发的业务函数和 MCP 对外约定，沿用五字段返回。身份、数据域、快照、运行编号与权限由服务端注入。模型不能提供数据库语句、批准标记或任意文件路径。
+以下工具沿用五字段返回。身份、数据域、快照、运行编号与权限由服务端注入。模型不能提供数据库语句、批准标记或任意文件路径。B2 对应 `evolution.service.Evolution` 的两个同名方法，初始版本传 v0。审核命令不能注册为智能体工具。A 组接入时分开构造提案端和授权发布端，详见[交接说明](../b2-ontology.md)。
 
-| 工具与角色 | 建议请求 | 建议返回 data 与状态 |
+图查询入口为 `graph_reasoning.query.GraphTools.query_graph`，A2 可绑定同模块的异步只读后端 `GraphReader`。每条边含 `status=published` 和发布时的 `published_ontology_version`。单项事实查文档，历史线索查工单，涉及适配时再查图并单独核对规范。详见[分流规则与接入示例](../b3-graphrag.md)和[可复跑的输入输出](../run/b3-graph.json)。
+
+| 工具与角色 | 请求 | 返回 data 与状态 |
 |---|---|---|
-| `query_graph` 只读 | start 必填，target 可选，relations 是关系白名单子集，max_hops 默认 3，facts 为核实过的条件 | 对象含 paths、excluded、ontology_version。逐边含 relation_id、type、source、target、conditions、matched、evidence_ids。状态 ok、pending、conflict、not_found |
+| `query_graph` 只读 | start 必填，target 可选，relations 是关系白名单子集，max_hops 为 1 至 3，默认 3，facts 为核实过的条件 | 对象含 dataset、snapshot_version、ontology_version、paths、partial_path、excluded。逐边含 relation_id、type、source、target、conditions、matched、ontology_version、evidence_ids。状态 ok、pending、conflict、not_found |
 | `propose_ontology_update` 提案 | asset_ids 非空数组、base_version 必填 | 对象含 classification、proposal_id、changes、evidence_ids、base_version。状态 proposed、instance_only、no_change、pending。未生成提案时 proposal_id 为空 |
 | `apply_ontology_update` 受控发布 | proposal_id、base_version、review_record_id 必填 | 对象含 proposal_id、ontology_version、affected_ids、replayed。状态 applied、rejected、stale、pending。权限错误单独返回 |
 
