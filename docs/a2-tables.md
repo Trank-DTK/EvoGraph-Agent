@@ -54,7 +54,7 @@
 .\.venv\Scripts\python.exe -m scripts.check_table_runs
 ~~~
 
-脚本核对 logs/table-debug-*.json、logs/search.jsonl 和表格存档。按固定答复格式检查原文、证据编号、表号、表内行列及源文件行列。仅克隆仓库无法取得原始日志。单元测试不需要登录或真实日志。
+脚本核对 logs/table-debug-*.json、logs/search.jsonl 和表格存档。按固定格式核对整条答复的原文、证据编号、表号、表内行列及源文件行列。只允许附带已知格式的来源说明，并核对请求号和文件名对应的资产编号。追加更正或其他未验证文字会导致核验失败。空答复单列为 empty。仅克隆仓库无法取得原始日志。单元测试不需要登录或真实日志。
 
 ### 新对话复跑
 

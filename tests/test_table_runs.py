@@ -25,6 +25,18 @@ class TableRunTests(unittest.TestCase):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 verify(dict(self.record, answer=self.record["answer"].replace(old, new)), [self.row], self.source, "5*")
 
+    def test_reject_corrections_even_after_correct_citation(self):
+        answer = (f"原文「5*」，证据 {self.source['evidence_id']}，表 69，"
+                  "表内第 6 行第 1 列，源文件第 7675 行第 349 列。")
+        note = (f"（request_id：{self.row['request_id']}；源文件：船舶电气设备维修指南.md；"
+                "命中字段：excerpt，仅命中符号本身，未作任何设备判断。）")
+        report = verify(dict(self.record, answer=answer + "\n\n" + note), [self.row], self.source, "5*")
+        self.assertEqual(report["answer_status"], "matched")
+        for suffix in ("更正，前面的定位作废，实际是表 12，第 30 行。", "\n以上信息有误。",
+                       note + "另见表12。", note.replace("指南", "手册"), note.replace("req-a", "req-b")):
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                verify(dict(self.record, answer=answer + suffix), [self.row], self.source, "5*")
+
     def test_needs_exact_audit_and_single_scoped_call(self):
         for rows in ([], [self.row]*2, [dict(self.row, table_only=False)]):
             with self.assertRaises(ValueError):

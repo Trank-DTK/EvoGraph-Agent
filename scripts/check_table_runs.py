@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 
+from mcp_server.documents import digest
 from scripts.check_review import require
 from scripts.check_tables import PROBES, ROOT
 
@@ -24,13 +25,16 @@ def verify(receipt, events, expected, term):
             and row["sources"] == [expected], "Wrong source, coordinates or version")
     answer = receipt["answer"].strip()
     if answer:
-        require(f"「{term}」" in answer, "Quoted cell content differs from query")
-        text = re.sub(r"\s+", "", answer)
-        quote = f"原文「{term}」，证据{expected['evidence_id']}，表{expected['table']}，"
-        position = (f"表内第{expected['row']}行第{expected['col']}列，"
-                    f"源文件第{expected['line']}行第{expected['column']}列。")
-        require(text.startswith(quote + position) and set(re.findall(r"ev-[a-zA-Z0-9_-]+", text)) ==
-                {expected["evidence_id"]}, "Answer does not match the requested citation format")
+        # Match the whole answer. Only the known provenance note may follow the citation.
+        citation = (rf"原文\s*「{re.escape(term)}」，\s*证据\s*{re.escape(expected['evidence_id'])}，"
+                    rf"\s*表\s*{expected['table']}，\s*表内第\s*{expected['row']}\s*行第\s*{expected['col']}\s*列，"
+                    rf"\s*源文件第\s*{expected['line']}\s*行第\s*{expected['column']}\s*列。")
+        note = (rf"（request_id：{re.escape(key)}；源文件：(?P<name>[^；\r\n]+)；"
+                r"命中字段：excerpt，仅命中符号本身，未作任何设备判断。）")
+        match = re.fullmatch(citation + rf"(?:\s*{note})?", answer)
+        require(match is not None, "Answer does not match the complete citation format")
+        if match["name"]:
+            require("md-" + digest(match["name"]) == expected["asset_id"], "Wrong source filename")
     return dict(run_id=run, request_id=key, query=term, evidence_id=expected["evidence_id"],
                 tool_status="ok", answer_status="matched" if answer else "empty")
 
