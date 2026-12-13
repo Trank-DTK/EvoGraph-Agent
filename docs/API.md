@@ -7,7 +7,7 @@
 | 服务 | 已实现工具 | 参数与返回 |
 |---|---|---|
 | evograph-public，8001/mcp | search_documents、search_faultcase、check_standard | 保留 C 组原有参数与五字段响应。request_id 放在 MCP 结果的 _meta 中，输入错误与运行失败以 isError 和追踪编号返回。 |
-| evograph-docs，8000/mcp | search_documents | 仅供本机 Markdown 实验。query 采用 2～100 字符的短语，limit 默认为 5，范围 1～20。可指定 asset_ids。尚无 equipment_id 映射，带此过滤条件时返回 insufficient_evidence。 |
+| evograph-docs，8000/mcp | search_documents | 仅供本机 Markdown 实验。query 采用 2～100 字符的短语，limit 默认为 5，范围 1～20。可指定 asset_ids。传入 table_only=true 可[定位 HTML 表格单元格](a2-tables.md)。尚无 equipment_id 映射，带此过滤条件时返回 insufficient_evidence。 |
 
 公开资料请求示例为 `{"question":"Columbia","asset_ids":["N2"],"roles":["observation"]}`。data 为数组，条目通过 evidence_id 关联 evidence。表格定位用 locator.columns、row、page 和 figure。范围为空返回 not_found。条款状态必须保留 C 组语义。
 
