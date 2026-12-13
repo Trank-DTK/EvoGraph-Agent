@@ -1,0 +1,451 @@
+{
+  "dataset": "fixture",
+  "simulated_reviews": true,
+  "model_calls": 0,
+  "semantic_source": "simulated_callback",
+  "server": "Neo4j/2026.03.1",
+  "candidates": 3,
+  "eligible": 2,
+  "comparison": {
+    "base_schema": "0fa23101d6c2eb2675edbe66a2aa3c54a642f9c8a4e6034a1592aec99a23a8d6",
+    "inputs": {
+      "policy": {
+        "selector": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        },
+        "facts": {
+          "environment": "dry",
+          "scenario": "fixture",
+          "records_complete": true
+        },
+        "bundle": {
+          "aliases": {},
+          "evidence": [
+            {
+              "evidence_id": "ev-d2d6ec54bdd4542c9b88a9ce",
+              "dataset": "fixture",
+              "asset_id": "D5",
+              "asset_version": "T1",
+              "source_uri": "fixture://D5.json",
+              "modality": "text",
+              "role": "standard",
+              "locator": {
+                "json_pointer": "/0",
+                "clause": "1"
+              },
+              "excerpt": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。",
+              "fields": {
+                "issuer": "项目测试夹具",
+                "standard_id": "TEST-01",
+                "title": "模拟候选件资料复核规则（虚构）",
+                "version": "T1",
+                "clause": "1",
+                "object_type": "Switchboard",
+                "item": "candidate_review",
+                "scope": {
+                  "scenario": "fixture"
+                },
+                "requires": {
+                  "records_complete": true
+                },
+                "text": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。"
+              },
+              "review_status": "fixture_checked"
+            }
+          ],
+          "active_versions": {
+            "D5": "T1"
+          }
+        }
+      },
+      "options": [
+        {
+          "relation": "CONDITIONAL_ALTERNATIVE",
+          "direction": [
+            "A",
+            "B"
+          ],
+          "types": [
+            "Part",
+            "Part"
+          ],
+          "conditions": {
+            "environment": "dry",
+            "model": "M",
+            "revision": "R2"
+          },
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23"
+          ],
+          "form": "edge"
+        },
+        {
+          "relation": "CONDITIONAL_ALTERNATIVE",
+          "direction": [
+            "A",
+            "B"
+          ],
+          "types": [
+            "Part",
+            "Part"
+          ],
+          "conditions": {
+            "environment": "dry",
+            "model": "M",
+            "revision": "R2"
+          },
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23"
+          ],
+          "form": "rule"
+        },
+        {
+          "relation": "CONDITIONAL_ALTERNATIVE",
+          "direction": [
+            "A",
+            "B"
+          ],
+          "types": [
+            "Part",
+            "Part"
+          ],
+          "conditions": {
+            "environment": "dry",
+            "model": "M"
+          },
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23"
+          ],
+          "form": "edge"
+        }
+      ],
+      "judgments": [
+        {
+          "relation": {
+            "valid": true,
+            "reason": "模拟核验 relation：候选 CONDITIONAL_ALTERNATIVE，来源 CONDITIONAL_ALTERNATIVE"
+          },
+          "direction": {
+            "valid": true,
+            "reason": "模拟核验 direction：候选 ['A', 'B']，来源 ['A', 'B']"
+          },
+          "types": {
+            "valid": true,
+            "reason": "模拟核验 types：候选 ['Part', 'Part']，来源 ['Part', 'Part']"
+          },
+          "evidence_ids": {
+            "valid": true,
+            "reason": "模拟核验 evidence_ids：候选 ['ev-26f619b286145a88afeb3b23']，来源 ['ev-26f619b286145a88afeb3b23']"
+          },
+          "environment": {
+            "valid": true,
+            "reason": "模拟核验 environment：候选 dry，来源 dry"
+          },
+          "model": {
+            "valid": true,
+            "reason": "模拟核验 model：候选 M，来源 M"
+          },
+          "revision": {
+            "valid": true,
+            "reason": "模拟核验 revision：候选 R2，来源 R2"
+          }
+        },
+        {
+          "relation": {
+            "valid": true,
+            "reason": "模拟核验 relation：候选 CONDITIONAL_ALTERNATIVE，来源 CONDITIONAL_ALTERNATIVE"
+          },
+          "direction": {
+            "valid": true,
+            "reason": "模拟核验 direction：候选 ['A', 'B']，来源 ['A', 'B']"
+          },
+          "types": {
+            "valid": true,
+            "reason": "模拟核验 types：候选 ['Part', 'Part']，来源 ['Part', 'Part']"
+          },
+          "evidence_ids": {
+            "valid": true,
+            "reason": "模拟核验 evidence_ids：候选 ['ev-26f619b286145a88afeb3b23']，来源 ['ev-26f619b286145a88afeb3b23']"
+          },
+          "environment": {
+            "valid": true,
+            "reason": "模拟核验 environment：候选 dry，来源 dry"
+          },
+          "model": {
+            "valid": true,
+            "reason": "模拟核验 model：候选 M，来源 M"
+          },
+          "revision": {
+            "valid": true,
+            "reason": "模拟核验 revision：候选 R2，来源 R2"
+          }
+        },
+        {}
+      ],
+      "generation": "templates+callback",
+      "semantics": "callback"
+    },
+    "standard": {
+      "status": "applicable",
+      "missing": [],
+      "clauses": [
+        {
+          "card": {
+            "issuer": "项目测试夹具",
+            "standard_id": "TEST-01",
+            "title": "模拟候选件资料复核规则（虚构）",
+            "version": "T1",
+            "clause": "1",
+            "object_type": "Switchboard",
+            "item": "candidate_review",
+            "scope": {
+              "scenario": "fixture"
+            },
+            "requires": {
+              "records_complete": true
+            },
+            "text": "仅用于测试。核对配电板候选件时，须有资料完整性确认记录。"
+          },
+          "status": "applicable",
+          "matched": {
+            "scenario": "fixture",
+            "records_complete": true
+          },
+          "conflicts": [],
+          "missing_fields": [],
+          "evidence_ids": [
+            "ev-d2d6ec54bdd4542c9b88a9ce"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "ev-d2d6ec54bdd4542c9b88a9ce"
+      ]
+    },
+    "candidates": [
+      {
+        "name": "edge",
+        "diff": [
+          {
+            "op": "add_relation_type",
+            "name": "CONDITIONAL_ALTERNATIVE",
+            "rule": {
+              "source": "Part",
+              "target": "Part",
+              "conditions": {
+                "environment": "string",
+                "model": "string",
+                "revision": "string"
+              }
+            },
+            "relation_id": "rel-f3517229b65e525a36cb2896",
+            "evidence_ids": [
+              "ev-26f619b286145a88afeb3b23"
+            ]
+          }
+        ],
+        "rejected": [],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE"
+        ],
+        "impact": 2,
+        "cost": 5,
+        "reuse": 1
+      },
+      {
+        "name": "rule",
+        "diff": [
+          {
+            "op": "add_entity_type",
+            "name": "CONDITIONAL_ALTERNATIVE_RULE",
+            "fields": {
+              "environment": "string",
+              "model": "string",
+              "revision": "string"
+            }
+          },
+          {
+            "op": "add_relation_type",
+            "name": "HAS_CONDITIONAL_ALTERNATIVE_RULE",
+            "source": "Part",
+            "target": "CONDITIONAL_ALTERNATIVE_RULE"
+          },
+          {
+            "op": "add_relation_type",
+            "name": "CONDITIONAL_ALTERNATIVE_RULE_TARGET",
+            "source": "CONDITIONAL_ALTERNATIVE_RULE",
+            "target": "Part"
+          }
+        ],
+        "rejected": [],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE_RULE",
+          "CONDITIONAL_ALTERNATIVE_RULE_TARGET",
+          "HAS_CONDITIONAL_ALTERNATIVE_RULE"
+        ],
+        "impact": 4,
+        "cost": 10,
+        "reuse": 1
+      },
+      {
+        "name": "extra-1",
+        "diff": [],
+        "rejected": [
+          "revision"
+        ],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE"
+        ],
+        "impact": 2,
+        "cost": 4,
+        "reuse": 1
+      }
+    ],
+    "selected": "edge",
+    "ranking": [
+      "impact",
+      "cost",
+      "-reuse"
+    ],
+    "weights": {
+      "add_entity_type": 3,
+      "add_relation_type": 2,
+      "add_condition": 1
+    },
+    "unknown": [
+      "external_queries",
+      "unregistered_skills",
+      "migration_effort"
+    ],
+    "reason": "lowest_impact_then_cost_then_highest_reuse"
+  },
+  "published": {
+    "snapshot": 2,
+    "classification": "schema_change",
+    "ontology": "v2",
+    "changes": [
+      {
+        "op": "add_relation_type",
+        "name": "CONDITIONAL_ALTERNATIVE",
+        "rule": {
+          "source": "Part",
+          "target": "Part",
+          "conditions": {
+            "environment": "string",
+            "model": "string",
+            "revision": "string"
+          }
+        },
+        "relation_id": "rel-f3517229b65e525a36cb2896",
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ]
+      }
+    ],
+    "review": {
+      "decision": "approve",
+      "reason": "模拟核对 D4 第 2 行 A → B，限定 M、R2、dry，TEST-01 T1",
+      "separated": true
+    },
+    "before": {
+      "model": "M",
+      "dry": "pending",
+      "wet": "pending",
+      "missing": "pending"
+    },
+    "after": {
+      "model": "M",
+      "dry": "ok",
+      "wet": "conflict",
+      "missing": "pending"
+    },
+    "event": {
+      "dataset": "fixture",
+      "kind": "ontology",
+      "before": "v1",
+      "after": "v2",
+      "effective": "2026-12-13T05:49:48.705994+00:00",
+      "scope": {
+        "environment": "dry",
+        "model": "M",
+        "revision": "R2",
+        "candidate": "B"
+      },
+      "refs": {
+        "relation": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "evidence": [
+          "ev-26f619b286145a88afeb3b23"
+        ],
+        "type": [
+          "CONDITIONAL_ALTERNATIVE"
+        ]
+      },
+      "source": "5bab09ab13c6d29c811530c3ead62fd25f315c8768a6413444b3546794ff50c3",
+      "event_id": "a8e3dbe62930c64f706ecd35af0ac7e9f368fa5a581542f9b39bd9f78bc7f35d"
+    },
+    "replay_same_event": true
+  },
+  "instance_only": {
+    "snapshot": 4,
+    "classification": "instance_only",
+    "ontology": "v2",
+    "changes": [],
+    "review": {
+      "decision": "approve",
+      "reason": "模拟核对 D4 第 2 行 A → B，限定 M、R2、dry，TEST-01 T1",
+      "separated": true
+    },
+    "before": {
+      "model": "M",
+      "dry": "pending",
+      "wet": "pending",
+      "missing": "pending"
+    },
+    "after": {
+      "model": "M",
+      "dry": "ok",
+      "wet": "conflict",
+      "missing": "pending"
+    },
+    "event": {
+      "dataset": "fixture",
+      "kind": "fact",
+      "before": "v2",
+      "after": "v2",
+      "effective": "2026-12-13T05:49:48.860857+00:00",
+      "scope": {
+        "environment": "dry",
+        "model": "M",
+        "revision": "R2",
+        "candidate": "B"
+      },
+      "refs": {
+        "relation": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "evidence": [
+          "ev-26f619b286145a88afeb3b23"
+        ],
+        "type": [
+          "CONDITIONAL_ALTERNATIVE"
+        ]
+      },
+      "source": "5acd1a628866e0721f804b800c67ff70086c45164a0f475561adf401854b9b68",
+      "event_id": "d3f19fd402243dd35f2cf4fafc4bfe52f62159b0a8cbe606ea8a84c393b3e256"
+    },
+    "replay_same_event": true
+  }
+}

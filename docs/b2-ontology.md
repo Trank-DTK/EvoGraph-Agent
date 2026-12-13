@@ -1,5 +1,7 @@
 # B2 · 从资料样例归纳本体并审核发布
 
+需要比较多种结构方案时，参见[创新 01 · 候选核验、最小变更与发布事件](b-minimal-evolution.md)。
+
 [Issue #5](https://github.com/Trank-DTK/EvoGraph-Agent/issues/5) · [B1 图谱存储](b1-neo4j.md) · [演示运行记录](run/b2-evolution.json) · [交给 A 组的 Skill](../skills/knowledge-evolution/SKILL.md)
 
 本体定义图谱可以表达哪些类型、哪些有向关系，以及哪些条件字段可以附在关系上。例子中“设备有型号”是结构，“P-07 的型号是 M”是事实。仅新增同类事实时，图谱会更新，本体版号保持不变。
