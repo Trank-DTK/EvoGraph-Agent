@@ -1,0 +1,84 @@
+case_id,vessel,category,group,location,date,report,injuries,damage,issued,source,page,topic,finding,finding_page
+DCA22FM033,Hotspur,倾覆或倾斜,Fishing,"Dixon Entrance, near Nunez Rocks, 43 mi south-southwest of Ketchikan, Alaska","August 2, 2022",MIR-24-03,None,$1.2 million,"February 6, 2024",y24.pdf,6,背景,,
+DCA23FM014,WB Wood,倾覆或倾斜,Specialty/Other,"Lower Mississippi River, mile 85, near Meraux, Louisiana","January 16, 2023",MIR-24-08,None,$1.5 million,"April 15, 2024",y24.pdf,8,背景,,
+DCA23FM016,Mark E Kuebler,船舶碰撞,"Towing/Barge + Cargo, Liquid Bulk","Corpus Christi Ship Channel between Port Aransas and Ingleside, Texas","January 22, 2023",MIR-24-04,None,$6.9 million,"February 21, 2024",y24.pdf,10,背景,,
+DCA23FM024,Sirocco,船舶碰撞,"Cargo, Dry Bulk + Towing/Barge","Lower Mississippi River, mile 160.4, Convent, Louisiana","March 27, 2023",MIR-24-25,None,$5 million,"August 29, 2024",y24.pdf,12,背景,,
+DCA24FM041,Kathleen K,船舶碰撞,Fishing,"Salmon Bay, Seattle, Washington","May 22, 2024",MIR-24-33,None,"More than $500,000","October 22, 2024",y24.pdf,14,背景,,
+DCA24FM016,Chang Hang Hui Hai,船舶碰撞,"Cargo, Dry Bulk + Towing/Barge","Brownsville Ship Channel, Brownsville, Texas","January 8, 2024",MIR-24-38,None,$2.5 million,"December 16, 2024",y24.pdf,16,背景,,
+DCA23FM030,Susan K,触碰设施,Towing/Barge,"Lower Mississippi River, mile 363, Natchez, Mississippi","April 23, 2023",MIR-24-06,None,$2 million,"March 19, 2024",y24.pdf,18,背景,,
+DCA22FM040,Bow Triumph,触碰设施,"Cargo, Liquid Bulk","Cooper River, north of Charleston, South Carolina","September 5, 2022",MIR-24-09,None,$29.5 million,"April 15, 2024",y24.pdf,20,背景,,
+DCA23FM025,Queen City,触碰设施,Towing/Barge,"Ohio River, mile 604.3, Louisville, Kentucky","March 28, 2023",MIR-24-12,None,$1.98 million,"May 7, 2024",y24.pdf,22,背景,,
+DCA23FM046,Flagship 604,触碰设施,Yacht/Boat,"Dale Hollow Reservoir, Byrdstown, Tennessee","August 10, 2023",MIR-24-21,1,$1.75 million,"July 29, 2024",y24.pdf,24,背景,,
+DCA23FM049,John 3:16,触碰设施,Towing/Barge,"Lower Mississippi River, mile 118.6, Saint Rose, Louisiana","September 12, 2023",MIR-24-22,None,"$285,441","August 1, 2024",y24.pdf,26,背景,,
+DCA23FM042,Danny Terral,触碰设施,Towing/Barge,"Calcasieu River, mile 33, Lake Charles, Louisiana","July 8, 2023",MIR-24-24,None,$1 million,"August 20, 2024",y24.pdf,28,背景,,
+DCA24FM003,Olympic Scout,触碰设施,Towing/Barge,"Hylebos Waterway, Tacoma, Washington","October 12, 2023",MIR-24-26,None,$2.43 million,"September 10, 2024",y24.pdf,30,背景,,
+DCA24FM022,Nell Womack,触碰设施,Towing/Barge,"Lower Mississippi River, mile 727.5, West Memphis, Arkansas","January 29, 2024",MIR-24-27,None,"$500,000","September 11, 2024",y24.pdf,32,背景,,
+DCA24FM010,Cindy B,触碰设施,Towing/Barge,"Columbia River, mile 53, near Clatskanie, Oregon","November 12, 2023",MIR-24-30,None,"$6,047,224","September 23, 2024",y24.pdf,34,背景,,
+DCA23FM035,San Juan-JAX Bridge,触碰设施,Towing/Barge,"Army Terminal Pier, Cataño, Puerto Rico","June 8, 2023",MIR-24-32,None,"$277,571","October 8, 2024",y24.pdf,36,背景,,
+DCA23FM040,Ruby Princess,触碰设施,Passenger,"Pier 27, San Francisco Bay, San Francisco, California","July 6, 2023",MIR-24-35,None,$1.2 million,"November 7, 2024",y24.pdf,38,背景,,
+DCA23FM020,Marlins II,火灾或爆炸,Fishing,"Westhaven Marina, Westport, Washington","March 9, 2023",MIR-24-05,None,"$950,000","March 7, 2024",y24.pdf,40,电气,岸电供厨房电器使用的延长线失效。,41
+DCA23FM026,Kodiak Enterprise,火灾或爆炸,Fishing,"Trident Seafoods facility, Pier 25, Tacoma, Washington","April 8, 2023",MIR-24-10,None,$56.6 million,"April 15, 2024",y24.pdf,42,待确认,干货储藏室内电气起火源未确定，报警问题影响事故后果。,43
+DCA23FM028,Lady Delray,火灾或爆炸,Passenger,"Veterans Park, Intracoastal Waterway, Delray Beach, Florida","April 12, 2023",MIR-24-13,None,"$500,000","May 20, 2024",y24.pdf,44,待确认,冷藏装置压缩机失效与装置后方电气问题均为可能原因。,45
+DCA23FM015,Qualifier 105,火灾或爆炸,Passenger,"Northern Enterprises Boat Yard, Homer, Alaska","January 19, 2023",MIR-24-15,None,$1.2 million,"June 28, 2024",y24.pdf,46,待确认,舱室天花板起火，具体电气源未确定。,47
+DCA23FM010,Sandy Ground,火灾或爆炸,Passenger,"Anchorage Channel, New York Harbor, near Staten Island, New York","December 22, 2022",MIR-24-17,None,$12.7 million,"July 9, 2024",y24.pdf,48,对照,调查指向柴油机燃油回流系统设计。,50
+DCA23FM018,Desperado,火灾或爆炸,Towing/Barge,"Lake Salvador, Bayou Perot, Louisiana","February 17, 2023",MIR-24-18,None,"$30,000","July 10, 2024",y24.pdf,54,对照,液压软管破裂，液压油接触高温部件。,55
+DCA24FM047,Miss Courtney Kim,火灾或爆炸,Fishing,"Simeon Bay, southern side of Popof Island, Alaska","June 18, 2024",MIR-24-29,None,$2.4 million,"September 19, 2024",y24.pdf,56,待确认,机舱火源不明，可能与电气设备有关。,57
+DCA24FM026,Savage,火灾或爆炸,Yacht/Boat,"Atlantic Ocean, about 2 nm from Cape Henry, near Virginia Beach, Virginia","March 8, 2024",MIR-24-31,None,"$600,000","October 2, 2024",y24.pdf,58,待确认,机舱内起火源未确定。,59
+DCA24FM009,Whiskey Business,火灾或爆炸,Fishing,"Safe Harbor Marina, Orrs Cove, Harpswell, Maine","November 5, 2023",MIR-24-34,None,$1 million,"October 31, 2024",y24.pdf,60,电气,空调软启动控制装置故障，海水接触仅为可能因素。,61
+DCA23FM022,Spirit of Boston,火灾或爆炸,Passenger,"Boston Harbor, Boston, Massachusetts","March 24, 2023",MIR-24-37,None,$3.1 million,"December 13, 2024",y24.pdf,62,对照,调查指向餐饮加热燃料容器的处置问题。,64
+DCA22FM011,Carib Trader II,进水或船体失效,"Cargo, General + Towing/Barge","Magallanes Bank, 29 nm northwest of Santo Domingo Cay, Bahamas","March 6, 2022",MIR-24-02,None,"$752,700","January 24, 2024",y24.pdf,66,背景,,
+DCA23FM037,Joanne Marie,进水或船体失效,Towing/Barge,"Harvey Canal, New Orleans, Louisiana","June 25, 2023",MIR-24-07,None,"$176,751","April 8, 2024",y24.pdf,68,背景,,
+DCA23FM044,Jacqueline A,进水或船体失效,Towing/Barge,"Atlantic Ocean, 3 nm east of North Myrtle Beach, South Carolina","August 8, 2023",MIR-24-20,None,"$660,000","July 25, 2024",y24.pdf,70,背景,,
+DCA24FM002,Christian G,进水或船体失效,Fishing,"Gulf of America, about 70 nm southeast of Port Arthur, Texas","October 2, 2023",MIR-24-28,None,"$945,000","September 17, 2024",y24.pdf,72,背景,,
+DCA23FM033,Cingluku/Jungjuk,搁浅,Towing/Barge,"Shakmanof Cove, near Kodiak, Alaska","May 25, 2023",MIR-24-14,None,$1.47 million,"June 13, 2024",y24.pdf,74,背景,,
+DCA23FM013,American Mariner,搁浅,"Cargo, Dry Bulk","St. Marys River, Sault Ste. Marie, Ontario","January 7, 2023",MIR-24-16,None,"$600,000","July 9, 2024",y24.pdf,76,背景,,
+DCA22FM039,Maunalei,机械损坏,"Cargo, General","North Pacific Ocean, 245 nm from Columbia River entrance, Oregon","August 11, 2022",MIR-24-11,None,$3.03 million,"April 18, 2024",y24.pdf,78,机械,可调螺距桨叶根部发生疲劳断裂。,79
+DCA24FM038,Baylor J. Tregre,倾覆或倾斜,Towing/Barge,"Gulf of America, 23 nm south of Galveston, Texas","May 13, 2024",MIR-25-21,1 minor,$2 million,"May 15, 2025",y25.pdf,8,背景,,
+DCA24FM053,Lovebug,倾覆或倾斜,Yacht/Boat,"West River, Chesapeake Bay, north of Shady Side, Maryland","July 27, 2024",MIR-25-29,1 minor,$8 million,"July 15, 2025",y25.pdf,10,背景,,
+DCA24FM036,Papa Rod,船舶碰撞,"Fishing + Cargo, Dry Bulk","Gulf of America, east of Southwest Pass, 25 nm south of Venice, Louisiana","May 2, 2024",MIR-25-12,None,"$223,000","April 1, 2025",y25.pdf,12,背景,,
+DCA24FM033,William B Klunk,船舶碰撞,Towing/Barge,"Lower Mississippi River, mile 227, Baton Rouge, Louisiana","April 17, 2024",MIR-25-26,1 minor,"$810,000","June 24, 2025",y25.pdf,14,背景,,
+DCA23FM048,BBC Africa,船舶碰撞,"Cargo, General + Cargo, Dry Bulk","Buffalo Bayou, Houston Ship Channel, Houston, Texas","August 25, 2023",MIR-25-33,None,$1.1 million,"August 15, 2025",y25.pdf,16,背景,,
+DCA24FM030,Jack Edwards,船舶碰撞,"Offshore supply vessel + Cargo, General","Atlantic Ocean, about 3 nautical miles northeast of Georgetown, Guyana","March 17, 2024",MIR-25-42,Two minor,$1.025 million,"December 8, 2025",y25.pdf,18,背景,,
+DCA24FM012,William E Strait,船舶碰撞,Towing/Barge,"Lower Mississippi River, mile 126, Norco, Louisiana","December 10, 2023",MIR-25-43,None,"$501,000","December 9, 2025",y25.pdf,20,背景,,
+DCA24FM042,Atlantis,触碰设施,Yacht/Boat,"Atlantic Ocean, about 1.5 miles east of St. Augustine Beach, Florida","May 25, 2024",MIR-24-36,1 minor,$2 million,"November 19, 2024",y25.pdf,22,背景,,
+DCA23FM038,Kitty,触碰设施,Towing/Barge,"Algiers Lock, near mile 88.4, Lower Mississippi River, New Orleans, Louisiana","July 4, 2023",MIR-25-01,None,$2 million,"January 14, 2025",y25.pdf,24,背景,,
+DCA23FM032,BMI 209,触碰设施,Towing/Barge,"Straits of Mackinac, Mackinaw City, Michigan","May 7, 2023",MIR-25-02,None,"$665,000","January 16, 2025",y25.pdf,26,背景,,
+DCA24FM017,Columbia Gorge,触碰设施,Passenger,"Columbia River, mile 150, Cascade Locks, Oregon","January 13, 2024",MIR-25-07,None,"$430,000","January 31, 2025",y25.pdf,28,背景,,
+DCA24FM014,Royal Engineer,触碰设施,Towing/Barge,"North Charleston Terminal, Cooper River, North Charleston, South Carolina","January 4, 2024",MIR-25-09,None,$4.5 million,"March 13, 2025",y25.pdf,30,背景,,
+DCA24FM018,Hafnia Amessi,触碰设施,"Cargo, Liquid Bulk","Cooper River, north of Charleston, South Carolina","January 14, 2024",MIR-25-11,None,$8.1 million,"March 24, 2025",y25.pdf,32,背景,,
+DCA24FM025,Amber Brittany,触碰设施,Towing/Barge,"Ohio River, mile 604.3, Louisville, Kentucky","March 8, 2024",MIR-25-14,None,$1.3 million,"April 4, 2025",y25.pdf,34,背景,,
+DCA24FM028,Cocodrie,触碰设施,Towing/Barge,"Lower Mississippi River, mile 124.7, near Norco, Louisiana","March 15, 2024",MIR-25-17,None,"$663,000","April 22, 2025",y25.pdf,36,背景,,
+DCA24FM032,American Mariner,触碰设施,"Cargo, Dry Bulk","St. Marys River, about 25 miles south of Sault Ste. Marie, Michigan","March 28, 2024",MIR-25-18,None,$2 million,"April 29, 2025",y25.pdf,38,背景,,
+DCA23FM043,Duke,触碰设施,Towing/Barge,"Galveston Ship Channel, Galveston, Texas","July 13, 2023",MIR-25-25,None,"$300,000","June 17, 2025",y25.pdf,40,背景,,
+DCA24FM037,Joe B. Wyatt,触碰设施,Towing/Barge,"Upper Mississippi River, mile 384, Fort Madison, Iowa","May 9, 2024",MIR-25-28,None,$3.28 million,"July 10, 2025",y25.pdf,42,背景,,
+DCA24FM062,"Ray Stoker, Jr.",触碰设施,Passenger,"Coast Guard Base Galveston, Galveston Channel, Galveston, Texas","September 10, 2024",MIR-25-34,None,"$373,800","September 4, 2025",y25.pdf,44,背景,,
+DCA24FM011,Cosflourish Lake,触碰设施,"Cargo, Liquid Bulk","Corpus Christi Bay, Ingleside, Texas","November 14, 2023",MIR-25-35,None,$18 million,"September 26, 2025",y25.pdf,46,背景,,
+DCA24MM031,Dali,触碰设施,"Cargo, General","Patapsco River, Baltimore Harbor, Baltimore, Maryland","March 26, 2024",MIR-25-40,"6 fatal, 1 serious, 1 minor",More than $18 million,"November 18, 2025",y25.pdf,48,电气,端子排信号线连接松动与失电有关。,52
+DCA24FM052,Algoma Discovery,触碰设施,"Cargo, Dry Bulk","BNSF Allouez Taconite Facility, Superior, Wisconsin","July 20, 2024",MIR-25-45,None,$1.08 million,"December 10, 2025",y25.pdf,56,电气,发电机自动调压器此前的异常未得到充分处理。,57
+DCA24FM061,Schweiger,触碰设施,Towing/Barge,"Baker Bay West Channel, Ilwaco, Washington","September 11, 2024",MIR-25-47,None,"$750,000","December 12, 2025",y25.pdf,58,背景,,
+DCA24FM056,Three Girls,火灾或爆炸,Fishing,"Gulf of Maine, 118 nm east-southeast of Portland, Maine","August 11, 2024",MIR-25-04,None,$1.3 million,"January 22, 2025",y25.pdf,60,对照,液压系统部件可能失效，液压油接触排气系统。,61
+DCA24FM015,Stride,火灾或爆炸,"Cargo, General","Barbours Cut Marine Terminal, Galveston Bay, LaPorte, Texas","January 8, 2024",MIR-25-05,"2 fatal, 1 serious",$12 million,"January 29, 2025",y25.pdf,62,对照,加油时柴油溢出，调查指出加注管路阀门类型不符。,63
+DCA24FM020,Johnny M,火灾或爆炸,Towing/Barge,"Tennessee River, mile 22.4, Grand Rivers, Kentucky","January 30, 2024",MIR-25-15,None,$3 million,"April 10, 2025",y25.pdf,64,机械,主机故障导致高温润滑油雾逸出并起火。,65
+DCA23FM039,Grande Costa D’Avorio,火灾或爆炸,"Cargo, General","Port Newark, berth 18, Newark, New Jersey","July 5, 2023",MIR-25-16,"2 fatal, 6 minor",More than $23 million,"April 15, 2025",y25.pdf,66,背景,,
+DCA24FM050,Jordyn Rose,火灾或爆炸,Fishing,"Naknek River, Naknek, Alaska","June 24, 2024",MIR-25-20,None,"$910,000","May 13, 2025",y25.pdf,70,待确认,左舷船首附近的内部起火源未确定。,71
+DCA24FM060,Tarka II,火灾或爆炸,Fishing,"Pacific Ocean, about 4 nm southwest of Tatoosh Island, Washington","September 10, 2024",MIR-25-24,None,"$460,000","June 12, 2025",y25.pdf,72,待确认,机舱内起火源未确定。,73
+DCA25FM010,Lucinda Smith,火灾或爆炸,Towing/Barge,"Acushnet River, New Bedford, Massachusetts","December 7, 2024",MIR-25-27,None,$1.5 million,"July 1, 2025",y25.pdf,74,待确认,一处舱室内起火源未确定。,75
+DCA24FM035,Flagship,火灾或爆炸,Yacht/Boat,"RMK Merrill Stevens Shipyard, Miami River, Miami, Florida","April 28, 2024",MIR-25-31,None,$5 million,"July 28, 2025",y25.pdf,76,电气,电池管理系统失效，24 伏锂电池组发生热失控。,77
+DCA24FM027,Cuyahoga,火灾或爆炸,"Cargo, Dry Bulk","Ashtabula Harbor, Lake Erie, Ashtabula, Ohio","March 15, 2024",MIR-25-38,None,$11 million,"October 15, 2025",y25.pdf,78,待确认,货舱涂层起火，与先前热作业的联系尚不确定。,79
+DCA25FM004,Stuyvesant,火灾或爆炸,Specialty/Other,"St. Johns River, Jacksonville, Florida","November 2, 2024",MIR-25-39,1 fatal,$18 million,"October 20, 2025",y25.pdf,80,机械,辅助柴油发电机维护后漏装堵头，润滑油喷出并起火。,81
+DCA24FM013,Genius Star XI,火灾或爆炸,"Cargo, Dry Bulk","North Pacific Ocean, about 371 nm southwest of Agattu Island, Alaska (December 25) and about 57 nm southeast of Seguam Island, Alaska (December 28)","December 25 & 28, 2023",MIR-25-41,None,$3.8 million,"December 2, 2025",y25.pdf,82,电气,储能系统单元在恶劣天气中移位受损，调查涉及货物系固。,84
+DCA23FM023,Uncle Blue,进水或船体失效,Towing/Barge,"Lower Mississippi River, mile 184, Ascension Parish, Louisiana","March 26, 2023",MIR-24-23,None,"$500,000","August 12, 2024",y25.pdf,86,背景,,
+DCA25FM003,Cape Douglas,进水或船体失效,Fishing,"Chiniak Bay, 4 nm southeast of Kodiak, Alaska","November 6, 2024",MIR-25-22,None,"$250,000","May 29, 2025",y25.pdf,88,背景,,
+DCA23FM036,Titan,进水或船体失效,Specialty/Other,"North Atlantic Ocean, 370 nm southeast of St. John’s, Newfoundland and Labrador, Canada","June 18, 2023",MIR-25-36,5 fatal,$4.2 million,"October 2, 2025",y25.pdf,90,背景,,
+DCA24FM046,Cajole,进水或船体失效,Towing/Barge,"Lower Mississippi River, mile 112, Waggaman, Louisiana","June 12, 2024",MIR-25-44,None,$2 million,"December 10, 2025",y25.pdf,96,背景,,
+DCA24FM029,PTC 706,进水或船体失效,Towing/Barge,"Lower Mississippi River, mile 260.6, near New Roads, Louisiana","March 16, 2024",MIR-25-46,None,$2 million,"December 11, 2025",y25.pdf,98,背景,,
+DCA23FM029,John J Boland,搁浅,"Cargo, Dry Bulk","Port Dolomite, Lake Huron, about 4 nm east of Cedarville, Michigan","April 21, 2023",MIR-24-19,None,"$776,125","July 12, 2024",y25.pdf,100,背景,,
+DCA24FM001,Bonnie G,搁浅,"Cargo, General","Caribbean Sea, near Cyril E. King Airport, St. Thomas, US Virgin Islands","October 4, 2023",MIR-25-03,None,$1.5 million,"January 17, 2025",y25.pdf,102,背景,,
+DCA23FM050,City of Louisville,搁浅,Towing/Barge,"Upper Mississippi River, mile 42.6, near Thebes, Illinois","July 29, 2023",MIR-25-19,None,$2 million,"May 6, 2025",y25.pdf,104,背景,,
+DCA24FM024,Tom Frazier,搁浅,Towing/Barge,"Ohio River, mile 355.1, Portsmouth, Ohio","February 10, 2024",MIR-25-23,None,"$258,737","June 11, 2025",y25.pdf,106,背景,,
+DCA24FM048,6 Saturdays,搁浅,Yacht/Boat,"St. Augustine Inlet, St. Augustine, Florida","June 19, 2024",MIR-25-30,None,$1 million,"July 22, 2025",y25.pdf,108,背景,,
+DCA25FM017,Cordova Provider,搁浅,Towing/Barge,"Axel Lind Island, Alaska","January 11, 2025",MIR-25-32,None,$2.9 million,"August 6, 2025",y25.pdf,110,背景,,
+DCA24FM007,John M Donnelly,搁浅,Towing/Barge,"Lower Mississippi River, mile 246.5, near Baton Rouge, Louisiana","October 30, 2023",MIR-25-37,1 minor,"$505,834","October 10, 2025",y25.pdf,112,背景,,
+DCA24FM004,Ocean Navigator,机械损坏,Passenger,"Ocean Gateway Terminal, Pier 2B, Portland, Maine","October 18, 2023",MIR-25-13,1 serious,$2.4 million,"April 2, 2025",y25.pdf,114,机械,辅助柴油发电机润滑系统存在杂质，换油间隔仅为可能因素。,115
+DCA24FM023,President Eisenhower,设备或货物损坏,"Cargo, General","Pacific Ocean, 94 nm south of Oakland, California","February 6, 2024",MIR-25-06,None,"$735,000","January 30, 2025",y25.pdf,116,背景,,
+DCA23FM031,Ovide J,其他,Towing/Barge,"Chalmette Refinery crude oil dock, Lower Mississippi River near mile 89, Chalmette, Louisiana","April 25, 2023",MIR-25-08,None,$7 million,"February 6, 2025",y25.pdf,118,背景,,

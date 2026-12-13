@@ -1,0 +1,16 @@
+{
+  "y24.pdf": {
+    "url": "https://www.ntsb.gov/about/Documents/SPC2501.pdf",
+    "sha256": "9b07653107276e7e72d90e12943544ea46a7df1bdd60f7631aaf5fac988ffd6c",
+    "pages": 96
+  },
+  "y25.pdf": {
+    "url": "https://www.ntsb.gov/about/organization/MS/Documents/SPC2601.pdf",
+    "sha256": "320a88275e2c8f5d6f14f8414adcee4f3a586b56c67b57a477e94769e994f6e6",
+    "pages": 136
+  },
+  "part111.xml": {
+    "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title46-vol4/xml/CFR-2024-title46-vol4-part111.xml",
+    "sha256": "74091dde5511e6649985557ea51659911abe994615c05f3b4491249610b26411"
+  }
+}

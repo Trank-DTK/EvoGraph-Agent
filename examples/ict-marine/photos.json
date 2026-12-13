@@ -1,0 +1,705 @@
+[
+  {
+    "file": "DCA22FM033-6.jpg",
+    "case_id": "DCA22FM033",
+    "source": "y24.pdf",
+    "page": 6,
+    "title": "Hotspur 事发前",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      54.0,
+      76.7,
+      270.0,
+      270.2
+    ],
+    "pixels": [
+      360,
+      323
+    ],
+    "sha256": "6154f3b65b47656c3cad52b1e164460456c9099e78bb97c5e448d55b7cbff135"
+  },
+  {
+    "file": "DCA23FM014-9.jpg",
+    "case_id": "DCA23FM014",
+    "source": "y24.pdf",
+    "page": 9,
+    "title": "右舷储物空间管路",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      54.0,
+      202.5,
+      271.2,
+      515.2
+    ],
+    "pixels": [
+      363,
+      522
+    ],
+    "sha256": "2906c9065ed5087344d9ef15d4e85ce21bdbb113392ad75690787f8468e3a658"
+  },
+  {
+    "file": "DCA23FM016-10.jpg",
+    "case_id": "DCA23FM016",
+    "source": "y24.pdf",
+    "page": 10,
+    "title": "Nisalah 船舶外观",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      287.0,
+      394.8,
+      739.0,
+      621.9
+    ],
+    "pixels": [
+      754,
+      379
+    ],
+    "sha256": "30410d4ce3040edc89ba6332863ce9148ec7155362b965124219b7700d2b5129"
+  },
+  {
+    "file": "DCA24FM041-14.jpg",
+    "case_id": "DCA24FM041",
+    "source": "y24.pdf",
+    "page": 14,
+    "title": "碰撞后的船舶和码头",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      233.0,
+      737.3,
+      558.2
+    ],
+    "pixels": [
+      749,
+      542
+    ],
+    "sha256": "6f77f8e60ba15fd470739c09fd167936fedb469b2dbe077417c1aafdfaa69c03"
+  },
+  {
+    "file": "DCA24FM041-15.jpg",
+    "case_id": "DCA24FM041",
+    "source": "y24.pdf",
+    "page": 15,
+    "title": "机械连杆接头",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      107.3,
+      504.0,
+      317.6
+    ],
+    "pixels": [
+      360,
+      351
+    ],
+    "sha256": "fc68db7e48040bbbd55ea70aeb6b538b029231550901e45872766ce07c6ce878"
+  },
+  {
+    "file": "DCA23FM049-26.jpg",
+    "case_id": "DCA23FM049",
+    "source": "y24.pdf",
+    "page": 26,
+    "title": "码头管线及支撑结构",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      437.4,
+      791.8,
+      619.6
+    ],
+    "pixels": [
+      840,
+      304
+    ],
+    "sha256": "d1a2a9b3ff7021712b8157124aaec0b1fd4b9ce7396161d942efefb5c6abcc2d"
+  },
+  {
+    "file": "DCA23FM042-28.jpg",
+    "case_id": "DCA23FM042",
+    "source": "y24.pdf",
+    "page": 28,
+    "title": "前导驳船受损位置",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      342.0,
+      792.0,
+      558.0
+    ],
+    "pixels": [
+      841,
+      361
+    ],
+    "sha256": "184ee13e14aed5c7e7c1aad9688d9ccff659dc9ab00f688a963780be22026005"
+  },
+  {
+    "file": "DCA24FM022-32.jpg",
+    "case_id": "DCA24FM022",
+    "source": "y24.pdf",
+    "page": 32,
+    "title": "码头损伤",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      354.2,
+      738.0,
+      622.0
+    ],
+    "pixels": [
+      750,
+      447
+    ],
+    "sha256": "dfb1b8d51ff3d0018c09f45a452c1a6656a2e9fef3258c7a7aca93eecc8ee428"
+  },
+  {
+    "file": "DCA24FM022-33.jpg",
+    "case_id": "DCA24FM022",
+    "source": "y24.pdf",
+    "page": 33,
+    "title": "断裂的缆索",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      522.0,
+      265.2,
+      738.0,
+      557.3
+    ],
+    "pixels": [
+      360,
+      487
+    ],
+    "sha256": "e1aefbb68f4b916ca926b4c1b8a6b293f05c5eeb8ab133d6bd472f872b50a4f1"
+  },
+  {
+    "file": "DCA23FM026-42.jpg",
+    "case_id": "DCA23FM026",
+    "source": "y24.pdf",
+    "page": 42,
+    "title": "灭火期间的船舶",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      286.9,
+      384.3,
+      738.0,
+      620.4
+    ],
+    "pixels": [
+      752,
+      394
+    ],
+    "sha256": "f5e7a6d91311a46c55f80c2df4caeff9f78d6d9ce71938e1312dafab0160cc00"
+  },
+  {
+    "file": "DCA23FM018-54.jpg",
+    "case_id": "DCA23FM018",
+    "source": "y24.pdf",
+    "page": 54,
+    "title": "火灾后的船舶",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      54.0,
+      146.9,
+      270.0,
+      282.2
+    ],
+    "pixels": [
+      360,
+      226
+    ],
+    "sha256": "10148ebe75bc46b164f74a6f5ff5d6ecb926596a17c15e17952da27fb957d407"
+  },
+  {
+    "file": "DCA23FM037-68.jpg",
+    "case_id": "DCA23FM037",
+    "source": "y24.pdf",
+    "page": 68,
+    "title": "船厂内船舶倾斜",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      385.8,
+      738.0,
+      622.1
+    ],
+    "pixels": [
+      750,
+      394
+    ],
+    "sha256": "c1663e8cd6631a4f5fd053a93cbaf92edbcf1975195d5d8d21e1f7b8f73979cd"
+  },
+  {
+    "file": "DCA24FM002-72.jpg",
+    "case_id": "DCA24FM002",
+    "source": "y24.pdf",
+    "page": 72,
+    "title": "Christian G 历史照片",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      54.0,
+      135.3,
+      270.0,
+      270.2
+    ],
+    "pixels": [
+      360,
+      225
+    ],
+    "sha256": "1b0a0533a51bfe7f3145da99aaf3e57af6c14078bddfa232aeb88dd4bd7f96d9"
+  },
+  {
+    "file": "DCA23FM013-77.jpg",
+    "case_id": "DCA23FM013",
+    "source": "y24.pdf",
+    "page": 77,
+    "title": "驾驶台和操船位置",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      520.9,
+      378.0,
+      801.0,
+      559.2
+    ],
+    "pixels": [
+      467,
+      302
+    ],
+    "sha256": "ae8aa0d654eec3f0d833566cf99771a976e8f35dc99ccd82dc1811ba0bb18b4d"
+  },
+  {
+    "file": "DCA24FM036-12.jpg",
+    "case_id": "DCA24FM036",
+    "source": "y25.pdf",
+    "page": 12,
+    "title": "船首与船体损伤",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      346.7,
+      774.0,
+      558.2
+    ],
+    "pixels": [
+      1351,
+      588
+    ],
+    "sha256": "3120e98904ee7a980ebce7e2eb682341f79be1d6768dc3f1b008f015c2769fd8"
+  },
+  {
+    "file": "DCA24FM036-13.jpg",
+    "case_id": "DCA24FM036",
+    "source": "y25.pdf",
+    "page": 13,
+    "title": "Papa Rod 船首损伤",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      522.0,
+      86.6,
+      801.0,
+      276.6
+    ],
+    "pixels": [
+      776,
+      528
+    ],
+    "sha256": "a86eb3d7501f01c55b99fad627ced6b36be11f14835ffeaf8d908274cab4a27b"
+  },
+  {
+    "file": "DCA24FM033-15.jpg",
+    "case_id": "DCA24FM033",
+    "source": "y25.pdf",
+    "page": 15,
+    "title": "沉没后的打捞作业",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      200.0,
+      738.0,
+      390.1
+    ],
+    "pixels": [
+      1250,
+      528
+    ],
+    "sha256": "c8a117fb07ec0dd38d3c3eed5c48dd403fb79e47a15766157af7b83583e523ee"
+  },
+  {
+    "file": "DCA24FM018-32.jpg",
+    "case_id": "DCA24FM018",
+    "source": "y25.pdf",
+    "page": 32,
+    "title": "触碰码头后的油轮",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      18.0,
+      130.1,
+      271.0,
+      258.2
+    ],
+    "pixels": [
+      703,
+      356
+    ],
+    "sha256": "93a4a1344d5bfa39d07f8697cb868d4f4d8ad352c670aa3900df03dad95e10df"
+  },
+  {
+    "file": "DCA24FM028-37.jpg",
+    "case_id": "DCA24FM028",
+    "source": "y25.pdf",
+    "page": 37,
+    "title": "落在船艉甲板上的步道",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      514.7,
+      352.1,
+      745.2,
+      565.6
+    ],
+    "pixels": [
+      624,
+      575
+    ],
+    "sha256": "7907ad7686047dbab784f93f73918fd0bb07d6994385a07b552cc3432228c014"
+  },
+  {
+    "file": "DCA24FM032-38.jpg",
+    "case_id": "DCA24FM032",
+    "source": "y25.pdf",
+    "page": 38,
+    "title": "触碰航标后的船舶",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      342.0,
+      738.0,
+      559.1
+    ],
+    "pixels": [
+      1250,
+      604
+    ],
+    "sha256": "b6eecaa1e10fe1f6610e9e7fd0e3e812bb574e9d8a5617b288a202d911233266"
+  },
+  {
+    "file": "DCA23FM043-40.jpg",
+    "case_id": "DCA23FM043",
+    "source": "y25.pdf",
+    "page": 40,
+    "title": "桥梁桩群",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      306.2,
+      791.8,
+      558.2
+    ],
+    "pixels": [
+      1400,
+      700
+    ],
+    "sha256": "9be55d36b25da2c7c217e6ccb69b8100c85a0d3aa7932dafae22a5c7587c4ca6"
+  },
+  {
+    "file": "DCA24FM037-42.jpg",
+    "case_id": "DCA24FM037",
+    "source": "y25.pdf",
+    "page": 42,
+    "title": "桥梁防护设施",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      278.6,
+      365.2,
+      747.8,
+      637.8
+    ],
+    "pixels": [
+      1078,
+      601
+    ],
+    "sha256": "0a7f595aaa546d9b75d4c748deef8e5ebbea6857054570cfac056742bdc16a1a"
+  },
+  {
+    "file": "DCA24FM011-46.jpg",
+    "case_id": "DCA24FM011",
+    "source": "y25.pdf",
+    "page": 46,
+    "title": "触碰后的锚泊船舶",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      17.0,
+      136.1,
+      271.0,
+      258.2
+    ],
+    "pixels": [
+      706,
+      340
+    ],
+    "sha256": "c8de222d8ad89c6489faefcd9c389d67b9258a7aaa8e1509e72ff6010fd0e4b4"
+  },
+  {
+    "file": "DCA24FM052-56.jpg",
+    "case_id": "DCA24FM052",
+    "source": "y25.pdf",
+    "page": 56,
+    "title": "Algoma Discovery 受损情况",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      422.1,
+      791.5,
+      621.2
+    ],
+    "pixels": [
+      1399,
+      553
+    ],
+    "sha256": "06419ea673ffbe9cc7e467bf2bf430939d51ba190bd654c4e4647db50706d719"
+  },
+  {
+    "file": "DCA24FM056-61.jpg",
+    "case_id": "DCA24FM056",
+    "source": "y25.pdf",
+    "page": 61,
+    "title": "驾驶室火情",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      227.6,
+      505.0,
+      353.6
+    ],
+    "pixels": [
+      603,
+      350
+    ],
+    "sha256": "037fb38a5d853ff84843145a0a813a99f15cb55a5885cee60d92445cef522873"
+  },
+  {
+    "file": "DCA25FM010-74.jpg",
+    "case_id": "DCA25FM010",
+    "source": "y25.pdf",
+    "page": 74,
+    "title": "受损驾驶室",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      522.0,
+      51.3,
+      738.0,
+      309.2
+    ],
+    "pixels": [
+      490,
+      614
+    ],
+    "sha256": "e4412679e972a5d36366eb65ea1b8410bb24ece4f3a85dd1c83dca36358b0558"
+  },
+  {
+    "file": "DCA25FM004-80.jpg",
+    "case_id": "DCA25FM004",
+    "source": "y25.pdf",
+    "page": 80,
+    "title": "火灾后的挖泥船",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      349.5,
+      738.0,
+      620.8
+    ],
+    "pixels": [
+      720,
+      434
+    ],
+    "sha256": "cde946405018178e5511651045bbc37def6fe8d60385b70e1653b0cf193464aa"
+  },
+  {
+    "file": "DCA24FM013-83.jpg",
+    "case_id": "DCA24FM013",
+    "source": "y25.pdf",
+    "page": 83,
+    "title": "断裂挂钩",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      521.0,
+      60.3,
+      738.0,
+      170.4
+    ],
+    "pixels": [
+      603,
+      306
+    ],
+    "sha256": "043ce670d632f4a1cd2cb87fa68d3b4bfdfb74f0d9625cc0f6eea06aabec528c"
+  },
+  {
+    "file": "DCA24FM013-84.jpg",
+    "case_id": "DCA24FM013",
+    "source": "y25.pdf",
+    "page": 84,
+    "title": "甲板连接支架",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      52.9,
+      476.6,
+      271.1,
+      559.7
+    ],
+    "pixels": [
+      607,
+      231
+    ],
+    "sha256": "e18a87a1b67828ca8573b34458fe527408085d1db634f5e38a26c71a572a918b"
+  },
+  {
+    "file": "DCA23FM023-86.jpg",
+    "case_id": "DCA23FM023",
+    "source": "y25.pdf",
+    "page": 86,
+    "title": "船舶部分沉没",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      278.5,
+      347.3,
+      747.9,
+      578.1
+    ],
+    "pixels": [
+      869,
+      398
+    ],
+    "sha256": "0f1d1ccbc78b09f26d878c9bae7d2ad89e88d4a25ef1e468dc43f29ac15f1bcf"
+  },
+  {
+    "file": "DCA24FM046-96.jpg",
+    "case_id": "DCA24FM046",
+    "source": "y25.pdf",
+    "page": 96,
+    "title": "船舶现场",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      522.0,
+      73.4,
+      792.4,
+      286.1
+    ],
+    "pixels": [
+      752,
+      591
+    ],
+    "sha256": "fb21bb6e4c8af2cfa3106e993a856fb65ef7f8333488b193cca04068bba813c4"
+  },
+  {
+    "file": "DCA24FM046-97.jpg",
+    "case_id": "DCA24FM046",
+    "source": "y25.pdf",
+    "page": 97,
+    "title": "机舱和辅助空间之间的管路贯穿处",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      54.0,
+      453.5,
+      270.0,
+      622.2
+    ],
+    "pixels": [
+      600,
+      469
+    ],
+    "sha256": "266a05c9d6e20dac95b486f2daf222fdcda43c7e17fa727cc93ba78277648b4a"
+  },
+  {
+    "file": "DCA24FM001-102.jpg",
+    "case_id": "DCA24FM001",
+    "source": "y25.pdf",
+    "page": 102,
+    "title": "Bonnie G 触礁",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      321.9,
+      739.4,
+      621.1
+    ],
+    "pixels": [
+      1020,
+      676
+    ],
+    "sha256": "25e1e2188b83c0eb78f970a45b6a896fc922d19877f060f2e4b3d0bde5ba8ee6"
+  },
+  {
+    "file": "DCA23FM050-104.jpg",
+    "case_id": "DCA23FM050",
+    "source": "y25.pdf",
+    "page": 104,
+    "title": "City of Louisville 搁浅",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      279.0,
+      416.7,
+      800.4,
+      643.2
+    ],
+    "pixels": [
+      1425,
+      568
+    ],
+    "sha256": "d67feff9e20cbcaf8e7525662446fde7dc7ab46c6c5518d945b0476fa7022210"
+  },
+  {
+    "file": "DCA23FM050-105.jpg",
+    "case_id": "DCA23FM050",
+    "source": "y25.pdf",
+    "page": 105,
+    "title": "干船坞中的船体",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      263.5,
+      161.2,
+      762.4,
+      478.2
+    ],
+    "pixels": [
+      799,
+      454
+    ],
+    "sha256": "d9ad9aeba81524031e212a71dcbeee818ff31dedb38ebafda36f870bd79525bf"
+  },
+  {
+    "file": "DCA24FM024-106.jpg",
+    "case_id": "DCA24FM024",
+    "source": "y25.pdf",
+    "page": 106,
+    "title": "Tom Frazier 搁浅",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      362.3,
+      739.0,
+      621.0
+    ],
+    "pixels": [
+      1253,
+      719
+    ],
+    "sha256": "b7017eecc6d72c7521d254f491bd0ea689d6f1dda7e8362f4f9916d588445d7e"
+  },
+  {
+    "file": "DCA24FM023-116.jpg",
+    "case_id": "DCA24FM023",
+    "source": "y25.pdf",
+    "page": 116,
+    "title": "集装箱倒塌",
+    "credit": "U.S. Coast Guard",
+    "box_pt": [
+      288.0,
+      332.8,
+      738.0,
+      620.8
+    ],
+    "pixels": [
+      1250,
+      800
+    ],
+    "sha256": "30115aa33f9e7bbe34ea2f5f4c79ac09fcd9f331344f03f3fc51aab64a7a5b54"
+  }
+]
