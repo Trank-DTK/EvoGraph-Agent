@@ -8,7 +8,7 @@ python -X utf8 -m evidence.acceptance --out build/acceptance-01
 python -X utf8 -m evidence.workbench --interactive
 ~~~
 
-首条命令覆盖 117 个 C 组及接口测试。第二条命令生成新目录，重复运行时更换目录名称。comparison.html 可离线选择并排展示的方案，summary.md 提供统计，report.json 保存完整模拟输入、输出、差异、版本和授权演练。交互命令仅用于本地证据预判。不要用本地 supported 代替图谱发布、专业判断或实际批准。
+首条命令覆盖 124 个 C 组及接口测试。第二条命令生成新目录，重复运行时更换目录名称。comparison.html 可离线选择并排展示的方案，summary.md 提供统计，report.json 保存完整模拟输入、输出、差异、版本和授权演练。交互命令仅用于本地证据预判。不要用本地 supported 代替图谱发布、专业判断或实际批准。
 
 ## 对接 A3
 
@@ -57,4 +57,16 @@ python -X utf8 -m evidence.workbench --interactive
 |新增 P-07、M、R2 限制|A、B|A、B|0 / 0 / 0|
 |无关设备 P-99|无|无|0 / 0 / 0|
 
-模拟撤回通过隐藏第三跳演练，授权后 A 从 supported 变为 pending。示例使用临时 SQLite 文件并导出结果，持久使用应由可信宿主提供数据库位置、事件来源与操作员授权。该集合只有 3 份报告，不能推断生产准确率。
+模拟撤回同时移除 D4 活动证据并核对图中第三跳不可见，授权后 A 从 supported 变为 pending。示例使用临时 SQLite 文件并导出结果，持久使用应由可信宿主提供数据库位置、事件来源与操作员授权。该集合只有 3 份报告，不能推断生产准确率。
+
+### PR #24 复核修复
+
+~~~powershell
+python -X utf8 -m unittest tests.test_lifecycle.RecheckRegression -v
+~~~
+
+本组回归从 P-07 的 TEST-01@T1/1 报告开始。仅刷新 P-99、只提供事件编号、传入错误版本或其他条款时，原报告保持 needs_review，不写入新报告或签核记录。其他事件加载的同名版次也不能替代目标变更。
+
+在可信本机准备仅含 D5 的独立 fixture 清单和新版条款 JSON，调用 `task.refresh(summary, event, standard_manifest=path)`。程序按原始快照验证 A3 交接，并单独从清单构建本地条款。不会改写 A3 归档或声称其已验证 T2。随后使用原任务和目标事件的人工授权调用 `ledger.recheck`，全量重算时只替换原标准版次。写库前核验新报告的标准编号、条款、发布方、核对项、适用对象和实际引用证据。
+
+正例中新版要求额外确认，原判断 supported 变为 pending，缺少 second_confirmation。该结果表示已执行新版判断，仍需人工签核，不是合规批准。重复调用返回首次复核记录。当前 fixture 支持 D5 标准换版、D4 显式撤回和本体版本变化。其他尚无可信加载入口的事件仅保留待复核提示。
