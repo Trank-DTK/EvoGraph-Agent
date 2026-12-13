@@ -10,6 +10,7 @@ from graph_reasoning.snapshot import digest, text
 from mcp_server.domains import load_scope, skill_config
 from .bundle import active, checked, load, norm
 from .demo import run
+from .review import assess
 from .lineage import reconcile_plate, verified_index
 from .tools import EvidenceTools, compare
 
@@ -78,6 +79,22 @@ def check_graph(pack, sample):
     data = out["data"]
     domain = pack["dataset"]
     require(out["status"] == "ok" and data["dataset"] == domain, "graph scope")
+    if domain == "fixture":
+        record = load(RUN / "b2-evolution.json")
+        evolution(record, pack)
+        snapshot = record["steps"][-1]["snapshot"]
+        version = record["steps"][-1]["receipt"]["ontology_version"]
+        published = {}
+        for step in record["steps"]:
+            receipt = step["receipt"]
+            for rid in receipt["affected_ids"]:
+                published.setdefault(rid, receipt["ontology_version"])
+    else:
+        require(domain == "public", "unknown archive")
+        snapshot, version = 1, "v1"
+        published = {r["relation_id"]: version for r in pack["relations"]}
+    require(type(data.get("snapshot_version")) is int and data["snapshot_version"] == snapshot
+            and data.get("ontology_version") == version, "graph snapshot or ontology mismatch")
     refs = verified_index(pack)
     returned = {e["evidence_id"]: e for e in out["evidence"]}
     require(len(returned) == len(out["evidence"]) and
@@ -98,6 +115,9 @@ def check_graph(pack, sample):
     for edge in edges + data["excluded"]:
         rel = relations.get(edge["relation_id"])
         require(rel is not None, "unknown relation")
+        require(edge["relation_id"] in published and
+                edge.get("published_ontology_version") == published[edge["relation_id"]],
+                "relation publication version mismatch")
         require(edge["status"] == "published" and edge["ontology_version"] == data["ontology_version"]
                 and edge["type"] in request["relations"], "publication or relation scope")
         for key in ("source_entity_id", "target_entity_id", "type", "conditions"):
@@ -130,15 +150,31 @@ def compare_reviews(reviews, folder):
         refs = verified_index(pack)
         require(all(i in refs for call in row["calls"] for i in call["evidence_ids"]), name + " source")
         graph = [c for c in row["calls"] if c["tool"] == "query_graph"]
+        history = [c for c in row["calls"] if c["tool"] == "search_faultcase"]
+        expected = {i for item in answer["data"]["history"] for i in item["evidence_ids"]}
+        require(len(history) == 1 and history[0]["status"] == ("ok" if expected else "not_found")
+                and sorted(history[0]["evidence_ids"]) == sorted(expected)
+                and all(refs[i]["role"] == "fault" for i in expected), name + " history citations")
         standards = [c for c in row["calls"] if c["tool"] == "check_standard"]
-        if row["hops"] == 3:
+        require(len(standards) <= 1, name + " repeated clause check")
+        if row["hops"] == 3 or standards:
             require(len(standards) == 1 and standards[0]["status"] == answer["data"]["standard"]["status"]
                     and set(standards[0]["evidence_ids"]) == {
                         i for clause in answer["data"]["standard"]["clauses"] for i in clause["evidence_ids"]
                     }, name + " clause")
         require(len(graph) == 1 and all(set(edge["evidence_ids"]) <= set(graph[0]["evidence_ids"])
                 for edge in answer["data"]["path"]), name + " path citations")
-        require(sum(c["tool"] == "search_documents" for c in row["calls"]) <= 1, name + " retries")
+        graph_status = "ok" if row["hops"] == 3 else row["status"]
+        require(graph[0]["status"] == graph_status and
+                all(refs[i]["role"] in {"plate", "configuration", "fitment"}
+                    for i in graph[0]["evidence_ids"]), name + " graph sources")
+        supplements = [c for c in row["calls"] if c["tool"] == "search_documents"]
+        require(len(supplements) <= 1, name + " retries")
+        if supplements:
+            follow = assess(pack, **case["inputs"])["data"]["follow_up"]
+            require(follow and all(supplements[0][k] == follow[k] for k in ("status", "evidence_ids")),
+                    name + " supplement")
+        require(len(row["calls"]) == 2 + len(standards) + len(supplements), name + " unexpected tool")
         result[name] = {"status": row["status"], "hops": row["hops"], "missing": row["missing_fields"]}
     return result
 
