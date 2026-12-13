@@ -17,6 +17,12 @@ def parser():
     propose = commands.add_parser("propose")
     propose.add_argument("--base", required=True)
     propose.add_argument("--asset", action="append", required=True)
+    compare = commands.add_parser("compare", help="Compare one claim and save only an eligible draft")
+    compare.add_argument("--base", required=True)
+    compare.add_argument("--asset", action="append", required=True)
+    compare.add_argument("--bundle", required=True, help="Active evidence snapshot JSON")
+    compare.add_argument("--case", required=True, help="JSON with inputs.standard and inputs.facts")
+    commands.add_parser("event").add_argument("proposal_id")
     commands.add_parser("show").add_argument("proposal_id")
     review = commands.add_parser("review")
     review.add_argument("proposal_id")
@@ -38,6 +44,15 @@ def dispatch(store, args):
         return {"initialized": True}
     if args.command == "propose":
         return service.propose_ontology_update(args.asset, args.base)
+    if args.command == "compare":
+        from evidence.bundle import load
+        inputs = load(args.case).get("inputs", {})
+        if not all(isinstance(inputs.get(key), dict) for key in ("standard", "facts")):
+            raise ValueError("Expected inputs.standard and inputs.facts")
+        return service.propose_compared_update(args.asset, args.base, bundle=load(args.bundle),
+                                               standard=inputs["standard"], facts=inputs["facts"])
+    if args.command == "event":
+        return service.publication_event(args.proposal_id)
     if args.command == "show":
         return service.proposal(args.proposal_id)
     if args.command == "review":

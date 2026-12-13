@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from evidence.tools import result
 from graph_reasoning.snapshot import digest, encode, require, text
 from graph_reasoning.store import _LOCK
+from .comparison import change_event, evaluate, prepare_inputs
 from .inference import empty_schema, plan
 
 
@@ -94,22 +95,61 @@ class Evolution:
         with self.store.driver.session(database=self.store.database) as session:
             return session.execute_read(self._proposal, proposal_id)
 
-    def _current_draft(self, tx, version, assets):
+    def _current_draft(self, tx, version, assets, comparison=None):
         snapshot = self.store._read_tx(tx, self.dataset, inspect=True)
         schema = self._ontology(tx, version)["schema"]
-        return _draft(self.scope, version, schema, snapshot, assets)
+        response = _draft(self.scope, version, schema, snapshot, assets)
+        if comparison is None:
+            return response
+        data = response["data"]
+        if data["proposal_id"] != comparison["draft_id"]:
+            return result("stale", {"proposal_id": None})
+        report = evaluate(schema, snapshot, data, comparison)
+        if not report["selected"]:
+            return result("pending", dict(proposal_id=None, comparison=report),
+                          response["evidence"], warnings=[report["reason"]])
+        data["comparison"] = report
+        del data["proposal_id"]
+        data["proposal_id"] = digest([self.scope, data])
+        return response
 
     def propose_ontology_update(self, asset_ids, base_version):
+        return self._propose(asset_ids, base_version)
+
+    def propose_compared_update(self, asset_ids, base_version, *, bundle, standard, facts,
+                                generate=None, judge=None):
+        """Trusted host entry. Compare one supported claim without changing the B2 MCP contract."""
         self._authorize("proposer")
+        assets = self._assets(asset_ids, base_version)
+        snapshot = self.store.inspect(self.dataset)
+        schema = self.ontology(base_version)["schema"]
+        draft = _draft(self.scope, base_version, schema, snapshot, assets)
+        if not draft["data"]["proposal_id"]:
+            return draft
+        if len(draft["data"]["facts"]) != 1:
+            return result("pending", {"proposal_id": None}, warnings=["Select a single claim for comparison"])
+        # Never call a model inside a retryable Neo4j transaction.
+        inputs = prepare_inputs(draft, schema, bundle, standard, facts, generate=generate, judge=judge)
+        return self._propose(assets, base_version, inputs)
+
+    def publication_event(self, proposal_id):
+        return change_event(self.proposal(proposal_id))
+
+    @staticmethod
+    def _assets(asset_ids, base_version):
         require(isinstance(asset_ids, list) and asset_ids and all(map(text, asset_ids)),
                 "Expected a nonempty array of asset IDs")
         require(text(base_version) and re.fullmatch(r"v(0|[1-9][0-9]*)", base_version),
                 "Expected an ontology version such as v1")
-        assets = sorted(set(asset_ids))
+        return sorted(set(asset_ids))
+
+    def _propose(self, asset_ids, base_version, comparison=None):
+        self._authorize("proposer")
+        assets = self._assets(asset_ids, base_version)
 
         def propose(tx, state):
             require(state["ontology"] == base_version, "Stale ontology base")
-            response = self._current_draft(tx, base_version, assets)
+            response = self._current_draft(tx, base_version, assets, comparison)
             pid = response["data"]["proposal_id"]
             if pid:
                 saved = tx.run("""
@@ -175,7 +215,8 @@ class Evolution:
             if self._stale(state, data):
                 return result("stale", {})
             # Recompute using current claims and active citations under the B1 write lock.
-            fresh = self._current_draft(tx, base_version, data["asset_ids"])
+            inputs = data["comparison"]["inputs"] if "comparison" in data else None
+            fresh = self._current_draft(tx, base_version, data["asset_ids"], inputs)
             if fresh["data"]["proposal_id"] != proposal_id:
                 return result("stale", {})
             return self._commit(tx, data, review)
