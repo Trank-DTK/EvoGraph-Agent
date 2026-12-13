@@ -1,4 +1,7 @@
+import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock
 
@@ -187,3 +190,100 @@ class Lifecycle(unittest.TestCase):
         pair = demo["history"]["authorized_recheck"]
         self.assertEqual((pair["original"]["status"], pair["new"]["status"]), ("supported", "pending"))
         self.assertEqual(len(demo["skills"]["after"]["source_checks"]), 3)
+
+
+class RecheckRegression(unittest.TestCase):
+    def setUp(self):
+        self.task = Task(load(RUN / "fixture.json"), simulated("applied"))
+        self.report = self.task.run(load(RUN / "cases/test-02.json")["inputs"])
+        self.ledger = Ledger(":memory:")
+        self.addCleanup(self.ledger.close)
+        self.ledger.save(self.report)
+        now = datetime.now(timezone.utc).isoformat()
+        self.event = change_event("fixture", "standard", "T1", "T2", now,
+                                  refs={"standard": ["TEST-01@T1/1"]}, source="fixture-revision")
+        self.other = change_event("fixture", "fact", "1", "2", now,
+                                  scope={"device": "P-99"}, source="unrelated")
+        self.notice, = self.ledger.ingest(self.event, now)
+        self.key = self.event["event_id"], self.report["report_id"]
+        auth = dict(event=self.key[0], report=self.key[1], approved=True,
+                    operator="fixture-operator", reason="review revised clause")
+        self.args = (*self.key, auth, self.task)
+
+    def manifest(self, version="T2", clause="1"):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        folder = Path(tmp.name)
+        fixture = RUN.parents[1] / "examples" / "fixture"
+        card, = load(fixture / "D5.json")
+        card.update(version=version, clause=clause, text="模拟新版另需第二份确认记录。")
+        card["requires"]["second_confirmation"] = True
+        asset = next(a for a in load(fixture / "manifest.json")["assets"] if a["asset_id"] == "D5")
+        asset.update(version=version, source_uri="fixture://D5-" + version + ".json")
+        (folder / "D5.json").write_text(json.dumps([card]), encoding="utf8")
+        path = folder / "manifest.json"
+        path.write_text(json.dumps(dict(dataset="fixture", assets=[asset])), encoding="utf8")
+        return path
+
+    def assert_pending(self, reason):
+        with self.assertRaisesRegex(ValueError, reason):
+            self.ledger.recheck(*self.args)
+        entry = self.ledger.audit(*self.key)
+        self.assertEqual(entry["notice"]["state"], "needs_review")
+        self.assertNotIn("review", entry)
+        self.assertEqual(entry["original"], self.report)
+        self.assertEqual(self.ledger.db.execute("SELECT count(*) FROM reports").fetchone()[0], 1)
+
+    def test_unrelated_refresh(self):
+        self.task.refresh(simulated("applied"), self.other)
+        self.assert_pending("target event")
+
+    def test_event_label_only(self):
+        self.task.refresh(simulated("applied"), self.event)
+        self.assert_pending("target standard")
+
+    def test_wrong_revision(self):
+        with self.assertRaisesRegex(ValueError, "standard revision"):
+            self.task.refresh(simulated("applied"), self.event, standard_manifest=self.manifest("T3"))
+        self.assert_pending("target event")
+
+    def test_different_clause_same_revision(self):
+        with self.assertRaisesRegex(ValueError, "target clause"):
+            self.task.refresh(simulated("applied"), self.event, standard_manifest=self.manifest(clause="2"))
+        self.assert_pending("target event")
+        self.task.refresh(simulated("applied"), self.event, standard_manifest=self.manifest())
+        self.assertEqual(self.ledger.recheck(*self.args)["review"]["applied_version"], "T2")
+
+    def test_same_version_loaded_for_another_event(self):
+        other = change_event("fixture", "standard", "T1", "T2", self.event["effective"],
+                             refs=self.event["refs"], source="different-revision")
+        self.task.refresh(simulated("applied"), other, standard_manifest=self.manifest())
+        self.task.refresh(simulated("applied"), self.event)
+        self.assert_pending("target standard")
+
+    def test_unrelated_change_after_loading(self):
+        self.task.refresh(simulated("applied"), self.event, standard_manifest=self.manifest())
+        self.task.refresh(simulated("applied"), self.other)
+        self.assert_pending("target event")
+        self.task.refresh(simulated("applied"), self.event, standard_manifest=self.manifest())
+        self.assertEqual(self.ledger.recheck(*self.args)["new"]["active_versions"]["D5"], "T2")
+
+    def test_new_clause_evaluated(self):
+        self.task.refresh(simulated("applied"), self.event, standard_manifest=self.manifest())
+        pair = self.ledger.recheck(*self.args)
+        self.assertEqual(pair["original"], self.report)
+        self.assertEqual(pair["review"]["applied_version"], "T2")
+        self.assertEqual(pair["new"]["status"], "pending")
+        self.assertEqual(pair["new"]["missing"], ["second_confirmation"])
+        self.assertEqual(pair["original"]["status"], "supported")
+        self.assertNotEqual(pair["original"]["decision"]["id"], pair["new"]["decision"]["id"])
+        ids = []
+        for report, version in ((pair["original"], "T1"), (pair["new"], "T2")):
+            record = report["decision"]["record"]
+            self.assertEqual(record["inputs"]["standard"]["version"], version)
+            source, = [e for e in record["assessment"]["evidence"] if e["role"] == "standard"]
+            self.assertEqual(source["asset_version"], version)
+            ids.append(source["evidence_id"])
+        self.assertNotEqual(*ids)
+        self.assertEqual(pair, self.ledger.recheck(*self.args))
+        self.assertEqual(self.ledger.db.execute("SELECT count(*) FROM reports").fetchone()[0], 2)
