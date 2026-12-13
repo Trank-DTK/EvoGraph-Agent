@@ -1,0 +1,440 @@
+{
+  "dataset": "fixture",
+  "case": "test-02",
+  "model_calls": 0,
+  "nexent_deployed": false,
+  "skill_review": "simulated",
+  "archived_event": "a8e3dbe62930c64f706ecd35af0ac7e9f368fa5a581542f9b39bd9f78bc7f35d",
+  "fact_event": {
+    "state": "no_schema_change",
+    "steps": []
+  },
+  "patch_id": "eab4bbd25c2e434fdfffd34f9dd09c895f8691ffbeead14f8fb340f1d372d291",
+  "steps": [
+    {
+      "skill": "knowledge-evolution",
+      "step": "recheck_mapping",
+      "reason": "D4 已可表达"
+    },
+    {
+      "skill": "maintenance-review",
+      "step": "query_graph",
+      "reason": "追加第三跳白名单"
+    },
+    {
+      "skill": "maintenance-review",
+      "step": "search_documents",
+      "reason": "回查 D4 同版来源"
+    }
+  ],
+  "tools": [
+    "search_faultcase",
+    "query_graph",
+    "search_documents",
+    "check_standard"
+  ],
+  "skill_versions": {
+    "maintenance-review": "732689ab62000c6f6670ccf43e9668a871a5763616abd1e5c8aa075ee65aa9af",
+    "knowledge-evolution": "a00a71f814e264a8dc040fb3455ab503f374afafd2a0e5020397912690a01c12"
+  },
+  "config": {
+    "dataset": "fixture",
+    "aliases": {
+      "P-07": [
+        "七号柜",
+        "P07"
+      ],
+      "P-08": [
+        "八号柜"
+      ],
+      "P-09": [
+        "九号柜"
+      ]
+    },
+    "asset_ids": [
+      "D1",
+      "D2",
+      "D2-08",
+      "D2-09",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "relations": [
+      "HAS_MODEL",
+      "CONFIGURED_WITH",
+      "CONDITIONAL_ALTERNATIVE"
+    ],
+    "max_hops": 3,
+    "max_retries": 1,
+    "standard_id": "TEST-01",
+    "version": "T1",
+    "item": "candidate_review"
+  },
+  "rollback": {
+    "dataset": "fixture",
+    "aliases": {
+      "P-07": [
+        "七号柜",
+        "P07"
+      ],
+      "P-08": [
+        "八号柜"
+      ],
+      "P-09": [
+        "九号柜"
+      ]
+    },
+    "asset_ids": [
+      "D1",
+      "D2",
+      "D2-08",
+      "D2-09",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "relations": [
+      "HAS_MODEL",
+      "CONFIGURED_WITH"
+    ],
+    "max_hops": 3,
+    "max_retries": 1,
+    "standard_id": "TEST-01",
+    "version": "T1",
+    "item": "candidate_review"
+  },
+  "local_replay": {
+    "before": {
+      "status": "pending",
+      "steps": [
+        {
+          "step": "history",
+          "tool": "search_faultcase",
+          "parents": [],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "66d2dfa5187c404b99178d6f4964ce84d805081af698a0e8fed5c315ce48fdf5",
+          "input_digest": "e591083fa56c149aef99fa3b5eb0e63c8edd02ed4419ab34d2b85d344ac934c8"
+        },
+        {
+          "step": "path",
+          "tool": "local_path_check",
+          "parents": [
+            "history"
+          ],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "66d2dfa5187c404b99178d6f4964ce84d805081af698a0e8fed5c315ce48fdf5",
+          "input_digest": "98faa86fb4b93d8aa53dfa99ffd9fd40d5563922ebf2cfc2f43a3c36ce7abbcf"
+        },
+        {
+          "step": "standard",
+          "tool": "check_standard",
+          "parents": [],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "66d2dfa5187c404b99178d6f4964ce84d805081af698a0e8fed5c315ce48fdf5",
+          "input_digest": "ac4be7daa451d95990e70053a47ecc17e78951b0803506fbadd5b4d3defc736b"
+        },
+        {
+          "step": "business",
+          "tool": "budget_and_stock",
+          "parents": [],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "66d2dfa5187c404b99178d6f4964ce84d805081af698a0e8fed5c315ce48fdf5",
+          "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        {
+          "step": "assessment",
+          "tool": "evidence_summary",
+          "parents": [
+            "path",
+            "standard"
+          ],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "66d2dfa5187c404b99178d6f4964ce84d805081af698a0e8fed5c315ce48fdf5",
+          "input_digest": "cf7ad51fd03f306276b6a03f9ba0bf6ccb0ede7f3bf1506a1316412e39f8f081"
+        },
+        {
+          "step": "report",
+          "tool": "decision",
+          "parents": [
+            "assessment",
+            "business"
+          ],
+          "action": "compute",
+          "reason": "new_branch",
+          "knowledge": "66d2dfa5187c404b99178d6f4964ce84d805081af698a0e8fed5c315ce48fdf5",
+          "input_digest": "7e6a303dfa08c319756167aba3624faabbe4ec78362532a055798ae1d26e2459"
+        }
+      ],
+      "source_checks": [
+        {
+          "tool": "search_documents",
+          "asset_ids": [
+            "D2"
+          ],
+          "evidence_ids": [
+            "ev-8b93ae725aa08690a79aa336",
+            "ev-e1b47e5b1c5a721e47404f3e",
+            "ev-fac722acb21dfe06b00ed00a"
+          ]
+        },
+        {
+          "tool": "search_documents",
+          "asset_ids": [
+            "D3"
+          ],
+          "evidence_ids": [
+            "ev-c0bb0181fbd72b0c149b4672"
+          ]
+        }
+      ],
+      "skill_version": "f5869b0fe69333c612d1d68949c69b9134446e777697c149eea54ef41d5a255e",
+      "inputs": {
+        "device": "七号柜",
+        "candidate": "B",
+        "symptom": "温升告警",
+        "facts": {
+          "environment": "dry",
+          "scenario": "fixture",
+          "records_complete": true
+        },
+        "standard": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        }
+      }
+    },
+    "after": {
+      "status": "supported",
+      "steps": [
+        {
+          "step": "history",
+          "tool": "search_faultcase",
+          "parents": [],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "c05a6178e35cc4266408e4ed2b5417caae85131cf2555dbc4e6e5c7109072384",
+          "input_digest": "e591083fa56c149aef99fa3b5eb0e63c8edd02ed4419ab34d2b85d344ac934c8"
+        },
+        {
+          "step": "path",
+          "tool": "local_path_check",
+          "parents": [
+            "history"
+          ],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "c05a6178e35cc4266408e4ed2b5417caae85131cf2555dbc4e6e5c7109072384",
+          "input_digest": "98faa86fb4b93d8aa53dfa99ffd9fd40d5563922ebf2cfc2f43a3c36ce7abbcf"
+        },
+        {
+          "step": "standard",
+          "tool": "check_standard",
+          "parents": [],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "c05a6178e35cc4266408e4ed2b5417caae85131cf2555dbc4e6e5c7109072384",
+          "input_digest": "ac4be7daa451d95990e70053a47ecc17e78951b0803506fbadd5b4d3defc736b"
+        },
+        {
+          "step": "business",
+          "tool": "budget_and_stock",
+          "parents": [],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "c05a6178e35cc4266408e4ed2b5417caae85131cf2555dbc4e6e5c7109072384",
+          "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        {
+          "step": "assessment",
+          "tool": "evidence_summary",
+          "parents": [
+            "path",
+            "standard"
+          ],
+          "action": "compute",
+          "reason": "initial",
+          "knowledge": "c05a6178e35cc4266408e4ed2b5417caae85131cf2555dbc4e6e5c7109072384",
+          "input_digest": "cf7ad51fd03f306276b6a03f9ba0bf6ccb0ede7f3bf1506a1316412e39f8f081"
+        },
+        {
+          "step": "report",
+          "tool": "decision",
+          "parents": [
+            "assessment",
+            "business"
+          ],
+          "action": "compute",
+          "reason": "new_branch",
+          "knowledge": "c05a6178e35cc4266408e4ed2b5417caae85131cf2555dbc4e6e5c7109072384",
+          "input_digest": "7c6e11035209e556a6ba7382037f16a8b94db32ebe197efd7e9dcf32410eeb8b"
+        }
+      ],
+      "source_checks": [
+        {
+          "tool": "search_documents",
+          "asset_ids": [
+            "D2"
+          ],
+          "evidence_ids": [
+            "ev-8b93ae725aa08690a79aa336",
+            "ev-e1b47e5b1c5a721e47404f3e",
+            "ev-fac722acb21dfe06b00ed00a"
+          ]
+        },
+        {
+          "tool": "search_documents",
+          "asset_ids": [
+            "D3"
+          ],
+          "evidence_ids": [
+            "ev-c0bb0181fbd72b0c149b4672"
+          ]
+        },
+        {
+          "tool": "search_documents",
+          "asset_ids": [
+            "D4"
+          ],
+          "evidence_ids": [
+            "ev-26f619b286145a88afeb3b23"
+          ]
+        }
+      ],
+      "skill_version": "4195fbfea8d4cde08ef8f9672191a45bf667c4500c6a69303cb74d40d11e4f2a",
+      "inputs": {
+        "device": "七号柜",
+        "candidate": "B",
+        "symptom": "温升告警",
+        "facts": {
+          "environment": "dry",
+          "scenario": "fixture",
+          "records_complete": true
+        },
+        "standard": {
+          "object_type": "Switchboard",
+          "item": "candidate_review",
+          "version": "T1"
+        }
+      }
+    }
+  },
+  "feedback": {
+    "reason": "unexpressed_claim",
+    "destination": "knowledge-evolution",
+    "execution": "731d8172059aa867e6fbdc263bb817ac460259e54a7e84ae34b7d3a361b108c5",
+    "evidence": [
+      "ev-26f619b286145a88afeb3b23"
+    ],
+    "required": {
+      "direction": [
+        "A",
+        "B"
+      ],
+      "types": [
+        "Part",
+        "Part"
+      ],
+      "conditions": {
+        "environment": "dry",
+        "model": "M",
+        "revision": "R2"
+      },
+      "form": "edge"
+    },
+    "controls": {
+      "missing_source": "retrieve",
+      "timeout": "retry",
+      "misread": "clarify"
+    }
+  },
+  "neo4j": {
+    "reader": {
+      "before": {
+        "graph_status": "pending",
+        "history": "ok",
+        "source_checks": [
+          {
+            "tool": "search_documents",
+            "asset_ids": [
+              "D2"
+            ],
+            "evidence_ids": [
+              "ev-8b93ae725aa08690a79aa336",
+              "ev-e1b47e5b1c5a721e47404f3e",
+              "ev-fac722acb21dfe06b00ed00a"
+            ]
+          },
+          {
+            "tool": "search_documents",
+            "asset_ids": [
+              "D3"
+            ],
+            "evidence_ids": [
+              "ev-c0bb0181fbd72b0c149b4672"
+            ]
+          }
+        ],
+        "standard": "applicable",
+        "missing_fields": [
+          "fitment_evidence"
+        ]
+      },
+      "after": {
+        "graph_status": "ok",
+        "history": "ok",
+        "source_checks": [
+          {
+            "tool": "search_documents",
+            "asset_ids": [
+              "D2"
+            ],
+            "evidence_ids": [
+              "ev-8b93ae725aa08690a79aa336",
+              "ev-e1b47e5b1c5a721e47404f3e",
+              "ev-fac722acb21dfe06b00ed00a"
+            ]
+          },
+          {
+            "tool": "search_documents",
+            "asset_ids": [
+              "D3"
+            ],
+            "evidence_ids": [
+              "ev-c0bb0181fbd72b0c149b4672"
+            ]
+          },
+          {
+            "tool": "search_documents",
+            "asset_ids": [
+              "D4"
+            ],
+            "evidence_ids": [
+              "ev-26f619b286145a88afeb3b23"
+            ]
+          }
+        ],
+        "standard": "applicable",
+        "missing_fields": []
+      },
+      "rollback_matches": true
+    },
+    "fresh_namespace": {
+      "submission": {
+        "state": "pending",
+        "submitted": true,
+        "selection": "edge",
+        "review": false,
+        "publication": false
+      },
+      "ontology": "v1",
+      "published_edges": 7
+    }
+  }
+}
