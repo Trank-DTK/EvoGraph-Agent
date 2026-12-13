@@ -7,11 +7,24 @@
 仓库根目录使用 Python 标准库。保留 Git 检出的原始换行，A 组轨迹按文件字节计算 SHA-256。若提示 snapshot mismatch，先检查换行和快照版本，不要改写历史轨迹。
 
 ~~~powershell
-python -X utf8 -m unittest tests.test_evidence tests.test_crosscheck
+python -X utf8 -m unittest tests.test_evidence tests.test_crosscheck tests.test_innovation
 python -X utf8 -m evidence.crosscheck
 ~~~
 
 [结果 JSON](run/c-crosscheck.json) 与 [代码](../evidence/crosscheck.py) 对应。遇到不一致，程序报错并以非零状态退出。脚本对照固定验收案例，新增轨迹或更换测试输入时应同步更新预期。
+
+## PR #15 评审复验
+
+单独运行 `python -X utf8 -m unittest tests.test_crosscheck.ArchiveRegressionTests -v`。异常输入只修改内存副本。测试调用完整 audit() 检查错误记录被拒绝，并将正常复跑结果与 c-crosscheck.json 逐字段比较。
+
+|核查点|反例|修复后的行为|
+|---|---|---|
+|[跨边版次](https://github.com/Trank-DTK/EvoGraph-Agent/pull/15#discussion_r4901525112)|输入 M2 或 R3，或将第二跳换成有真实证据的 R3 配置并同步 matched|按每条路径的铭牌关系绑定型号和版次，独立比较输入、各跳条件和匹配值。R3 可作为排除项，不能作为 R2 路径的中间边。assess 返回 conflict，并列出双方的值和铭牌证据|
+|[关系引用](https://github.com/Trank-DTK/EvoGraph-Agent/pull/15#discussion_r4901525113)|D4 引用有效的 D1 工单，或将关系和出处同时换成另一组有效编号|快照 1 使用 before.json，快照 2 使用 fixture.json。核对该步资料、受影响的关系集合及每条关系的完整证据，再用 B2 的 infer 复算结构变化及版本|
+|[审核分离](https://github.com/Trank-DTK/EvoGraph-Agent/pull/15#discussion_r4901525116)|审核和发布同人、空白身份或实例更新跳过复核|三个步骤均检查非空身份，按统一字符宽度、首尾空白和大小写比较。另核对审核记录摘要、提案编号与回执的快照及本体版本|
+|[历史工单](https://github.com/Trank-DTK/EvoGraph-Agent/pull/15#discussion_r4901525118)|只替换 D1 摘录，或在原文中改掉设备号|使用数据流水线的 sections 解析单条工单并核对结构化字段。资料不一致时本地预核验返回 pending 和 snapshot_review|
+
+核验只证明测试归档内的对应关系。身份字符串和摘要不能证明真实操作者身份或组织权限，仍须由发布服务执行鉴权。此复跑依赖仓库内的 evolution/inference.py 和 graph_reasoning/snapshot.py，无需启动 Neo4j。
 
 ## #7　Columbia 资料核查
 
