@@ -21,7 +21,7 @@ def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
     return _combine(bundle, tools, trace, check)
 
 
-def _trace(bundle, tools, device, candidate, symptom, facts):
+def _trace(bundle, tools, device, candidate, symptom, facts, *, history_lookup=None, visible=None):
     code, target = tools.device_code(device), norm(candidate)
     if not isinstance(facts, dict):
         raise ValueError("facts 须为对象")
@@ -54,12 +54,14 @@ def _trace(bundle, tools, device, candidate, symptom, facts):
         missing.append("candidate")
     if any(not checked(e) for e in plates if e["fields"]):
         missing.append("plate_review")
-    history = tools.search_faultcase(device=device, symptom=symptom,
+    history = (history_lookup or tools.search_faultcase)(device=device, symptom=symptom,
                                      model=conditions.get("model"), revision=conditions.get("revision"))
     refs.extend(history["evidence"])
     warnings.extend(history["warnings"])
     entities = {x["entity_id"]: x["name"] for x in bundle["entities"]}
     relations = bundle["relations"]
+    if visible is not None:
+        relations = [r for r in relations if r["relation_id"] in visible]
 
     def outgoing(kind, start, end=None):
         return [r for r in relations if r["type"] == kind and entities[r["source_entity_id"]] == start
