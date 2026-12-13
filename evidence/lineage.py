@@ -4,13 +4,35 @@ import csv
 import io
 import re
 
-from data_pipeline.parsers import LABELS, tables
-from .bundle import active, alias_index, align, checked, uid
+from data_pipeline.parsers import LABELS, sections, tables
+from .bundle import active, alias_index, align, checked, norm, uid
+
+
+def reconcile_plate(facts, plate):
+    """Keep external facts independent until the observed identity agrees."""
+    context = dict(facts)
+    conflicts = []
+    for key in ("model", "revision"):
+        if key not in plate:
+            continue
+        actual = facts.get(key)
+        if actual is not None and actual != "":
+            if not isinstance(actual, str) or not actual.strip():
+                raise ValueError("invalid " + key)
+            if norm(actual) != plate[key]:
+                conflicts.append(dict(field=key, expected=plate[key], actual=actual))
+                continue
+        context[key] = plate[key]
+    return context, conflicts
 
 
 def _check_excerpt(row):
     loc, fields, text = row["locator"], row["fields"], row["excerpt"]
-    if row["modality"] == "table":
+    if row["role"] == "fault":
+        parts = list(sections(text, "fault"))
+        if len(parts) != 1 or parts[0][2] != fields:
+            raise ValueError("fault text disagrees with fields")
+    elif row["modality"] == "table":
         cells = loc["cells"]
         headers = sorted(cells, key=lambda k: (len(loc["columns"][k]), loc["columns"][k]))
         raw = io.StringIO()
