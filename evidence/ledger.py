@@ -4,7 +4,52 @@ import sqlite3
 from datetime import datetime, timezone
 
 from graph_reasoning.snapshot import digest, encode, require
-from .bundle import norm
+from .bundle import checked, norm
+
+
+def _clauses(record, version):
+    """Only count clauses actually evaluated and backed by cited evidence."""
+    answer = record["assessment"]
+    refs = {e["evidence_id"]: e for e in answer["evidence"]}
+    keys = set()
+    for clause in answer["data"]["standard"]["clauses"]:
+        card = clause["card"]
+        require(card["version"] == version and clause["evidence_ids"], "wrong clause version")
+        for eid in clause["evidence_ids"]:
+            row = refs.get(eid)
+            require(row and row["role"] == "standard" and checked(row)
+                    and row["fields"] == card and row["asset_version"] == version
+                    and row["asset_id"] == "D5", "missing standard citation")
+        keys.add((card["issuer"], card["standard_id"], card["clause"], card["item"], card["object_type"]))
+    return keys
+
+
+def _verify_change(change, previous, current):
+    before, after = change["before"], change["after"]
+    old, new = (r["decision"]["record"] for r in (previous, current))
+    require(current["graph"].get("change") == change["event_id"] and
+            current["decision"]["id"] != previous["decision"]["id"], "decision did not apply event")
+    if change["kind"] == "standard":
+        require(current["active_versions"].get("D5") == after and
+                new["inputs"]["standard"]["version"] == after, "obsolete standard")
+        old_keys = _clauses(old, before)
+        new_keys = _clauses(new, after)
+        expected = {f"{key[1]}@{before}/{key[2]}" for key in old_keys}
+        targets = set(change["refs"].get("standard", []))
+        require(old_keys and old_keys <= new_keys and (not targets or expected & targets),
+                "target clause not evaluated")
+    elif change["kind"] == "asset":
+        old_ids = {e["evidence_id"] for e in old["assessment"]["evidence"]
+                   if e["asset_id"] == "D4" and e["asset_version"] == before}
+        require(after == "withdrawn" and "D4" not in current["active_versions"]
+                and old_ids.intersection(change["refs"].get("evidence", []))
+                and not any(e["asset_id"] == "D4" for e in new["assessment"]["evidence"]),
+                "withdrawal not reflected")
+    elif change["kind"] == "ontology":
+        require(old["ontology_version"] == before and new["ontology_version"] == after
+                and current["graph"]["ontology"] == after, "wrong ontology version")
+    else:
+        raise ValueError("unverified event kind")
 
 
 def _time(value):
@@ -132,10 +177,14 @@ class Ledger:
             return entry
         original = entry["original"]
         require(task.task_id == original["task_id"], "wrong task")
-        new = task.run(original["decision"]["record"]["inputs"], full=True)
+        change = entry["change"]
+        args = task.recheck_inputs(change, original["decision"]["record"])
+        new = task.run(args, full=True)
         require(new["report_id"] != rid and new["dataset"] == self.domain
                 and new["knowledge"] != original["knowledge"], "updated task dependencies required")
-        review = dict(authorization=authorization, new_id=new["report_id"],
+        _verify_change(change, original, new)
+        review = dict(authorization=authorization, new_id=new["report_id"], event_id=event,
+                      applied_version=change["after"], snapshot=new["decision"]["record"]["snapshot"],
                       at=datetime.now(timezone.utc).isoformat(), state="rechecked_pending_signoff")
         with self.db:
             self._save(new)
