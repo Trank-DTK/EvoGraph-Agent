@@ -1,11 +1,19 @@
 """Local evidence pre-check. Does not publish or simulate a graph release."""
 from .bundle import checked, norm
+from .lineage import verified_index
 from .tools import EvidenceTools, compare, result
 
 LABELS = {"supported": "有资料支持列为候选", "conflict": "与适用条件冲突", "pending": "证据不足"}
 
 
 def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
+    try:
+        verified_index(bundle)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return result("pending", dict(judgment=LABELS["pending"], scope=dict(device=device, candidate=candidate),
+                      history=[], path=[], excluded=[], conflicts=[], standard={"status": "pending", "clauses": []},
+                      source="local_evidence_only", dataset=bundle.get("dataset")),
+                      warnings=["活动快照与证据不一致，请从原件重新构建并复核"], missing=["snapshot_review"])
     tools = EvidenceTools(bundle)
     code, target = tools.device_code(device), norm(candidate)
     facts = facts or {}
@@ -93,11 +101,6 @@ def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
                     conflicts.extend(excluded)
                 else:
                     missing.append("fitment_evidence")
-                    # One targeted lookup for incomplete, unreviewed or reversed rows.
-                    retry = tools.search_documents(target, roles=["fitment"], missing_fields=["candidate"])
-                    refs.extend(retry["evidence"])
-                    warnings.extend(retry["warnings"])
-                    warnings.append("补检后未找到方向和条件可核对的适配记录")
     standard = standard or {}
     check = tools.check_standard(facts=facts, **standard)
     refs.extend(check["evidence"])
@@ -110,8 +113,46 @@ def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
     status = "conflict" if conflicts else "pending"
     if len(path) == 3 and check["status"] == "applicable" and not conflicts and not missing:
         status = "supported"
+    follow_up = None
+    if status == "pending":
+        follow_up = _supplement(tools, selected, code, target, conditions, missing, path)
+        if follow_up:
+            refs.extend(follow_up.pop("evidence"))
+            warnings.append("补检只提供线索，待复核后再更新证据包")
     data = dict(judgment=LABELS[status], scope=dict(conditions, device=code, candidate=target),
                 history=history["data"], path=path, excluded=excluded, conflicts=conflicts,
                 standard=dict(status=check["status"], clauses=check["data"]),
-                source="local_evidence_only", dataset=bundle["dataset"])
+                source="local_evidence_only", dataset=bundle["dataset"], follow_up=follow_up)
     return result(status, data, refs, warnings, missing)
+
+
+def _supplement(tools, plates, device, target, scope, missing, path):
+    """Choose at most one gap. Do not infer observations from applicability rules."""
+    if not device or not target:
+        return None
+    if "nameplate" in missing:
+        query = dict(question=device, roles=["plate"], missing_fields=["device"])
+    elif plates and ("revision" in missing or "model" in missing):
+        query = dict(asset_ids=sorted(plates), roles=["plate"],
+                     missing_fields=[k for k in ("revision", "model") if k in missing])
+    elif "configuration" in missing:
+        query = dict(question=scope["model"], roles=["configuration"], missing_fields=["part"])
+    elif "fitment_evidence" in missing:
+        query = dict(question=target, roles=["fitment"], missing_fields=["candidate"])
+    else:
+        # Only consider observations explicitly tied to this equipment.
+        query = dict(question=device, roles=["observation"], missing_fields=sorted(set(missing)))
+    reply = tools.search_documents(**query)
+    def relevant(row):
+        f = row["fields"]
+        if row["role"] == "observation" or (row["role"] == "plate" and f.get("device")):
+            return tools.device_code(f["device"]) == device
+        if row["role"] == "configuration":
+            return all(norm(f.get(k)) == scope[k] for k in ("model", "revision"))
+        if row["role"] == "fitment":
+            return (norm(f.get("candidate")) == target and norm(f.get("part")) == path[1]["target"]
+                    and all(norm(f.get(k)) == scope[k] for k in ("model", "revision")))
+        return True
+    rows = [e for e in reply["evidence"] if relevant(e)]
+    return dict(tool="search_documents", inputs=query, status=reply["status"] if rows else "not_found",
+                evidence_ids=[e["evidence_id"] for e in rows], evidence=rows)
