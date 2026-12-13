@@ -180,7 +180,7 @@ def evaluate(files, ref):
     out["publication"] = ("到场时已发布，完成复查" if complete and
                           out["original"]["before"]["state"] == "applied" else
                           "批准后发布，摘要一致" if complete else "待补原提案回执")
-    out["independent"] = "四份新回执摘要一致" if out["replay_ids"] else "未收到独立复跑回执"
+    out["independent"] = "B-replay 单文件内四条复跑记录核验一致" if out["replay_ids"] else "未收到独立复跑回执"
     return out
 
 

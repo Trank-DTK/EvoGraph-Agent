@@ -19,7 +19,9 @@ Courtesy: National Transportation Safety Board. 出自 NTSB/MAR-01/02。按 [NTS
 
 Windows OCR（en-US，144 dpi）在**图注**中把 10 读作 IO。原读数保留在 JSON 的 ocr 字段。[A 组于 2026-12-13 确认](https://github.com/Trank-DTK/EvoGraph-Agent/issues/7#issuecomment-7671450044)原图、图注校正及 B2、B3 与 10、12 号单元的关联。图 5 标出的 9、11 是间隔位置。此次沿用原 OCR，未重新识别。确认只涵盖 2c376ba 中的 N4，不涵盖年鉴图片或适配关系。
 
-复核状态为 confirmed_reference_only。报告按已核对的 N1、N2 版本和文件摘要重新构建来源，核对调查页、表格坐标与 N4 证据编号。若资料发生变化，需重新核对，不能沿用旧的确认。独立厂商配置、设备适用性和资料使用授权仍待核实，fitment 保持 pending，snapshot_update 保持 on_hold。N4 不进入活动快照。
+复核状态为 confirmed_reference_only。报告按已核对的 N1、N2 版本和文件摘要重新构建来源，核对调查页、表格坐标与 N4 证据编号。若资料发生变化，需重新核对，不能沿用旧的确认。[项目负责人已确认本次收集的厂商资料可用于本项目](https://github.com/Trank-DTK/EvoGraph-Agent/issues/7)，此记录不推定其他用途或再分发权利。
+
+[NTSB 报告印刷页 13](https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=21) 可确认主配电板制造商为 Federal Pacific Electric Company of New Jersey。验收时须将独立厂商图纸或配置表的编号、版次、页码和适用型号或序列范围与 COL-MSB 的设备记录逐项比对，记录覆盖的单元、排除项及复核依据。同厂商或同单元编号不足以证明适配。在关联与范围核实前，fitment 保持 pending，snapshot_update 保持 on_hold。N4 不进入活动快照。
 
 ## C2 · 报告判断与引用复核
 

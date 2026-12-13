@@ -108,6 +108,8 @@ class C3Tests(unittest.TestCase):
     def test_b_only(self):
         result = evaluate({FILES[3]: self.new}, self.ref)
         self.assertEqual(result["missing"], list(FILES[:3]))
+        self.assertIn("B-replay 单文件", result["independent"])
+        self.assertTrue(result["manual_review_required"])
         self.assertIn("待补", result["publication"])
 
     def test_old_id(self):
