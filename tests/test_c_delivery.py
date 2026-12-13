@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from evidence.bundle import load
 from evidence.crosscheck import RUN
@@ -15,8 +16,18 @@ class Delivery(unittest.TestCase):
         self.assertEqual([r["locator"]["row"] for r in out["table"]], [2, 3])
         self.assertNotIn(out["photo_reference"]["asset_id"], pack["active_versions"])
         self.assertFalse(out["photo_reference"]["verified_this_run"])
+        self.assertTrue(out["photo_reference"]["image_verified"])
+        self.assertEqual(out["photo_reference"]["review_status"], "pending_team_review")
         self.assertEqual(out["fitment"], "pending")
         self.assertEqual(pack, load(RUN / "public.json"))
+
+    def test_replaced_image(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "substitute.jpg"
+            path.write_bytes(b"other")
+            with patch("scripts.c_delivery.PHOTO", path):
+                with self.assertRaisesRegex(ValueError, "N4 image hash mismatch"):
+                    columbia(load(RUN / "public.json"))
 
     def test_pdf_change(self):
         with TemporaryDirectory() as tmp:
