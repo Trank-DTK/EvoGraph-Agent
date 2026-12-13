@@ -71,6 +71,80 @@ class WorkbenchTests(unittest.TestCase):
         for q in ["天气怎么样", Q.replace("07", "08"), Q.replace("B", "B2"), Q.replace("B", "部件 C")]:
             self.assertEqual(self.client.post("/api/query", json={"question": q}).status_code, 422)
 
+    def test_all_workbench_presets(self):
+        for question, expected in [
+            ("P-07 温升告警，环境干燥，资料完整，B 能否列入候选？", "supported"),
+            ("P-07 环境潮湿，资料完整，B 能否列入候选？", "conflict"),
+            ("七号柜环境未知，资料完整，候选件 B 是否适配？", "pending"),
+            ("P-07 环境干燥，资料不全，能否使用候选件 B？", "conflict"),
+        ]:
+            with self.subTest(question=question):
+                rows = events(self.client.post("/api/query", json={"question": question}))
+                self.assertEqual(rows[-1]["value"]["status"], expected)
+
+    def test_replacement_direction(self):
+        stem = "P-07，环境干燥，资料完整，"
+        for request in ("B 能否替代 A？", "能否用 B 替换原件 A？", "候选件 B 是否适配？",
+                        "B 能否列入候选？", "A 能否由 B 替代？"):
+            with self.subTest(request=request):
+                rows = events(self.client.post("/api/query", json={"question": stem + request}))
+                self.assertEqual(rows[-1]["value"]["status"], "supported")
+        for request in ("A 能否替代 B？", "B 能否替代 C？", "B 是否可被 A 替换？",
+                        "B 能否替代？", "A 和 B 可以互换吗？", "B 能否替代 A 或 C？",
+                        "原件B，候选件A，B 能否列入候选？", "B 能否替代 A？A 能否替代 B？"):
+            with self.subTest(request=request):
+                response = self.client.post("/api/query", json={"question": stem + request})
+                self.assertEqual(response.status_code, 422)
+
+    def test_uncertain_or_withdrawn_facts(self):
+        for facts, env, records in (
+                ("环境干燥？资料完整？", None, None),
+                ("环境干燥?资料完整，", None, True),
+                ("环境干燥，资料完整吗？", "dry", None),
+                ("环境干燥，资料完整，但现场环境不确定，", None, True),
+                ("环境干燥，资料完整，但资料并不完整，", "dry", None),
+                ("环境干燥，资料完整，实际并非干燥，", None, True),
+                ("环境干燥，资料完整，但以上信息尚未确认，", None, None),
+                ("环境干燥且资料完整？", None, None)):
+            with self.subTest(facts=facts):
+                q = "P-07，" + facts + "B 能否列入候选？"
+                result = events(self.client.post("/api/query", json={"question": q}))[-1]["value"]
+                self.assertEqual(result["assumptions"], dict(environment=env, records_complete=records))
+                self.assertEqual(result["status"], "pending")
+
+    def test_nexent_completion_boundary(self):
+        skill = bridge.package("fixture")[0]
+        tools = [dict(type="tool", tool_name="read_skill_md", tool_arguments={"skill_name": skill}),
+                 dict(type="tool", tool_name="search_faultcase")]
+        delta = dict(type="final_answer", answer_phase="delta", content="目前查到的记录中，")
+        complete = dict(type="final_answer", answer_phase="complete", content="")
+        factory = httpx.Client
+
+        def reply(request):
+            if request.url.path.endswith("/agent/run"):
+                return httpx.Response(200, text=payload)
+            return httpx.Response(200, json={})
+
+        for tail, end, expected in (
+                ([], "", None), ([], "data: [DONE]\n\n", delta["content"]),
+                ([complete], "", delta["content"]),
+                ([dict(complete, content="修订正文")], "", "修订正文"),
+                ([dict(complete, content="旧", accepted_answer="最终正文")], "", "最终正文"),
+                ([complete, delta], "", None),
+                ([complete, dict(type="error")], "", None),
+                ([], 'data: {"data":', None)):
+            with self.subTest(tail=tail, end=end), patch.object(bridge, "agent_id", return_value=7), \
+                    patch.object(httpx, "Client", side_effect=lambda **kw: factory(
+                        transport=httpx.MockTransport(reply), **kw)):
+                payload = "".join("data: " + json.dumps({"data": e}) + "\n\n"
+                                  for e in tools + [delta] + tail) + end
+                rows = events(self.client.post("/api/nexent", json=ASK))
+                if expected is None:
+                    self.assertEqual([e["event"] for e in rows], ["tool", "tool", "error"])
+                    self.assertNotIn(delta["content"], str(rows))
+                else:
+                    self.assertEqual(rows[-1]["value"]["answer"], expected)
+
     def test_explicit_compare(self):
         plan = events(self.client.post("/api/query", json={"question": Q}))[-1]["value"]
         saved = self.client.post("/api/tasks", json=dict(name="验证", **plan["assumptions"])).json()

@@ -40,25 +40,29 @@ def events(lines):
     block = []
     for line in lines:
         if line.startswith("data:"):
-            block.append(line[5:].strip())
+            data = line[5:].strip()
+            if not block and data == "[DONE]":
+                yield None  # Explicit transport completion, distinct from EOF.
+                return
+            if not data and not block:
+                continue
+            block.append(data)
             try:
                 body = json.loads("\n".join(block))
             except ValueError:
-                if block == ["[DONE]"]:
-                    break
                 continue
             block.clear()
             yield body["data"] if isinstance(body.get("data"), dict) else body
         elif not line and block:
             raise ValueError("Invalid SSE")
-    if block and block != ["[DONE]"]:
+    if block:
         raise ValueError("Truncated SSE")
 
 
 def ask(body, emit):
     skill = package(body.domain)[0]
     answer = ""
-    loaded = called = False
+    loaded = called = finished = False
     with httpx.Client(base_url="http://localhost:3000/api/", trust_env=False, timeout=150) as client:
         api(client, "user/signin", json={"email": body.email, "password": body.password.get_secret_value()})
         try:
@@ -67,10 +71,15 @@ def ask(body, emit):
             with client.stream("POST", "agent/run", json=payload) as response:
                 response.raise_for_status()
                 for event in events(response.iter_lines()):
+                    if event is None:
+                        finished = True
+                        break
                     kind = event.get("type")
                     if kind == "error":
                         raise ValueError("Failed run")
                     if kind == "tool":
+                        answer = ""
+                        finished = False
                         name = event["tool_name"]
                         if name == "read_skill_md":
                             args = event.get("tool_arguments")
@@ -86,11 +95,22 @@ def ask(body, emit):
                         emit({"event": "tool", "tool": name, "state": "called"})
                     if kind == "final_answer":
                         chunk = event.get("content") or ""
-                        if chunk:
-                            answer = answer + chunk if event.get("answer_phase") == "delta" else chunk
+                        phase = event.get("answer_phase")
+                        if phase == "complete":
+                            # Nexent may send an empty trailer after streaming the body.
+                            # A rewritten or explicitly accepted answer supersedes deltas.
+                            accepted = event.get("accepted_answer") or ""
+                            if accepted.strip() or chunk.strip():
+                                answer = accepted if accepted.strip() else chunk
+                            finished = True
+                        elif phase in (None, "delta"):
+                            answer = ("" if finished else answer) + chunk
+                            finished = False
+                        else:
+                            raise ValueError("Unknown answer phase")
         finally:
             client.post("user/logout")
-    if not (loaded and called and answer.strip()):
+    if not (loaded and called and finished and answer.strip()):
         raise ValueError("Incomplete run")
     # Link only exact in-scope IDs. A match does not attest to the model's interpretation.
     cited = set(re.findall(r"(?<![a-zA-Z0-9])ev-[a-f0-9]{24}(?![a-zA-Z0-9])", answer))
