@@ -1,0 +1,216 @@
+{
+  "mode": "offline_archive_comparison",
+  "platform_archive": {
+    "public": {
+      "run_id": "debug-a0cf0d5a43954b76a19aa991ba3e13d2",
+      "requests": [
+        "req-03f76f7dd88c444e",
+        "req-b317c6321c594896"
+      ],
+      "statuses": [
+        "pending",
+        "not_found"
+      ]
+    },
+    "fixture": {
+      "run_id": "debug-042b1c6a6be547aa806e48ce5cc956bf",
+      "requests": [
+        "req-6219f81326c748ce",
+        "req-31e038f5a3b64f40"
+      ],
+      "statuses": [
+        "ok",
+        "ok"
+      ]
+    }
+  },
+  "graph_archive": {
+    "public": {
+      "version": "v1",
+      "chains": [
+        [
+          "rel-956745e211f63130bc8ce989"
+        ]
+      ],
+      "excluded": 0,
+      "checked_edges": 1
+    },
+    "fixture": {
+      "version": "v2",
+      "chains": [
+        [
+          "rel-a710ef6a9521317077f0151e",
+          "rel-388538e067ae5859a7c5f1a3",
+          "rel-f3517229b65e525a36cb2896"
+        ]
+      ],
+      "excluded": 1,
+      "checked_edges": 3
+    }
+  },
+  "graph_reviews_simulated": true,
+  "local_replay": {
+    "public": {
+      "assets": 4,
+      "evidence": 6,
+      "modalities": [
+        "table",
+        "text"
+      ],
+      "entities": 6,
+      "relation_candidates": 4,
+      "clauses": 2,
+      "cases": 4,
+      "passed": 4,
+      "claims": 5,
+      "covered": 5
+    },
+    "fixture": {
+      "assets": 7,
+      "evidence": 17,
+      "modalities": [
+        "image",
+        "table",
+        "text"
+      ],
+      "entities": 9,
+      "relation_candidates": 8,
+      "clauses": 1,
+      "cases": 6,
+      "passed": 6,
+      "claims": 11,
+      "covered": 11
+    }
+  },
+  "review_comparison": {
+    "test-01": {
+      "status": "pending",
+      "hops": 2,
+      "missing": [
+        "fitment_evidence"
+      ]
+    },
+    "test-02": {
+      "status": "supported",
+      "hops": 3,
+      "missing": []
+    },
+    "test-03": {
+      "status": "conflict",
+      "hops": 2,
+      "missing": []
+    },
+    "test-04": {
+      "status": "pending",
+      "hops": 0,
+      "missing": [
+        "revision"
+      ]
+    },
+    "test-05": {
+      "status": "pending",
+      "hops": 2,
+      "missing": [
+        "environment"
+      ]
+    },
+    "test-06": {
+      "status": "conflict",
+      "hops": 3,
+      "missing": []
+    }
+  },
+  "simulated_schema_changes": {
+    "v1": [
+      "FaultCase",
+      "Part",
+      "HISTORICAL_PART",
+      "Device",
+      "Model",
+      "HAS_MODEL",
+      "CONFIGURED_WITH",
+      "HAS_HISTORY"
+    ],
+    "v2": [
+      "CONDITIONAL_ALTERNATIVE"
+    ]
+  },
+  "COL-MSB": {
+    "sources": [
+      {
+        "asset_id": "N1",
+        "asset_version": "extract-1",
+        "evidence_id": "ev-924f4c2d565a5ab3cbf4dc8e",
+        "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA00MM030.aspx",
+        "locator": {
+          "section": "Columbia 主配电板事故",
+          "line_start": 1,
+          "line_end": 7
+        }
+      },
+      {
+        "asset_id": "N2",
+        "asset_version": "extract-1",
+        "evidence_id": "ev-2eb91e713bc77bd29a5d7bc4",
+        "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+        "locator": {
+          "row": 2,
+          "columns": {
+            "设备编号": "A2",
+            "单元": "B2",
+            "记录": "C2",
+            "原页": "D2",
+            "图号": "E2",
+            "脚注": "F2"
+          },
+          "cells": {
+            "设备编号": "COL-MSB",
+            "单元": "10",
+            "记录": "配电板受损单元之一",
+            "原页": "17",
+            "图号": "6",
+            "脚注": "原报告第 20 页另有描述"
+          },
+          "page": 17,
+          "figure": "6"
+        }
+      },
+      {
+        "asset_id": "N2",
+        "asset_version": "extract-1",
+        "evidence_id": "ev-dff5ecc9b24d0fd71474d34a",
+        "source_uri": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+        "locator": {
+          "row": 3,
+          "columns": {
+            "设备编号": "A3",
+            "单元": "B3",
+            "记录": "C3",
+            "原页": "D3",
+            "图号": "E3",
+            "脚注": "F3"
+          },
+          "cells": {
+            "设备编号": "COL-MSB",
+            "单元": "12",
+            "记录": "配电板受损单元之一",
+            "原页": "17",
+            "图号": "6",
+            "脚注": "原报告第 18 页另有描述"
+          },
+          "page": 17,
+          "figure": "6"
+        }
+      }
+    ],
+    "modalities": [
+      "table",
+      "text"
+    ],
+    "missing_roles": [
+      "configuration",
+      "fitment",
+      "plate"
+    ]
+  }
+}
