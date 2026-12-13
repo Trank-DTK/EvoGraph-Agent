@@ -1,0 +1,76 @@
+[
+  {
+    "run_id": "debug-15be5221234547a9a96972cf29401313",
+    "tools": [
+      "query_graph"
+    ],
+    "result": {
+      "time": "2026-12-13T00:19:55.968739+00:00",
+      "request_id": "req-315d3716658c427d",
+      "tool": "query_graph",
+      "role": "reader",
+      "dataset": "fixture",
+      "snapshot": "06e173be66d42fbbb6b1998372ee750047114b0fbaf3bb03af510f06e59766c0",
+      "status": "ok",
+      "evidence_ids": [
+        "ev-26f619b286145a88afeb3b23",
+        "ev-8b93ae725aa08690a79aa336",
+        "ev-c0bb0181fbd72b0c149b4672",
+        "ev-d5c9e921158467b647b251e6",
+        "ev-e1b47e5b1c5a721e47404f3e",
+        "ev-fac722acb21dfe06b00ed00a"
+      ],
+      "paths": [
+        [
+          {
+            "type": "HAS_MODEL",
+            "relation_id": "rel-a710ef6a9521317077f0151e",
+            "evidence_ids": [
+              "ev-8b93ae725aa08690a79aa336",
+              "ev-e1b47e5b1c5a721e47404f3e",
+              "ev-fac722acb21dfe06b00ed00a"
+            ]
+          },
+          {
+            "type": "CONFIGURED_WITH",
+            "relation_id": "rel-388538e067ae5859a7c5f1a3",
+            "evidence_ids": [
+              "ev-c0bb0181fbd72b0c149b4672"
+            ]
+          },
+          {
+            "type": "CONDITIONAL_ALTERNATIVE",
+            "relation_id": "rel-f3517229b65e525a36cb2896",
+            "evidence_ids": [
+              "ev-26f619b286145a88afeb3b23"
+            ]
+          }
+        ]
+      ],
+      "ontology_version": "v2"
+    }
+  },
+  {
+    "run_id": "debug-e6b40be54b314cbaba1c449c24cdd77e",
+    "tools": [
+      "read_skill_md",
+      "read_skill_config",
+      "read_skill_md",
+      "propose_ontology_update"
+    ],
+    "result": {
+      "time": "2026-12-13T00:19:49.416809+00:00",
+      "request_id": "req-a83ea463a9bc414f",
+      "tool": "propose_ontology_update",
+      "role": "proposer",
+      "dataset": "fixture",
+      "snapshot": "06e173be66d42fbbb6b1998372ee750047114b0fbaf3bb03af510f06e59766c0",
+      "status": "proposed",
+      "evidence_ids": [
+        "ev-26f619b286145a88afeb3b23"
+      ],
+      "paths": [],
+      "ontology_version": null
+    }
+  }
+]

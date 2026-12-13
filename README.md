@@ -31,7 +31,7 @@ powershell.exe -NoProfile -File scripts/read_plate.ps1 -Image examples/fixture/p
 
 见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。C 组的本地预核验可独立运行。A 组已完成 Nexent 维修核验、分域 MCP 和 B1 单跳查询联调。本私有仓库包含团队指定的 [9 份船舶 Markdown](data/documents/)，供联调使用。部分图片为外部链接。公开发布前需逐份核对再分发授权。
 
-B1 的 `graph_reasoning/` 提供 Neo4j 快照导入、人工基线审核与来源回查。B2 的 `evolution/` 提供本体归纳、独立审核与版本发布，附[知识演化 Skill](skills/knowledge-evolution/SKILL.md)。B3 的 `GraphTools.query_graph` 查询已发布的有向路径，逐条返回证据和条件。B2、B3 的平台接入仍待联调，A2 可对照[公开查询与六组模拟结果](docs/run/b3-graph.json)和[复跑说明](docs/b3-graphrag.md)。
+B1 的 `graph_reasoning/` 提供 Neo4j 快照导入、人工基线审核与来源回查。B2 的 `evolution/` 提供本体归纳、独立审核与版本发布，附[知识演化 Skill](skills/knowledge-evolution/SKILL.md)。B3 的 `GraphTools.query_graph` 查询已发布的有向路径，逐条返回证据和条件。[B2 提案与 B3 三跳查询已完成 Nexent 模拟联调](docs/trial.md)，可对照[公开查询与六组模拟结果](docs/run/b3-graph.json)和[复跑说明](docs/b3-graphrag.md)。
 
 ## A 组 Windows 集成
 
