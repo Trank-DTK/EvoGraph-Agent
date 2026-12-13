@@ -22,6 +22,13 @@ def render(r):
     rows.append(["本轮 B · 新提案", *describe(replay.get("proposer"))])
     rows.append(["本轮 B · 独立读图", *describe(replay.get("separate_simulation"))])
     headers = ["范围", "状态", "本体", "关系数", "dry", "wet", "缺环境"]
+    local = r.get("local_b")
+    note = "未导入 B 本机摘要。"
+    if local:
+        note = (f"B 本机 758a7a4 记录了 {local['tests']['ran']} 项测试、{local['calls']} 次 MCP 调用、"
+                f"{local['path_evidence']} 条路径证据和 1 条 R3 排除证据。平台对话 0 次，原提案发布未知。")
+        rows.extend([["B 本机 · 新提案", *describe(local["proposal"])],
+                     ["B 本机 · 读图对照", *describe(local["control"])]])
     missing = "、".join(r["missing"]) or "无"
     received = "、".join(r["received"]) or "未收到"
     ids = " / ".join(r["replay_ids"]) or "未收到"
@@ -45,7 +52,7 @@ def render(r):
              "", "## 本轮交接", "", "- A 原提案：" + r["publication"], "- B 独立复跑：" + r["independent"],
              "- 本轮收到：" + received, "- 待补：" + missing,
              "- 人工签核：未核对。工具只比对摘要，不能代替原始回答、身份和现场检查。",
-             "", "## 状态与条件对照", "", *table(headers, rows),
+             "", "## 状态与条件对照", "", *table(headers, rows), "", note,
              "", f"原提案历史记录时间为 {archive}。下次现场状态以新回执为准。历史对照与原提案处于不同命名空间。",
              "B 读图对话对应 dry。wet 和缺环境为脚本回查，不能计为新增模型对话。",
              "", "## C3 本地复跑指标", "", *table(fields, metrics),
@@ -90,6 +97,7 @@ mark{{background:#ffe6af;color:#684606;padding:4px 12px;border-radius:12px}}
 <section><b>A　{escape(r['publication'])}　　B　{escape(r['independent'])}</b>
 <p>待补文件　{escape(missing)}</p><small>历史核验于 {escape(archive)}。本轮现场回执须独立核对。</small></section>
 <h2>01　图谱状态</h2><section>{grid(headers, rows)}
+<p>{escape(note)}</p>
 <p>原提案只看 proposer。独立读图的 v2 不能证明原提案已发布。</p></section>
 <h2>02　案例与证据</h2><section>{grid(fields, metrics)}
 <p class="path">P-07　→　M　→　A　→　B</p>

@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 
 from scripts.c3_handoff import FILES, RUN, archive, collect, evaluate, load, run
 from scripts.c3_report import render
+from tests.test_c3_local import sample
 
 
 class C3Tests(unittest.TestCase):
@@ -202,3 +203,18 @@ class C3Tests(unittest.TestCase):
             path.write_text('{"state":"approved","state":"applied"}', encoding="utf8")
             with self.assertRaisesRegex(ValueError, "重复"):
                 collect([path.parent])
+
+    def test_platform_cannot_reuse_local_ids(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            local = root / "b.json"
+            doc = sample(self.ref)
+            local.write_text(json.dumps(doc), encoding="utf8")
+            for name, receipt in self.files.items():
+                (root / name).write_text(json.dumps(receipt), encoding="utf8")
+            self.assertFalse(run([root], root / "ok", local)["missing"])
+            doc["local_mcp_calls"]["reader"][0]["request_id"] = self.new["trials"][1]["request_id"]
+            local.write_text(json.dumps(doc), encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "平台复用"):
+                run([root], root / "bad", local)
+            self.assertFalse((root / "bad").exists())

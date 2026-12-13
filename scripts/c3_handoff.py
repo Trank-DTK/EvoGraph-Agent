@@ -10,6 +10,7 @@ from evidence.bundle import load
 from evidence.crosscheck import RUN, audit
 from scripts.check_trial_replay import verify, require
 from scripts.c3_report import render
+from scripts.c3_local import verify_local
 
 FILES = ("A-before.json", "A-after.json", "A-handoff.json", "B-replay.json")
 GUIDE = "758a7a4d22ad38d3f0f1a960f168f77b71490f0c"
@@ -175,10 +176,19 @@ def evaluate(files, ref):
     return out
 
 
-def run(folders, destination):
+def run(folders, destination, local_b=None):
     ref = archive()
     files, hashes = collect(folders)
     result = evaluate(files, ref)
+    if local_b is not None:
+        require(local_b.is_file() and not local_b.is_symlink(), "B 本机摘要路径无效")
+        raw = local_b.read_bytes()
+        doc = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
+        info = verify_local(doc, ref, GUIDE)
+        if FILES[3] in files:
+            local_ids = {c["request_id"] for calls in doc["local_mcp_calls"].values() for c in calls}
+            require(local_ids.isdisjoint(identifiers(files[FILES[3]])[1]), "平台复用了本机请求编号")
+        result["local_b"] = dict(info, sha256=sha256(raw).hexdigest())
     result.update(guide=GUIDE, checked_at=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
                   metrics=ref["metrics"], historical_checked_at=ref["historical"]["checked_at"],
                   historical=ref["historical"]["integration"]["proposer"],
@@ -195,10 +205,11 @@ def run(folders, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipts", type=Path, action="append", default=[])
+    parser.add_argument("--local-b", type=Path, help="B 本机 Neo4j/MCP 摘要，单独核对")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     try:
-        result = run(args.receipts, args.out)
+        result = run(args.receipts, args.out, args.local_b)
     except FileExistsError:
         parser.exit(1, "输出目录已存在，请另选新目录。\n")
     except (KeyError, IndexError, TypeError, AttributeError, OSError, UnicodeError, json.JSONDecodeError):
@@ -206,6 +217,8 @@ def main():
     except ValueError as exc:
         parser.exit(1, "核验未通过：" + str(exc) + "\n")
     print(result["publication"], result["independent"], "仍需人工核对")
+    if "local_b" in result:
+        print("B 本机 Neo4j/MCP 摘要一致，不计入平台回执")
     if result["missing"]:
         print("待补", ", ".join(result["missing"]))
         raise SystemExit(2)

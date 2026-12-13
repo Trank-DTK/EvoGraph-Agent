@@ -11,11 +11,30 @@
 | 案例通过 / 总数 | 4 / 4 | 6 / 6 |
 | 有证据支持的预设断言 / 总数 | 5 / 5 | 11 / 11 |
 
-本次重建的指标与 [metrics.json](run/metrics.json) 一致。统计范围为固定离线样例，详见 [案例生成逻辑](../evidence/demo.py)。Python 3.8.9 和 3.12.9 各通过同一套 122 项 C 组离线及接口测试，其中 23 项覆盖 C3 核验。两轮结果不能相加，也不能计为新平台对话。
+本次重建的指标与 [metrics.json](run/metrics.json) 一致。统计范围为固定离线样例，详见 [案例生成逻辑](../evidence/demo.py)。Python 3.8.9 和 3.12.9 各通过同一套 131 项 C 组离线及接口测试，其中 32 项覆盖 C3 核验。两轮结果不能相加，也不能计为新平台对话。
 
 - [集成机历史摘要](run/a3-integration.json) 于北京时间 09:57:13 记录原提案为 approved、v1、7 条，publication_verified 为 false，三种环境条件均 pending。未取得之后的现场发布实测回执。
 - [独立模拟报告](run/Neo4j-trial-dc345d0.json) 只用于对照。读图模拟域为 v2、8 条，dry、wet、缺环境分别为 ok、conflict、pending。不能据此登记原提案已发布，也不能代替手册 B 的新对话。
 - [原维修轨迹](review-traces.json) 和 [提案与读图轨迹](trial-traces.json) 作为编号与证据基线。尚未收到四份新摘要，现场执行人、分人发布、对话原文、服务恢复和配置清理均待现场确认。没有进行计费复跑或发布操作。
+
+## B 组本机 Neo4j 与 MCP 补充核验
+
+单独读取基线 758a7a4 的 B 组本机摘要，也可与 --receipts 同用。原始输入保存在队内，不随代码提交。
+
+~~~powershell
+python -X utf8 -m scripts.c3_handoff --local-b D:\handoff\A3-Neo4j-758a7a4.json --out build/c3-b-local
+python -X utf8 -m unittest tests.test_c3_handoff tests.test_c3_local
+~~~
+
+| 检查项 | 2026-12-13 B 组实测摘要与 C3 对照 |
+|---|---|
+| 基线 | 公开与模拟快照摘要一致。B 组报告 190 项通过，单独计数 |
+| 工具 | 6 个独立请求，覆盖条款、补检、工单、文档、提案、读图。逐次核对状态和证据集合 |
+| 路径 | 三条边对照 b3-graph.json，5 条有效证据。R3 单独排除 |
+| 空间 | 新提案 pending，v1、7 条。独立读图 simulation，v2、8 条。第三空间的自动化发布只作模拟 |
+| 平台 | 0 次新对话。原提案发布状态未知，四份正式回执仍待补 |
+
+只提供本机 JSON 时退出码仍为 2。report.json 的 local_b 单列文件摘要与统计，不复制请求编号、路径或未知输入字段。平台与本机复用请求编号时拒绝通过。工具核对脱敏记录的一致性，无法据此鉴定执行者身份或还原现场日志。该校验针对本次固定基线，不接受其他测试规模或版本作为同一批次。
 
 ## Windows 操作
 
