@@ -1,6 +1,6 @@
 """Local evidence pre-check. Does not publish or simulate a graph release."""
 from .bundle import checked, norm
-from .lineage import verified_index
+from .lineage import reconcile_plate, verified_index
 from .tools import EvidenceTools, compare, result
 
 LABELS = {"supported": "有资料支持列为候选", "conflict": "与适用条件冲突", "pending": "证据不足"}
@@ -16,7 +16,7 @@ def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
                       warnings=["活动快照与证据不一致，请从原件重新构建并复核"], missing=["snapshot_review"])
     tools = EvidenceTools(bundle)
     code, target = tools.device_code(device), norm(candidate)
-    facts = facts or {}
+    facts = {} if facts is None else facts
     if not isinstance(facts, dict):
         raise ValueError("facts 须为对象")
     evidence = {e["evidence_id"]: e for e in tools.records}
@@ -39,6 +39,11 @@ def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
             conflicts.append({"field": key, "values": sorted(set(values))})
         else:
             conditions[key] = values[0]
+    actual, identity_conflicts = reconcile_plate(facts, conditions)
+    for conflict in identity_conflicts:
+        conflict["evidence_ids"] = [e["evidence_id"] for e in plates
+                                    if checked(e) and conflict["field"] in e["fields"]]
+    conflicts.extend(identity_conflicts)
     if not target:
         missing.append("candidate")
     if any(not checked(e) for e in plates if e["fields"]):
@@ -82,7 +87,6 @@ def assess(bundle, device, candidate="", symptom="", facts=None, standard=None):
                 part = path[-1]["target"]
                 possible = outgoing("CONDITIONAL_ALTERNATIVE", part, target)
                 accepted, uncertain = [], []
-                actual = dict(facts, model=model, revision=revision)
                 for rel in possible:
                     include(rel)
                     absent, differences, matched = compare(rel["conditions"], actual)
