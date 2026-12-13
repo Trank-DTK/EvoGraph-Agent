@@ -92,12 +92,16 @@
           212.4
         ]
       },
+      "file": "examples/public-linked/N4-columbia-figure6.jpg",
+      "image_verified": true,
       "image_sha256": "d888b25fdaba14f2727800a2c306ed4875c4cac69d3725ee4dba6337f3ab30db",
       "pixels": [
         590,
         443
       ],
       "review_status": "pending_team_review",
+      "credit": "Courtesy: National Transportation Safety Board",
+      "policy": "https://www.ntsb.gov/about/policies/pages/policies.aspx",
       "ocr": {
         "engine": "Windows.Media.Ocr/en-US",
         "dpi": 144,
@@ -125,7 +129,7 @@
       "figure": 5,
       "manufacturer": "Federal Pacific Electric Company of New Jersey"
     },
-    "authorization": "source reference only",
+    "authorization": "NTSB public image policy; Figure 6 has no third-party credit",
     "fitment": "pending",
     "outstanding": [
       "A image review",
