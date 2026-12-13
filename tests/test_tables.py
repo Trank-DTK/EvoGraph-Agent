@@ -58,6 +58,20 @@ class TableTests(unittest.TestCase):
         revised = Documents(self.folder).search("示例值", table_only=True)["evidence"][0]
         self.assertNotEqual(hit["evidence_id"], revised["evidence_id"])
 
+    def test_table_short_literals_preserve_symbols_and_paragraph_validation(self):
+        self.path.write_text("<table><tr><td>25°C</td><td>5*</td><td>50</td></tr></table>", encoding="utf8")
+        docs = Documents(self.folder)
+        for term, expected in (("°C", "25°C"), ("5*", "5*")):
+            with self.subTest(term=term):
+                for query in (term, f" {term} "):
+                    self.assertEqual([h["excerpt"] for h in docs.search(query, table_only=True)["evidence"]],
+                                     [expected])
+                with self.assertRaises(ValueError):
+                    docs.search(term)
+        for term in (" ° ", "5 ", "  ", "5" * 101):
+            with self.subTest(term=term), self.assertRaises(ValueError):
+                docs.search(term, table_only=True)
+
     def test_reject_whole_malformed_table_but_keep_text(self):
         for bad in ('<tr><td rowspan="2">错误</td></tr>', '<tr><td colspan="0">错误</td></tr>',
                     '<tr><td>错误</td><td>内容</td></tr><tr><td>错误</td></tr>',

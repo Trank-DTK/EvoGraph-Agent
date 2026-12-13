@@ -95,7 +95,7 @@ class Documents:
 
     def search(self, query, equipment_id=None, asset_ids=None, limit=5, table_only=False):
         # No verified equipment mapping yet. Never widen the scope silently.
-        q = normalize(query)
+        q = query.strip() if table_only else normalize(query)
         if len(q) < 2 or len(query) > 100 or not 1 <= limit <= 20:
             raise ValueError("请提供 2 至 100 个有效字符的关键词，limit 限 1 至 20。")
         scope = self.assets if asset_ids is None else self.assets.intersection(asset_ids)
@@ -104,7 +104,7 @@ class Documents:
             # Match literal cell contents, preserving punctuation in model and part numbers.
             hits = [cell.evidence(name, asset, version)
                     for asset, (name, version, cells) in self.tables.items() if asset in scope
-                    for cell in cells if query.strip() in cell.text][:limit]
+                    for cell in cells if q in cell.text][:limit]
         elif equipment_id is None and scope:
             keys = {q[i:i+2] for i in range(len(q) - 1)}
             best = {}
