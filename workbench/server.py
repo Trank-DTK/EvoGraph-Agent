@@ -3,6 +3,7 @@ import asyncio
 import json
 import re
 import secrets
+import unicodedata
 from functools import lru_cache
 from getpass import getuser
 from hashlib import sha256
@@ -45,34 +46,64 @@ class Review(BaseModel):
     token: SecretStr = Field(min_length=1, max_length=100)
 
 
+# This router has exactly one directed substitution. Match the whole request
+# rather than inferring the original and candidate from an isolated part name.
+_CANDIDATE = r"(?:候选件?|部件|备件|零件)?B"
+_ORIGINAL = r"(?:原件|原部件|原配件|部件|零件)?A"
+_MODAL = r"(?:能否|能不能|能|是否可以|是否可|是否能|是否|可以|可不可以|可)?"
+_ACTION = r"(?:替代|替换|代替|取代)"
+_INTENT = re.compile(
+    rf"(?:请问|请核验|请复核)?(?:"
+    rf"{_CANDIDATE}{_MODAL}(?:列入候选件?|作为候选件?|适配|可用|使用|{_ACTION}{_ORIGINAL})"
+    rf"|{_MODAL}(?:使用|用|拿){_CANDIDATE}{_ACTION}{_ORIGINAL}"
+    rf"|{_ORIGINAL}{_MODAL}(?:由|被){_CANDIDATE}{_ACTION}"
+    rf"|{_MODAL}(?:将|把){_ORIGINAL}(?:换成|替换为){_CANDIDATE}"
+    rf"|{_MODAL}(?:使用|列入候选){_CANDIDATE}"
+    rf")(?:吗|呢)?"
+)
+_ENV = re.compile(r"(?:的)?(?:在|处于)?(?:现场)?(?:环境|工况)?(?:为|是|已确认)?"
+                  r"(干燥|潮湿|湿润)(?:环境|工况)?(?:下)?")
+_RECORDS = re.compile(r"(?:资料|记录|材料|档案)(?:已|确认|均)?"
+                      r"(完整|齐全|齐备|不全|不完整|不齐全|缺失|有缺失)")
+
+
 def parse(text):
-    """Conservative extraction for just the P-07 / B fixture, never assume a missing fact."""
-    q = re.sub(r"\s+", "", text.upper()).replace("－", "-")
+    """Only accept unambiguous assertions. An unresolved mention vetoes earlier facts."""
+    q = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text).upper())
     devices = re.findall(r"P-?\d+|[一二三四五六七八九十]+号柜", q)
-    parts = re.findall(r"(?:候选件?|部件|备件|零件)([A-Z]\d*)", q)
-    if (not devices or set(devices) - {"P-07", "P07", "七号柜"}
-            or set(parts) - {"B"} or not re.search(r"(?<![A-Z0-9])B(?![A-Z0-9])", q)
-            or not re.search("候选|适配|替代|替换|列入|复核|可用", q)):
-        raise HTTPException(422, "本地图谱只核验 P-07 与候选件 B。请参考示例，其他问题可使用 Nexent 问答。")
+    if not devices or set(devices) - {"P-07", "P07", "七号柜"}:
+        raise HTTPException(422, "本地图谱只核验 P-07。请明确设备编号。")
+    q = re.sub(r"^(?:P-?07|七号柜)(?:配电柜)?", "", q)
     environments, completeness = set(), set()
-    for phrase in re.split(r"[,，。、；;？！?!]|且|并且", q):
-        if re.search("不确定|不明|未知|是否|假如|未确认|不知|可能|并非|并不|不是|未必|不算|不太|或者|还是", phrase):
-            continue
-        if re.fullmatch(r"(?:P-?07|七号柜)?(?:的)?(?:在|处于)?(?:现场)?(?:环境|工况)?(?:为|是|已确认)?(?:干燥|潮湿|湿润)(?:环境|工况)?(?:下)?", phrase):
-            environments.add("dry" if "干燥" in phrase else "wet")
-        if re.fullmatch(r"(?:资料|记录|材料|档案)(?:已|确认|均)?(?:完整|齐全|齐备|不全|不完整|不齐全|缺失|有缺失)", phrase):
-            completeness.add(not re.search("不|缺", phrase))
-    env = environments.pop() if len(environments) == 1 else None
-    complete = completeness.pop() if len(completeness) == 1 else None
-    if "干燥" in q and re.search("湿润|潮湿", q):
-        env = None
-    if "环境未知" in q or "环境未确认" in q:
-        env = None
-    if re.search("(?:资料|记录|材料|档案)(?:未知|未确认|不明)", q):
-        complete = None
-    if re.search("不全|不完整|不齐|缺失", q) and complete:
-        complete = None
-    return dict(environment=env, records_complete=complete)
+    intents = 0
+    for clause, mark in re.findall(r"([^,。、;?!]+)(\??)", q):
+        # Apply a question mark to the whole conjunction before splitting facts.
+        for phrase in re.split("并且|且", clause):
+            if not phrase or phrase in ("温升告警", "出现温升告警"):
+                continue
+            if _INTENT.fullmatch(phrase):
+                intents += 1
+                continue
+            if re.search(r"[A-Z]|原件|候选|替代|替换|互换|代替|取代|适配", phrase):
+                raise HTTPException(422, "请明确方向。仅支持原件 A、候选件 B，例如“B 能否替代 A？”")
+            env = _ENV.fullmatch(phrase)
+            records = _RECORDS.fullmatch(phrase)
+            if env and not mark:
+                environments.add("dry" if env[1] == "干燥" else "wet")
+            elif records and not mark:
+                completeness.add(records[1] in ("完整", "齐全", "齐备"))
+            else:
+                # A correction can be scoped to one fact or withdraw both.
+                about_env = re.search("环境|工况|干燥|潮湿|湿润", phrase)
+                about_records = re.search("资料|记录|材料|档案|完整|齐全|齐备|不全|缺失", phrase)
+                if about_env or not about_records:
+                    environments.add(None)
+                if about_records or not about_env:
+                    completeness.add(None)
+    if intents != 1:
+        raise HTTPException(422, "请只提一个适配问题，例如“P-07，B 能否列入候选？”")
+    return dict(environment=environments.pop() if len(environments) == 1 else None,
+                records_complete=completeness.pop() if len(completeness) == 1 else None)
 
 
 def stream(work, error):
