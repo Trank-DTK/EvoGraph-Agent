@@ -31,15 +31,20 @@ def _business(budget=None, price=None, in_stock=None):
 
 class Session:
     """Cache only within a fixed snapshot. An edit creates a new immutable history entry."""
-    def __init__(self, pack, version):
+    def __init__(self, pack, version, *, visible=None):
         self._pack = deepcopy(pack)
         verified_index(self._pack)
         if not isinstance(version, str) or not version.strip():
             raise ValueError("ontology version required")
         self._version = version
+        self._visible = None if visible is None else frozenset(visible)
+        if pack["dataset"] == "fixture" and version == "v1":
+            baseline = {r["relation_id"] for r in pack["relations"]
+                        if r["type"] != "CONDITIONAL_ALTERNATIVE"}
+            self._visible = baseline if visible is None else baseline.intersection(self._visible)
         self._snapshot = digest(pack)
         self._tools = EvidenceTools(self._pack)
-        self._cache, self._records = {}, {}
+        self._cache, self._records, self._history_inputs = {}, {}, {}
         self._path_fields = {"model", "revision"}
         self._clause_fields = set()
         for edge in pack["relations"]:
@@ -62,10 +67,11 @@ class Session:
             raise ValueError("unknown clause selector")
         inputs = dict(device=device, candidate=candidate, symptom=symptom, facts=facts,
                       standard=standard, business=business)
-        computed, reused = [], []
+        computed, reused, stage_inputs = [], [], {}
 
         def stage(name, key, run):
             token = (name, digest(key))
+            stage_inputs[name] = token[1]
             if token in self._cache:
                 reused.append(name)
             else:
@@ -74,8 +80,17 @@ class Session:
             return self._cache[token], token
 
         policy, _ = stage("business", business, lambda: _business(**business))
+        def history(**query):
+            return stage("history", query, lambda: self._tools.search_faultcase(**query))[0]
+
         trace, t = stage("path", [device, candidate, symptom, _subset(facts, self._path_fields)],
-                         lambda: _trace(self._pack, self._tools, device, candidate, symptom, facts))
+                         lambda: _trace(self._pack, self._tools, device, candidate, symptom, facts,
+                                        history_lookup=history, visible=self._visible))
+        if "path" in reused:
+            reused.append("history")
+            stage_inputs["history"] = self._history_inputs[t]
+        else:
+            self._history_inputs[t] = stage_inputs["history"]
         check, c = stage("standard", [standard, _subset(facts, self._clause_fields)],
                          lambda: self._tools.check_standard(facts=facts, **standard))
         reply, _ = stage("assessment", [t, c], lambda: _combine(self._pack, self._tools, trace, check))
@@ -99,15 +114,16 @@ class Session:
                       dependencies=dependencies)
         key = digest(record)
         self._records[key] = record
-        return dict(id=key, record=deepcopy(record), recomputed=computed, reused=reused)
+        return dict(id=key, record=deepcopy(record), recomputed=computed, reused=reused,
+                    stage_inputs=stage_inputs)
 
-    def edit(self, key, **patch):
-        original = self._records[key]
-        args = deepcopy(original["inputs"])
+    @staticmethod
+    def patched(tools, inputs, patch):
+        args = deepcopy(inputs)
         if set(patch) - set(args):
             raise ValueError("unknown change")
         if ("device" in patch and
-                self._tools.device_code(patch["device"]) != self._tools.device_code(args["device"])):
+                tools.device_code(patch["device"]) != tools.device_code(args["device"])):
             # Do not carry observations or completion attestations across devices.
             args["facts"] = {}
         # A quote and availability belong to the selected candidate.
@@ -125,6 +141,11 @@ class Session:
                         args[name][field] = v
             else:
                 args[name] = value
+        return args
+
+    def edit(self, key, **patch):
+        original = self._records[key]
+        args = self.patched(self._tools, original["inputs"], patch)
         edited = self.decide(**args)
         current = edited["record"]
         changes = {}
