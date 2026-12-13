@@ -56,6 +56,18 @@ class ExhibitionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.pack)
 
+    def test_reject_substituted_source_link(self):
+        self.pack["evidence"][0]["source_uri"] = self.pack["evidence"][-1]["source_uri"]
+        with self.assertRaisesRegex(ValueError, "snapshot mismatch: evidence"):
+            verify(self.pack)
+
+    def test_reject_coordinated_photo_change(self):
+        photo = self.pack["photos"][0]
+        record = next(e for e in self.pack["evidence"] if e["modality"] == "image")
+        photo["box_pt"] = record["locator"]["box_pt"] = [0, 0, 1, 1]
+        with self.assertRaisesRegex(ValueError, "snapshot mismatch: photos"):
+            verify(self.pack)
+
     def test_reject_changed_source_and_photo(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -76,5 +88,7 @@ class ExhibitionTests(unittest.TestCase):
             html = (out / "index.html").read_text(encoding="utf8")
             self.assertNotIn("/*DATA*/null", html)
             self.assertIn("DCA24FM013", html)
+            self.assertIn("#issuecomment-7671450044", html)
+            self.assertNotIn("待人工复核，仅用于设备定位", html)
             with self.assertRaises(FileExistsError):
                 export(out)

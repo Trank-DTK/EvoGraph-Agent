@@ -10,6 +10,7 @@ from pathlib import Path
 from data_pipeline.parsers import sha, standards
 from evidence.bundle import build as build_bundle, uid
 from evidence.tools import EvidenceTools
+from scripts.c1_review import N4_SHA, REVIEW, reviewed_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "examples" / "ict-marine"
@@ -123,6 +124,14 @@ def build(root=DATA):
 
 
 def verify(pack):
+    # Rebuild from pinned inputs. Matching references inside a modified export are insufficient.
+    for field, expected in build().items():
+        require(json.dumps(pack.get(field), sort_keys=True) == json.dumps(expected, sort_keys=True),
+                "ICT snapshot mismatch: " + field)
+    return check_graph(pack)
+
+
+def check_graph(pack):
     tools = EvidenceTools(pack)
     records = {e["evidence_id"]: e for e in pack["evidence"]}
     nodes = {n["entity_id"]: n for n in pack["entities"]}
@@ -172,7 +181,8 @@ def previous_cases(pack):
     previous = {}
     current = {c["case_id"]: c["vessel"] for c in pack["cases"]}
     for folder in ("public", "public-marine"):
-        original = build_bundle(ROOT / "examples" / folder / "manifest.json")
+        original = (reviewed_sources(ROOT) if folder == "public" else
+                    build_bundle(ROOT / "examples" / folder / "manifest.json"))
         origins = {a["asset_id"]: a["origin"] for a in original["assets"]}
         for record in original["evidence"]:
             if record["role"] != "fault":
@@ -188,7 +198,7 @@ def previous_cases(pack):
 
 def export(destination):
     pack = build()
-    counts = verify(pack)
+    counts = check_graph(pack)
     template = (DATA / "viewer.html").read_text(encoding="utf8")
     previous = previous_cases(pack)
     counts.update(previous=len(previous), overlap=sum(r["linked"] for r in previous.values()))
@@ -197,7 +207,8 @@ def export(destination):
     view["counts"] = counts
     view["previous"] = previous
     n4 = (ROOT / "examples/public-linked/N4-columbia-figure6.jpg").read_bytes()
-    require(sha(n4) == "d888b25fdaba14f2727800a2c306ed4875c4cac69d3725ee4dba6337f3ab30db", "N4 mismatch")
+    require(sha(n4) == N4_SHA, "N4 mismatch")
+    view["n4_review"] = REVIEW
     view["n4"] = base64.b64encode(n4).decode()
     view["pictures"] = {p["file"]: base64.b64encode(photo_bytes(DATA, p)).decode() for p in pack["photos"]}
     html = template.replace("/*DATA*/null", json.dumps(view, ensure_ascii=False).replace("<", "\\u003c"))

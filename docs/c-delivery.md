@@ -17,7 +17,9 @@
 
 Courtesy: National Transportation Safety Board. 出自 NTSB/MAR-01/02。按 [NTSB 图片使用政策](https://www.ntsb.gov/about/policies/pages/policies.aspx) 标注来源，图 6 未见另列第三方署名。仅使用报告内这张原始 JPEG，不扩展至厂商手册或其他第三方图片。
 
-Windows OCR（en-US，144 dpi）在**图注**中把 10 读作 IO。已按图注原文与布局更正，原读数保留在 JSON 的 ocr 字段。请 A 核对原图摘要、图号、单元和图注校正结果。独立厂商配置及适配文件的适用性和再分发许可仍待确认，B 不应将 N4 作为适配关系依据。
+Windows OCR（en-US，144 dpi）在**图注**中把 10 读作 IO。原读数保留在 JSON 的 ocr 字段。[A 组于 2026-12-13 确认](https://github.com/Trank-DTK/EvoGraph-Agent/issues/7#issuecomment-7671450044)原图、图注校正及 B2、B3 与 10、12 号单元的关联。图 5 标出的 9、11 是间隔位置。此次沿用原 OCR，未重新识别。确认只涵盖 2c376ba 中的 N4，不涵盖年鉴图片或适配关系。
+
+复核状态为 confirmed_reference_only。报告按已核对的 N1、N2 版本和文件摘要重新构建来源，核对调查页、表格坐标与 N4 证据编号。若资料发生变化，需重新核对，不能沿用旧的确认。独立厂商配置、设备适用性和资料使用授权仍待核实，fitment 保持 pending，snapshot_update 保持 on_hold。N4 不进入活动快照。
 
 ## C2 · 报告判断与引用复核
 
@@ -74,4 +76,4 @@ python -X utf8 -m scripts.c_delivery --out build/c-offline.json
 python -X utf8 -m scripts.c_delivery --pdf MAR0102.pdf --out build/c-source.json
 ~~~
 
-image_verified 表示仓库 JPEG 校验通过，verified_this_run 仅表示本次实际比对过 PDF。两者均不代替 A 组人工复核。
+image_verified 表示仓库 JPEG 校验通过，verified_this_run 仅表示本次实际比对过 PDF。A 组复核依据单独见 photo_reference.review.source。

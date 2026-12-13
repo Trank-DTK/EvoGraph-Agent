@@ -99,7 +99,24 @@
         590,
         443
       ],
-      "review_status": "pending_team_review",
+      "review_status": "confirmed_reference_only",
+      "review": {
+        "source": "https://github.com/Trank-DTK/EvoGraph-Agent/issues/7#issuecomment-7671450044",
+        "baseline": "2c376badf7fe6b6496abab19254754bdf06b80a7",
+        "account": "youta2025711",
+        "date": "2026-12-13",
+        "scope": [
+          "image",
+          "caption_correction",
+          "COL-MSB/B2/B3"
+        ],
+        "object_number": 163,
+        "spacing_positions": [
+          9,
+          11
+        ],
+        "ocr_rerun": false
+      },
       "credit": "Courtesy: National Transportation Safety Board",
       "policy": "https://www.ntsb.gov/about/policies/pages/policies.aspx",
       "ocr": {
@@ -131,9 +148,9 @@
     },
     "authorization": "NTSB public image policy; Figure 6 has no third-party credit",
     "fitment": "pending",
+    "snapshot_update": "on_hold",
     "outstanding": [
-      "A image review",
-      "OEM applicability and reproduction authorization"
+      "OEM configuration, applicability and reproduction authorization"
     ]
   },
   "C2": {

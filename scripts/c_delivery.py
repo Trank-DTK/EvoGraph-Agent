@@ -12,10 +12,11 @@ from evidence.review import assess
 from evidence.tools import EvidenceTools
 from scripts.check_trial_replay import verify
 from scripts.c_marine import marine
+from scripts.c1_review import BASE, N4_ID, N4_SHA, REVIEW, reviewed_sources
 
 PDF = "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf"
 PDF_SHA = "0e6cc49402cc335425990c8601efd5f4f5f9940ab0b3cb67c04f2265ac560a74"
-IMAGE_SHA = "d888b25fdaba14f2727800a2c306ed4875c4cac69d3725ee4dba6337f3ab30db"
+IMAGE_SHA = N4_SHA
 PHOTO = RUN.parents[1] / "examples" / "public-linked" / "N4-columbia-figure6.jpg"
 
 
@@ -23,7 +24,9 @@ def check_pdf(path):
     require(sha256(path.read_bytes()).hexdigest() == PDF_SHA, "NTSB document hash mismatch")
     from pypdf import PdfReader
     page = PdfReader(path).pages[24]
-    image = page["/Resources"]["/XObject"]["/Im9"]
+    objects = page["/Resources"]["/XObject"]
+    require(objects.raw_get("/Im9").idnum == 163, "Figure 6 object mismatch")
+    image = objects["/Im9"]
     require((image["/Width"], image["/Height"]) == (590, 443)
             and sha256(image.get_data()).hexdigest() == IMAGE_SHA, "Figure 6 mismatch")
     return True
@@ -35,12 +38,15 @@ def locate(e):
 
 def columbia(pack, pdf=None):
     require(sha256(PHOTO.read_bytes()).hexdigest() == IMAGE_SHA, "N4 image hash mismatch")
+    reviewed_sources(RUN.parents[1], pack)
+    require("N4" not in pack["active_versions"], "N4 is reference only")
     refs = verified_index(pack)
     device, = [n for n in pack["entities"] if n["type"] == "Device" and n["name"] == "COL-MSB"]
     rows = [refs[i] for i in device["evidence_ids"]]
     narrative, = [r for r in rows if r["asset_id"] == "N1"]
     units = sorted((r for r in rows if r["asset_id"] == "N2"), key=lambda r: r["locator"]["row"])
-    require(pack["dataset"] == "public" and [r["fields"]["unit_id"] for r in units] == ["10", "12"]
+    require(pack["dataset"] == "public" and len(rows) == 3
+            and [r["fields"]["unit_id"] for r in units] == ["10", "12"]
             and all(r["fields"]["device"] == device["name"] for r in rows)
             and all(r["source_uri"] == PDF + "#page=25" and r["locator"]["figure"] == "6"
                     and r["locator"]["page"] == 17 for r in units), "object or figure mismatch")
@@ -50,19 +56,24 @@ def columbia(pack, pdf=None):
     photo = dict(asset_id="N4", asset_version=PDF_SHA, modality="image", source_uri=PDF + "#page=25",
                  evidence_id=uid("ev", "public", "N4", PDF_SHA, loc), locator=loc,
                  file=PHOTO.relative_to(RUN.parents[1]).as_posix(), image_verified=True,
-                 image_sha256=IMAGE_SHA, pixels=[590, 443], review_status="pending_team_review",
+                 image_sha256=IMAGE_SHA, pixels=[590, 443], review_status="confirmed_reference_only",
+                 review=dict(source=REVIEW, baseline=BASE, account="youta2025711", date="2026-12-13",
+                             scope=["image", "caption_correction", "COL-MSB/B2/B3"],
+                             object_number=163, spacing_positions=[9, 11], ocr_rerun=False),
                  credit="Courtesy: National Transportation Safety Board",
                  policy="https://www.ntsb.gov/about/policies/pages/policies.aspx",
                  ocr=dict(engine="Windows.Media.Ocr/en-US", dpi=144, region="figure_caption",
                           observed=["8", "9", "IO", "11", "12"], corrected=["8", "9", "10", "11", "12"]),
                  verified_this_run=check_pdf(pdf) if pdf else False)
+    require(photo["evidence_id"] == N4_ID, "N4 review locator mismatch")
     return dict(dataset="public", device=device["name"], entity_id=device["entity_id"],
                 text=locate(narrative), table=[locate(e) for e in units], photo_reference=photo,
                 layout=dict(source_uri=PDF + "#page=21", printed_page=13, figure=5,
                             manufacturer="Federal Pacific Electric Company of New Jersey"),
                 authorization="NTSB public image policy; Figure 6 has no third-party credit",
                 fitment="pending",
-                outstanding=["A image review", "OEM applicability and reproduction authorization"])
+                snapshot_update="on_hold",
+                outstanding=["OEM configuration, applicability and reproduction authorization"])
 
 
 def compare_b(report, case, steps):

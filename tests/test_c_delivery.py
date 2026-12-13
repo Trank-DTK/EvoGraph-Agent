@@ -17,9 +17,35 @@ class Delivery(unittest.TestCase):
         self.assertNotIn(out["photo_reference"]["asset_id"], pack["active_versions"])
         self.assertFalse(out["photo_reference"]["verified_this_run"])
         self.assertTrue(out["photo_reference"]["image_verified"])
-        self.assertEqual(out["photo_reference"]["review_status"], "pending_team_review")
+        photo = out["photo_reference"]
+        self.assertEqual(photo["review_status"], "confirmed_reference_only")
+        self.assertEqual(photo["evidence_id"], "ev-7368536b7cc1934f9afcd22c")
+        self.assertTrue(photo["review"]["source"].endswith("#issuecomment-7671450044"))
+        self.assertEqual(photo["review"]["spacing_positions"], [9, 11])
+        self.assertEqual(out["snapshot_update"], "on_hold")
         self.assertEqual(out["fitment"], "pending")
         self.assertEqual(pack, load(RUN / "public.json"))
+
+    def test_wrong_investigation_in_asset_and_evidence(self):
+        pack = load(RUN / "public.json")
+        for row in pack["assets"] + pack["evidence"]:
+            if row["asset_id"] == "N1":
+                row["source_uri"] = "https://www.ntsb.gov/investigations/Pages/DCA95MM014.aspx"
+        with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+            columbia(pack)
+
+    def test_n4_must_remain_separate(self):
+        pack = load(RUN / "public.json")
+        pack["active_versions"]["N4"] = "1"
+        with self.assertRaisesRegex(ValueError, "reference only"):
+            columbia(pack)
+
+    def test_unreviewed_unit_coordinates(self):
+        pack = load(RUN / "public.json")
+        unit = next(e for e in pack["evidence"] if e["asset_id"] == "N2")
+        unit["locator"]["columns"]["单元"] = "B99"
+        with self.assertRaisesRegex(ValueError, "rows mismatch"):
+            columbia(pack)
 
     def test_replaced_image(self):
         with TemporaryDirectory() as tmp:

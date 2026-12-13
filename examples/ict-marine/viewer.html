@@ -54,7 +54,7 @@ function show(i){
  if(tab==='prior'){
  detail.innerHTML=tag('原有公开摘编')+'<h2>'+esc(r.vessel)+'</h2>'+fields([['调查编号',r.case_id],['现象',r.symptom],['原因摘编',r.finding],['证据编号',r.evidence_id]])+'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">查看 NTSB 调查页 ↗</a> '+(r.linked?'<button id="more">对照年鉴</button>':'');
  if(el('more'))el('more').onclick=()=>switchTo('case','',r.case_id);
- if(r.case_id==='DCA00MM030')detail.innerHTML+='<figure><img alt="Columbia 主配电板" src="data:image/jpeg;base64,'+db.n4+'"><figcaption>Courtesy: National Transportation Safety Board. <a href="https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25" target="_blank" rel="noopener">图 6 ↗</a> · 待人工复核，仅用于设备定位。</figcaption></figure>';
+ if(r.case_id==='DCA00MM030')detail.innerHTML+='<figure><img alt="Columbia 主配电板" src="data:image/jpeg;base64,'+db.n4+'"><figcaption>Courtesy: National Transportation Safety Board. <a href="https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25" target="_blank" rel="noopener">图 6 ↗</a> · <a href="'+esc(db.n4_review)+'" target="_blank" rel="noopener">A 组复核记录 ↗</a></figcaption></figure><p class="note">原图、图注校正与 10、12 号单元关联已核对。9、11 为间隔位置。仅作实景定位，厂商配置与适配授权仍待核实。</p>';
  return
  }
  const c=data.find(a=>a.case_id===r.case_id);
