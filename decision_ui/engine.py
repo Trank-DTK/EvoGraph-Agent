@@ -91,18 +91,45 @@ class Steps:
         return self.graph.tools.device_code(term)
 
 
+def _dependencies(steps):
+    """Derive the dependency index from the checksummed tool outputs, including partial paths."""
+    graph = steps["path"]["result"]["data"]
+    path = next((p for p in graph["paths"] if tuple(e["type"] for e in p) == FITMENT),
+                graph["partial_path"])
+    results = [steps[k]["result"] for k in ("history", "path", "standard")]
+    if steps["supplement"]["action"] != "skip":
+        results.append(steps["supplement"]["result"])
+    return path, dict(
+        relation_ids=[e["relation_id"] for e in path],
+        evidence_ids=sorted({e["evidence_id"] for r in results for e in r["evidence"]}),
+        path_evidence_ids=sorted({i for e in path for i in e["evidence_ids"]}),
+        clauses=[c["card"] for c in steps["standard"]["result"]["data"]],
+    )
+
+
+def _consistent(parent):
+    steps = parent.get("steps")
+    if (not isinstance(steps, dict) or set(steps) != set(STAGES)
+            or digest(steps) != parent.get("checksum")):
+        return False
+    try:
+        for key in ("history", "path", "standard"):
+            if not {"inputs", "result", "upstream", "tool"} <= steps[key].keys():
+                return False
+        path, expected = _dependencies(steps)
+        return path == parent.get("path") and digest(expected) == digest(parent.get("dependencies"))
+    except (AttributeError, KeyError, TypeError):
+        return False
+
+
 def run(graph, stamp, task_id, assumptions, parent=None, full=False):
     reason = "全量复算" if full else "首次核验"
     old = {}
     if parent and not full:
         if parent.get("task_id") != task_id or parent.get("knowledge") != stamp:
             reason = "任务、授权范围或知识版本变化"
-        elif (not isinstance(parent.get("steps"), dict) or set(parent["steps"]) != set(STAGES)
-              or digest(parent["steps"]) != parent.get("checksum")
-              or not parent.get("dependencies")
-              or not all({"inputs", "result", "upstream", "tool"} <= set(parent["steps"][k])
-                         for k in ("history", "path", "standard"))):
-            reason = "依赖记录不完整"
+        elif not _consistent(parent):
+            reason = "依赖记录缺失或与步骤结果不一致"
         else:
             old, reason = parent["steps"], ""
     workflow = Steps(graph, old, reason)
@@ -112,14 +139,7 @@ def run(graph, stamp, task_id, assumptions, parent=None, full=False):
     if "supplement" not in steps:
         steps["supplement"] = dict(tool="search_documents", inputs={}, action="skip",
                                    upstream=["path", "standard"], reason="没有可补检的缺失字段")
-    data = answer["data"]
-    path = next((p for p in data["graph"]["paths"] if tuple(e["type"] for e in p) == FITMENT),
-                data["graph"]["partial_path"])
-    clauses = data["standard"]["clauses"]
-    dependencies = dict(relation_ids=[e["relation_id"] for e in path],
-                        evidence_ids=sorted(e["evidence_id"] for e in answer["evidence"]),
-                        path_evidence_ids=sorted({i for e in path for i in e["evidence_ids"]}),
-                        clauses=[e["card"] for e in clauses])
+    path, dependencies = _dependencies(steps)
     steps["report"] = dict(tool="retrieve", inputs={k: digest(v.get("result")) for k, v in steps.items()},
                            upstream=list(steps), action="run", reason="汇总本次核验结果并生成独立快照")
     counts = {a: sum(v["action"] == a for v in steps.values()) for a in ("reuse", "run", "skip")}
@@ -134,5 +154,7 @@ def run(graph, stamp, task_id, assumptions, parent=None, full=False):
 def verify(graph, stamp, plan):
     fresh = run(graph, stamp, plan["task_id"], plan["assumptions"], plan, full=True)
     same = stamp == plan["knowledge"]
-    return dict(same_version=same, matched=same and fresh["assessment"] == plan["assessment"],
+    matched = (same and _consistent(plan) and fresh["assessment"] == plan["assessment"]
+               and fresh["dependencies"] == plan["dependencies"])
+    return dict(same_version=same, matched=matched,
                 counts=fresh["counts"], result=fresh)

@@ -1,9 +1,10 @@
 """Exercise A2 traversal and the local sandbox without a running database."""
 import json
+import sqlite3
 import tempfile
 import unittest
 from collections import defaultdict
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -84,6 +85,45 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(new["counts"]["reuse"], 0)
         self.assertNotIn(dry["path"][-1]["relation_id"], new["dependencies"]["relation_ids"])
         self.assertFalse(verify(self.graph, self.stamp, dry)["matched"])
+
+    def test_missing_relation_ids_in_sqlite_forces_full_recompute(self):
+        @contextmanager
+        def connect():
+            yield self.graph, self.stamp
+
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "plans.sqlite"
+            with TestClient(create_app(db, connect), base_url="http://127.0.0.1",
+                            headers={"X-EvoGraph": "sandbox"}) as client:
+                parent = client.post("/api/tasks", json=dict(DRY, name="缺失关系")).json()
+                del parent["dependencies"]["relation_ids"]
+                with closing(sqlite3.connect(db)) as conn, conn:
+                    conn.execute("UPDATE plans SET body=? WHERE id=?",
+                                 (json.dumps(parent), parent["plan_id"]))
+                route = "/api/tasks/" + parent["task_id"] + "/"
+                self.assertFalse(client.post(route + parent["plan_id"] + "/verify").json()["matched"])
+                for facts in [DRY, dict(DRY, environment=None)]:
+                    with self.subTest(facts=facts):
+                        new = client.post(route + parent["plan_id"] + "/copy", json=facts).json()
+                        replay = client.post(route + new["plan_id"] + "/verify").json()
+                        self.assertEqual(new["counts"]["reuse"], 0)
+                        self.assertTrue(replay["matched"])
+                        self.assertEqual(new["dependencies"], replay["result"]["dependencies"])
+
+    def test_dependencies_must_match_step_results(self):
+        for facts in [DRY, dict(DRY, environment=None)]:
+            parent = self.plan(facts)
+            for key in parent["dependencies"]:
+                for change in ("missing", "empty", "wrong"):
+                    with self.subTest(facts=facts, field=key, change=change):
+                        bad = deepcopy(parent)
+                        if change == "missing":
+                            del bad["dependencies"][key]
+                        else:
+                            bad["dependencies"][key] = [] if change == "empty" else ["wrong"]
+                        new = self.plan(facts, bad)
+                        self.assertEqual(new["counts"]["reuse"], 0)
+                        self.assertEqual(new["assessment"], parent["assessment"])
 
     def test_local_api_immutable_branches(self):
         @contextmanager
