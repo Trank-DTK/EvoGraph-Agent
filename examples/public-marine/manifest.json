@@ -1,0 +1,158 @@
+{
+  "dataset": "public",
+  "title": "NTSB 船舶电气案例扩展集（独立快照）",
+  "aliases": {
+    "SHIP-DCA24FM035": [
+      "Flagship"
+    ],
+    "SHIP-DCA13LM029": [
+      "Ocean Alexander 85E06"
+    ],
+    "SHIP-DCA21FM020": [
+      "La Dolce Vita"
+    ],
+    "SHIP-DCA23FM005": [
+      "S-Trust"
+    ],
+    "SHIP-DCA24FM052": [
+      "Algoma Discovery"
+    ],
+    "SHIP-DCA24MM031": [
+      "Dali"
+    ],
+    "SHIP-DCA22FM005": [
+      "Marquette Warrior"
+    ],
+    "SHIP-DCA18FM033": [
+      "Rose Marie"
+    ],
+    "SHIP-DCA23FM026": [
+      "Kodiak Enterprise"
+    ],
+    "SHIP-DCA20FM007": [
+      "Andiamo"
+    ]
+  },
+  "assets": [
+    {
+      "asset_id": "DCA24FM035",
+      "file": "DCA24FM035.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/pages/dca24fm035.aspx",
+      "origin": "DCA24FM035",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "probable"
+    },
+    {
+      "asset_id": "DCA13LM029",
+      "file": "DCA13LM029.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA13LM029.aspx",
+      "origin": "DCA13LM029",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "unresolved"
+    },
+    {
+      "asset_id": "DCA21FM020",
+      "file": "DCA21FM020.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/pages/dca21fm020.aspx",
+      "origin": "DCA21FM020",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "unresolved"
+    },
+    {
+      "asset_id": "DCA23FM005",
+      "file": "DCA23FM005.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/pages/dca23fm005.aspx",
+      "origin": "DCA23FM005",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "probable"
+    },
+    {
+      "asset_id": "DCA24FM052",
+      "file": "DCA24FM052.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/pages/DCA24FM052.aspx",
+      "origin": "DCA24FM052",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "probable"
+    },
+    {
+      "asset_id": "DCA24MM031",
+      "file": "DCA24MM031.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/Pages/DCA24MM031.aspx/",
+      "origin": "DCA24MM031",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "probable"
+    },
+    {
+      "asset_id": "DCA22FM005",
+      "file": "DCA22FM005.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/pages/dca22fm005.aspx",
+      "origin": "DCA22FM005",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "probable"
+    },
+    {
+      "asset_id": "DCA18FM033",
+      "file": "DCA18FM033.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/pages/DCA18FM033.aspx",
+      "origin": "DCA18FM033",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "probable"
+    },
+    {
+      "asset_id": "DCA23FM026",
+      "file": "DCA23FM026.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/pages/DCA23FM026.aspx",
+      "origin": "DCA23FM026",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "unresolved"
+    },
+    {
+      "asset_id": "DCA20FM007",
+      "file": "DCA20FM007.md",
+      "role": "fault",
+      "source_uri": "https://www.ntsb.gov/investigations/pages/dca20fm007.aspx",
+      "origin": "DCA20FM007",
+      "version": "extract-1",
+      "use": "public_excerpt",
+      "review_status": "source_checked",
+      "review_note": "按 NTSB 调查结论中文摘编，仅供历史检索。",
+      "finding": "control"
+    }
+  ]
+}
