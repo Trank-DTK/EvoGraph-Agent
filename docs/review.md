@@ -5,7 +5,7 @@
 | Issue | 本机可验证 | 仍待完成 |
 |---|---|---|
 | [#1](https://github.com/Trank-DTK/EvoGraph-Agent/issues/1) | Windows 环境、模型工具调用、容器访问 MCP、Neo4j 临时查询与事务回滚 | 团队已确认独立复跑完成，#1 已验收 |
-| [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) | 三个 C 组工具，N2 单元格与证据，B1 已发布单跳路径和证据回查 | B2 真实提案与发布事务、B3 多跳推理 |
+| [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) | 三个 C 组工具，N2 单元格与证据，B1 已发布单跳路径和证据回查 | B2 已交付，待接入平台的提案与发布事务。B3 多跳推理待联调 |
 | [#3](https://github.com/Trank-DTK/EvoGraph-Agent/issues/3) | 维修核验 Skill 已按公开、模拟两域分别部署，完成缺证和历史卡调试 | 知识演化 Skill、审批与回查、版本冲突和双流程复跑 |
 
 ## 1. 已验收的对话
@@ -50,7 +50,7 @@ Nexent 中分别设置地址 `http://<WSL 虚拟网卡 IPv4>:<端口>/mcp`，私
 
 ## 3. B 组联调入口
 
-[图谱适配器](../mcp_server/graph.py) 实现 [提议接口](planning/interfaces.md#4-a-与-b-的新增接口提议) 的 MCP 边界。[测试](../tests/test_graph_boundary.py) 使用 AsyncMock 模拟业务返回。另有独立的 [B1 单跳查询草稿](a2-b1.md)，使用真实 Neo4j 与模拟基线审核。普通智能体不开放审批工具。
+[图谱适配器](../mcp_server/graph.py) 实现 [提议接口](planning/interfaces.md#4-a-与-b-的工具接口) 的 MCP 边界。[测试](../tests/test_graph_boundary.py) 使用 AsyncMock 模拟业务返回。另有独立的 [B1 单跳查询草稿](a2-b1.md)，使用真实 Neo4j 与模拟基线审核。普通智能体不开放审批工具。
 
 - 服务端用 create_graph_apps 注入固定域的快照字节、异步 Backend 实现、角色对应的独立服务身份与令牌，以及审计路径。仅创建传入的角色，每个应用只暴露一个工具。Context 包含服务身份、角色、域、快照摘要和请求编号。跨域也需使用独立凭据。
 - reader 只读 query_graph，关系必须属于本域，最多 3 跳。暂约定 paths 为有序边数组的数组。每条边需显式返回 status 为 published，ontology_version 与路径版本相同。边中条件和匹配值使用对象。成功路径必须可回查已核对的同域活动证据。B 组需将出参转换为此格式，或共同修订适配器后再对接。

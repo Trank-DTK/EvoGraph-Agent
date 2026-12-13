@@ -1,6 +1,6 @@
 # EvoGraph-Agent
 
-[任务分工](docs/planning/README.md) · [三组接口](docs/planning/interfaces.md) · [B1 图谱存储与复跑](docs/b1-neo4j.md)
+[任务分工](docs/planning/README.md) · [三组接口](docs/planning/interfaces.md) · [B1 图谱存储](docs/b1-neo4j.md) · [B2 本体演化与审核](docs/b2-ontology.md)
 
 ## C 组数据与知识工程 v0.3.0
 
@@ -29,7 +29,7 @@ powershell.exe -NoProfile -File scripts/read_plate.ps1 -Image examples/fixture/p
 
 ## 三组联调
 
-见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。C 组的本地预核验可独立运行。B1 在 `graph_reasoning/` 提供 Neo4j 快照导入、人工基线审核与来源回查。A 组已完成 Nexent 维修核验和分域 MCP 联调。知识演化与多跳推理待接入。仓库未包含私有船舶资料。
+见 [接口与验收](docs/handoff.md)、[资料台账](docs/sources.md) 和 [维修决策 Skill](skills/maintenance-review/SKILL.md)。C 组的本地预核验可独立运行。B1 的 `graph_reasoning/` 提供 Neo4j 快照导入和来源回查。B2 的 `evolution/` 提供本体归纳、独立审核与版本发布，附[知识演化 Skill](skills/knowledge-evolution/SKILL.md)。A 组已完成 Nexent 维修核验、分域 MCP 及 B1 单跳图谱联调。知识演化平台接入与多跳推理待联调。仓库未包含私有船舶资料。
 
 ## A 组 Windows 集成
 

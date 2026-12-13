@@ -21,7 +21,7 @@ MERGE (d:EvoDomain {scope:$scope})
 ON CREATE SET d.head=0, d.dataset=$dataset
 SET d.locked=true
 REMOVE d.locked
-RETURN d.head AS head
+RETURN d.head AS head, coalesce(properties(d)['ontology'], 'v0') AS ontology
 """
 
 _ASSETS = """
@@ -167,8 +167,9 @@ class GraphStore:
         require(all(map(text, [reviewer, reason, ontology_version])), "Missing review metadata")
 
         def publish(tx):
-            current = tx.run(_LOCK, scope=scope, dataset=dataset).single(strict=True)["head"]
-            require(current == version, "Review is for a stale snapshot")
+            current = tx.run(_LOCK, scope=scope, dataset=dataset).single(strict=True)
+            require(current["ontology"] == "v0", "Use the ontology review workflow for this domain")
+            require(current["head"] == version, "Review is for a stale snapshot")
             record = tx.run("""
                 MATCH (v:EvoRevision {key:$key})-[:EVO_INCLUDES]->(c:EvoClaim)
                 WHERE c.relation_id IN $ids
@@ -195,12 +196,14 @@ class GraphStore:
         return self._read(dataset, version, kind, source, True)
 
     def _read(self, dataset, version, kind, source, inspect):
-        scope = self._scope(dataset)
         require(version is None or (type(version) is int and version > 0), "Invalid version")
         with self.driver.session(database=self.database) as session:
-            result = session.execute_read(lambda tx: tx.run(
-                _READ, scope=scope, version=version, kind=kind, source=source,
-                inspect=inspect).single())
+            return session.execute_read(self._read_tx, dataset, version, kind, source, inspect)
+
+    def _read_tx(self, tx, dataset, version=None, kind=None, source=None, inspect=False):
+        """Read under the caller's transaction, including the domain lock during review."""
+        result = tx.run(_READ, scope=self._scope(dataset), version=version,
+                        kind=kind, source=source, inspect=inspect).single()
         require(result is not None, "Snapshot not found")
         rows = result["rows"]
         for row in rows:
