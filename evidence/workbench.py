@@ -35,14 +35,17 @@ def walkthrough():
              session.edit(base["id"], facts=dict(revision="R3")),
              session.edit(base["id"], candidate="C")]
     past = Session(before, "v1").decide(**args)
+    same_snapshot = recall([probe], pack, pack, "v1", "v2")
     return dict(dataset="fixture", published=False, skill_gap=gaps, proposals=ranking,
                 simulated_skill_update=update, comparison=session.compare(*(e["id"] for e in edits)),
                 differences=[e["difference"] for e in edits[1:]],
                 stages=[{k: e[k] for k in ("id", "recomputed", "reused")} for e in edits],
-                history=past, recall=recall([past], before, pack, "v1", "v2"))
+                history=past, recall=recall([past], before, pack, "v1", "v2"),
+                version_replay=dict(previous=probe, events=same_snapshot))
 
 
 def interactive():
+    print("仅做本地证据预判，未验证发布状态。交接矩阵见 python -m evidence.acceptance。")
     _, pack, _, args = fixture()
     session = Session(pack, "v2")
     first = session.decide(**args, business=dict(price=12000, budget=15000))
