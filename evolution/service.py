@@ -166,6 +166,8 @@ class Evolution:
                 return result("pending", {}, missing=["review_record_id"])
             if review["review_record_id"] != review_record_id:
                 raise PermissionError("Review does not belong to this proposal")
+            if review["decision"] == "approve" and review["reviewer"] == self.actor:
+                raise PermissionError("Reviewer and publisher must be different principals")
             if entry["state"] == "applied":
                 return result("applied", dict(entry["receipt"], replayed=True))
             if entry["state"] != "approved" or review["decision"] != "approve":

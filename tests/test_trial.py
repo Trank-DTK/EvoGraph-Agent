@@ -1,17 +1,20 @@
 """Real B2/B3 MCP boundary tests. The database test uses a fresh, isolated namespace."""
-from copy import deepcopy
+import asyncio
 import json
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from copy import deepcopy
+from hashlib import sha256
+from pathlib import Path
 
 from neo4j import GraphDatabase
 from starlette.testclient import TestClient
 
 from evolution.service import Evolution
 from mcp_server.domains import ROOT
-from mcp_server.trial import fixture_app
+from mcp_server.graph import Context
+from mcp_server.trial import EvolutionAdapter, RAW, fixture_app
 from scripts.prepare_trial import prepare_trial
 from scripts.trial_operator import operate
 from scripts.run_trial import D4, verify
@@ -48,6 +51,32 @@ class TrialTests(unittest.TestCase):
     def test_no_publisher_http_listener(self):
         with self.assertRaises(ValueError):
             fixture_app(None, "publisher", "t"*40, None)
+
+    @unittest.skipUnless(os.getenv("B1_TEST_URI"), "Requires an isolated Neo4j test instance")
+    def test_adapter_requires_distinct_reviewer_and_publisher(self):
+        pw = os.getenv("B1_TEST_PASSWORD")
+        auth = (os.getenv("B1_TEST_USER", "neo4j"), pw) if pw else None
+        driver = self.enterContext(GraphDatabase.driver(os.environ["B1_TEST_URI"], auth=auth))
+        store = prepare_trial(driver, "proposer", os.getenv("B1_TEST_DATABASE", "neo4j"))
+        service = Evolution(store, "fixture")
+        pid = service.propose_ontology_update(["D4"], "v1")["data"]["proposal_id"]
+        decision = operate(store, pid, "approve", "test-reviewer", "Isolated test only")
+        adapter = EvolutionAdapter(store, RAW, "fixture")
+
+        def publish(actor):
+            ctx = Context(actor, "publisher", "fixture", sha256(RAW).hexdigest(), "test")
+            return asyncio.run(adapter.apply_ontology_update(
+                ctx, proposal_id=pid, base_version="v1", review_record_id=decision["review_record_id"]))
+
+        with self.assertRaises(PermissionError):
+            publish("test-reviewer")
+        saved = service.proposal(pid)
+        self.assertEqual(saved["state"], "approved")
+        self.assertIsNone(saved["receipt"])
+        self.assertEqual(service.ontology()["version"], "v1")
+        self.assertFalse(store.facts("fixture", kind="CONDITIONAL_ALTERNATIVE")["relations"])
+        self.assertEqual(publish("test-publisher")["status"], "applied")
+        self.assertTrue(publish("test-publisher")["data"]["replayed"])
 
     @unittest.skipUnless(os.getenv("B1_TEST_URI"), "Requires an isolated Neo4j test instance")
     def test_b2_and_b3_over_mcp(self):
