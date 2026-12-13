@@ -8,7 +8,7 @@
 |---|---|---|
 | C → A 的文档检索、历史工单检索与规范核验 | Python 方法已实现。封装 MCP 时保留第 2 节的参数、返回结构和业务状态 | C2 [#8](https://github.com/Trank-DTK/EvoGraph-Agent/issues/8)、A2 [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) |
 | C → B 的证据包及增量同步 | 按第 3 节读取当前快照，候选关系需审核后发布 | C1 [#7](https://github.com/Trank-DTK/EvoGraph-Agent/issues/7)、B1 [#4](https://github.com/Trank-DTK/EvoGraph-Agent/issues/4) |
-| B → A 的图查询、变更提案与受控发布 | [B2 提案与发布](../b2-ontology.md)、[B3 多跳查询](../b3-graphrag.md)已提供 Python 入口及样例，待接 MCP | B2 [#5](https://github.com/Trank-DTK/EvoGraph-Agent/issues/5)、B3 [#6](https://github.com/Trank-DTK/EvoGraph-Agent/issues/6)、A2 [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) |
+| B → A 的图查询、变更提案与受控发布 | [B2 提案与发布](../b2-ontology.md)、[B3 多跳查询](../b3-graphrag.md)已接入 [MCP 联调](../trial.md)，发布接口仅在可信端测试 | B2 [#5](https://github.com/Trank-DTK/EvoGraph-Agent/issues/5)、B3 [#6](https://github.com/Trank-DTK/EvoGraph-Agent/issues/6)、A2 [#2](https://github.com/Trank-DTK/EvoGraph-Agent/issues/2) |
 
 如需修改接口，请在对应 Issue 中说明变化、受影响的调用方和新旧样例，并随代码同步更新本页及测试。
 
@@ -26,8 +26,8 @@
 | `contracts/` | 提议，A 维护、三组评审 | 共用请求、返回和错误样例。直接引用现有证据包，避免维护第二套格式 |
 | `graph_reasoning/` | B1、B3 已实现，B | 导入校验、Neo4j 存取、快照差异、已发布事实查询、多跳条件核对与证据回查 |
 | `evolution/` | B2 已实现，B | 本体草案、表达缺口、提案、审核校验、版本和事务发布 |
-| `mcp_server/` | 提议，A | 工具注册、鉴权、参数校验、快照绑定、超时和日志。业务判断调用 B、C 的函数 |
-| `skills/knowledge-evolution/` | B 已起草，A 待部署 | 发起提案、等待独立人工审核、受控发布、回查。C 复核来源与规范 |
+| `mcp_server/` | 已实现，A | 工具注册、鉴权、参数校验、快照绑定、超时和日志。业务判断调用 B、C 的函数 |
+| `skills/knowledge-evolution/` | 已部署为本机模拟草稿 | 发起提案、等待独立人工审核、受控发布、回查。C 复核来源与规范 |
 | `data_local/`、`build/` | 本地使用 | 分别保存受限资料和运行产物。不要提交原件、密钥、模型凭据和未脱敏日志 |
 
 旧项目中的 MiniRAG 仅在确认来源、许可、版本和复用价值后引入。现有检索方法可先支撑联调，无需把旧项目全量合入。

@@ -53,16 +53,24 @@ class Trace(ToolMiddleware):
         self.binding = (principal, role, dataset, snapshot)
         self.log = log
 
-    def append(self, context, status):
+    def append(self, context, status, result=None):
         event = dict(time=datetime.now(timezone.utc).isoformat(), request_id=context.request_id,
                      tool=TOOLS[context.role], role=context.role, dataset=context.dataset,
                      snapshot=context.snapshot, status=status)
+        if result:
+            event["evidence_ids"] = sorted(e["evidence_id"] for e in result["evidence"])
+            data = result["data"]
+            event["paths"] = [[dict(type=edge["type"], relation_id=edge["relation_id"],
+                                    evidence_ids=edge["evidence_ids"]) for edge in path]
+                              for path in data.get("paths", [])]
+            event["ontology_version"] = data.get("ontology_version")
         with self.log.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(event) + "\n")
 
     async def on_call_tool(self, context, call_next):
         ctx = Context(*self.binding, request_id="req-" + uuid4().hex[:16])
         reset = _current.set(ctx)
+        result = None
         status = "error"
         try:
             if context.message.name != TOOLS[ctx.role]:
@@ -71,14 +79,15 @@ class Trace(ToolMiddleware):
             # Record the attempt before entering a potentially mutating backend.
             self.append(ctx, "started")
             response = await call_next(context)
-            status = response.structured_content["status"]
+            result = response.structured_content
+            status = result["status"]
             response.meta = {"request_id": ctx.request_id}
             return response
         except Exception:
             raise ToolError(f"图谱请求未通过，请凭编号核对记录 ({ctx.request_id})") from None
         finally:
             _current.reset(reset)
-            self.append(ctx, status)
+            self.append(ctx, status, result)
 
 
 def require(ok):
@@ -116,9 +125,11 @@ def validate(ctx, result, params, index):
                 prev = edge["target"]
     elif ctx.role == "proposer":
         require(data["base_version"] == params["base_version"])
-        require(bool(data["proposal_id"]) == (status == "proposed"))
+        require(bool(data["proposal_id"]) == (status in {"proposed", "instance_only"}))
         require(isinstance(data["changes"], list) and "classification" in data)
         require(isinstance(data["evidence_ids"], list) and set(data["evidence_ids"]) <= ids)
+        if status == "instance_only":
+            require(data["evidence_ids"] and not data["changes"])
         if status == "proposed":
             require(data["evidence_ids"] and data["changes"])
     else:

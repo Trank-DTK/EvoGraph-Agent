@@ -127,6 +127,18 @@ class EvolutionTests(unittest.TestCase):
         self.assertEqual(reply["data"]["changes"], [])
         self.assertEqual(self.apply(reply["data"]["proposal_id"], "v1")["ontology_version"], "v1")
 
+    def test_reviewer_cannot_publish_or_replay_own_approval(self):
+        pid = self.propose()
+        rid = self.approval(pid)
+        same_actor = Evolution(self.g, "fixture", role="publisher", actor=self.reviewer.actor)
+        with self.assertRaises(PermissionError):
+            same_actor.apply_ontology_update(pid, "v0", rid)
+        self.assertFalse(self.g.facts("fixture")["relations"])
+        receipt = self.publisher.apply_ontology_update(pid, "v0", rid)["data"]
+        with self.assertRaises(PermissionError):
+            same_actor.apply_ontology_update(pid, "v0", rid)
+        self.assertEqual(self.proposer.proposal(pid)["receipt"], receipt)
+
     def test_no_approval_rejected_and_immutable(self):
         pid = self.propose()
         self.assertEqual(self.publisher.apply_ontology_update(pid, "v0", "fake")["status"], "pending")

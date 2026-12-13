@@ -13,7 +13,7 @@
 
 本地资料请求示例为 `{"query":"传统故障诊断法","limit":1}`。按短语与中文相邻字匹配原文。data.matches 中 field 为 excerpt。定位使用 locator.filename、section、line 和 column，行列从 1 开始。asset_id 来自文件名摘要，asset_version 来自原件 SHA-256 前 16 位。重命名视为新资产。review_status 固定为 unreviewed，不作为已审核证据。无结果时给出 missing_fields，request_id 位于业务对象内。
 
-模拟域 evograph-fixture 在 8002/mcp 提供与 8001 相同的三个只读方法，绑定独立的模拟快照。图谱三项工具已实现传输层与角色隔离。B1 单跳读取已通过 [隔离库联调](a2-b1.md)，B2 与 B3 业务后端待接入。详见 [核验流程和 B 组联调入口](review.md)。
+模拟域 evograph-fixture 在 8002/mcp 提供与 8001 相同的三个只读方法，绑定独立的模拟快照。图谱三项工具已实现传输层与角色隔离。B1 单跳读取已通过 [隔离库联调](a2-b1.md)，[B2 与 B3](trial.md) 的隔离模拟服务已接入，8004 仅允许提案，8005 仅允许查询。审批与发布不开放给智能体。详见 [核验流程和 B 组联调入口](review.md)。
 
 ## 附录 · A01 早期设计存档
 

@@ -57,12 +57,15 @@ $reason = Read-Host '复核理由'
 $review = python -m evolution fixture review $id $decision --reason $reason | ConvertFrom-Json
 ```
 
-**授权发布和回查。** 只在已批准时由有权限的操作者执行。被驳回的决定不可改写。修正资料或范围后重新提案。若还需核对其他标准映射，保留待审状态并交 C 组。
+**授权发布和回查。** 提案获批后，由另一名有发布权限的成员用自己的账号登录，连接同一测试库。发布人在自己的终端重新读取提案和审核记录，核对提案编号、版本和审核人。审核人不能发布自己批准的提案。被驳回的决定不可改写，修正资料或范围后需重新提案。
 
 ```powershell
-if ($review.decision -eq 'approve') {
-    python -m evolution fixture apply $id --base v0 --review $review.review_record_id
-    python -m evolution fixture ontology --version v1
+$id = Read-Host '粘贴已批准的提案编号'
+$saved = python -m evolution fixture show $id | ConvertFrom-Json
+if ($saved.state -eq 'approved' -and $saved.review.decision -eq 'approve') {
+    $result = python -m evolution fixture apply $id --base $saved.data.base_version --review $saved.review.review_record_id | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $result.status -ne 'applied') { throw '发布未完成，请核对账号、版本和审批记录' }
+    python -m evolution fixture ontology --version $result.data.ontology_version
     python -m graph_reasoning facts fixture --source P-07 --kind HAS_MODEL
 }
 ```
@@ -95,7 +98,7 @@ B2 从 B1 已校验过的结构化候选中归纳类型、关系端点、方向�
 | `propose_ontology_update(asset_ids, base_version)` | proposer | 五字段响应。proposed 表示改变结构，instance_only 也必须审核。pending 或 no_change 时无可发布提案 |
 | `proposal(proposal_id)` | 指定资料域内的复核人 | 返回原始证据、提案内容、状态、决定与回执。用 state 判断重复提交的提案是否已驳回 |
 | `review(proposal_id, decision, reason)` | reviewer 与真实 actor | 独立审核入口，不注册为 MCP 工具。不可替换已有决定 |
-| `apply_ontology_update(proposal_id, base_version, review_record_id)` | publisher 与真实 actor | 只接受同域、同提案的批准。返回 applied、pending、rejected 或 stale。权限和无效输入由 A 映射为工具错误 |
+| `apply_ontology_update(proposal_id, base_version, review_record_id)` | publisher 与真实 actor | 只接受同域、同提案的批准。发布和重试时，发布人标识必须与审核人不同。返回 applied、pending、rejected 或 stale。权限和无效输入由 A 映射为工具错误 |
 | `ontology(version=None)` | 只读查询 | 查询当前或指定版本的结构、变化和发布引用 |
 
 数据入库、审核与发布沿用同一数据域写锁。发布时重新计算提案摘要，核对图谱版本、来源、条件、审批和基础本体。更新结构、发布事实、保存回执在同一 Neo4j 事务中完成。相同成功请求重放只返回原回执。新版本生效后旧提案不可继续执行。首次发布 v1 后，该域的 B1 临时基线审核入口停用，避免绕过演化流程。历史数据通过 B1 的指定版本查询。

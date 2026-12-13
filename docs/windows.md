@@ -28,7 +28,7 @@ if (!(Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 
 - Windows 启动脚本位于 `D:\Nexent\启动Nexent.cmd` 和 `D:\Neo4j\启动Neo4j.cmd`。启动后访问 [Nexent](http://localhost:3000) 和 [Neo4j Browser](http://localhost:7474/browser/)。
 - Windows Python 进程使用本机 Bolt。Nexent 容器通过 WSL 虚拟网卡地址访问工具。容器里的 localhost 指向容器自身。
-- 使用 `.env.example` 共享字段，真实值只保存在本机 `.env` 或进程环境变量中。后者优先。原始资料、索引与运行日志分别放入已忽略的 `data/`、`artifacts/`、`logs/`。
+- 使用 `.env.example` 共享字段，真实值只保存在本机 `.env` 或进程环境变量中。后者优先。已授权的 9 份 Markdown 随私有仓库签出到 data/documents/。data/ 下其他新资料、artifacts/ 索引和 logs/ 日志默认忽略。
 
 ## 在线模型配置
 
