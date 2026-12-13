@@ -121,6 +121,65 @@ class MediaTests(unittest.TestCase):
             self.assertEqual(json.loads(rows[-1])["value"]["answer"], "回答")
             self.assertIn("附件", call.call_args.args[1])
 
+    def test_docx_separators_and_style_runs(self):
+        xml = """<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+          <w:body>
+            <w:p>
+              <w:pPr><w:tabs><w:tab w:val="left" w:pos="720"/></w:tabs></w:pPr>
+              <w:r><w:t>P-</w:t></w:r>
+              <w:r><w:rPr><w:b/></w:rPr><w:t>07</w:t><w:tab/><w:t>15</w:t></w:r>
+              <w:r><w:br/><w:t>20</w:t><w:cr/><w:t>25</w:t></w:r>
+            </w:p>
+            <w:p><w:r><w:t>电流</w:t></w:r></w:p>
+            <w:tbl><w:tr>
+              <w:tc><w:p><w:r><w:t>10</w:t></w:r></w:p>
+                    <w:p><w:r><w:t>20</w:t></w:r></w:p></w:tc>
+              <w:tc><w:p><w:r><w:t>A</w:t><w:tab/><w:t>B</w:t><w:br/><w:t>C</w:t></w:r></w:p></w:tc>
+            </w:tr></w:tbl>
+          </w:body></w:document>"""
+        result = self.upload("docx", word(xml))
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["text"], "P-07\t15\n20\n25\n电流\n[表格第 1 行] 10\n20 | A\tB\nC")
+
+    def test_completion_status_for_direct_and_media(self):
+        env = {f"{slot}_{key}": value for slot in ("CHAT", "VISION", "VIDEO")
+               for key, value in (("API_BASE_URL", "https://example.org/v1"),
+                                  ("MODEL", "example"), ("API_KEY", "test-secret"))}
+        factory = httpx.Client
+        partial = "已核对，仍需补充的证据有"
+
+        def reply(request):
+            self.assertEqual(request.url.path, "/v1/chat/completions")
+            choice = {"finish_reason": reason, "message": {"content": text}}
+            return httpx.Response(200, json={"choices": [choice]})
+
+        with patch.object(providers, "settings", return_value=env), \
+                patch.object(httpx, "Client", side_effect=lambda **kw: factory(
+                    transport=httpx.MockTransport(reply), **kw)), \
+                patch.object(media, "ffmpeg", return_value=[image()]):
+            for reason in ("length", "content_filter", "tool_calls", None, "stop"):
+                ok = reason == "stop"
+                text = "完整结果" if ok else partial
+                with self.subTest(reason=reason, endpoint="direct"):
+                    response = self.c.post("/api/direct", json=dict(slot="CHAT", question="核验", consent=True))
+                    rows = [json.loads(line) for line in response.iter_lines()]
+                    self.assertEqual([r["event"] for r in rows], ["tool", "result" if ok else "error"])
+                    if ok:
+                        self.assertEqual(rows[-1]["value"]["answer"], text)
+                    else:
+                        self.assertIn("未完成", rows[-1]["message"])
+                        self.assertNotIn(partial, response.text)
+                for endpoint in ("png?mode=vision", "mp4?mode=video"):
+                    with self.subTest(reason=reason, endpoint=endpoint):
+                        response = self.upload(endpoint, image(), **{"X-Media-Consent": "yes"})
+                        if ok:
+                            self.assertEqual(response.status_code, 200)
+                            self.assertEqual(response.json()["text"], text)
+                        else:
+                            self.assertEqual(response.status_code, 502)
+                            self.assertIn("未完成", response.json()["detail"])
+                            self.assertNotIn(partial, response.text)
+
     def test_non_public_fetch(self):
         for url in ("file:///test", "https://127.0.0.1", "https://user@host.example",
                     "https://host.example:1234", "http://host.example", "https://[::1]/"):

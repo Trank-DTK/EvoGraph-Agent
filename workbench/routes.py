@@ -33,6 +33,8 @@ def mount(app, here, stream):
             data.extend(chunk)
         try:
             return await run_in_threadpool(media.extract, kind, bytes(data), mode)
+        except providers.IncompleteCompletion as exc:
+            raise HTTPException(502, str(exc)) from None
         except HTTPException:
             raise
         except Exception:

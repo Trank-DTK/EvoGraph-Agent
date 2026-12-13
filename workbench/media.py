@@ -58,6 +58,25 @@ def ocr(image):
         return "\n".join(line["text"] for line in json.loads(out.read_bytes())["lines"] if line)
 
 
+def _word_text(block, ns):
+    """Read runs in document order. Only actual run content can insert a tab."""
+    breaks = {ns + "tab": "\t", ns + "br": "\n", ns + "cr": "\n"}
+    parts = []
+    seen_paragraph = False
+    for node in block.iter():
+        if node.tag == ns + "p":
+            if seen_paragraph:
+                parts.append("\n")
+            seen_paragraph = True
+        elif node.tag == ns + "r":
+            for child in node:
+                if child.tag == ns + "t":
+                    parts.append(child.text or "")
+                elif child.tag in breaks:
+                    parts.append(breaks[child.tag])
+    return "".join(parts)
+
+
 def docx(raw):
     with ZipFile(io.BytesIO(raw)) as archive:
         entry = archive.getinfo("word/document.xml")
@@ -69,10 +88,10 @@ def docx(raw):
     lines = []
     for block in body:
         if block.tag == ns + "p":
-            lines.append("".join(t.text or "" for t in block.iter(ns + "t")))
+            lines.append(_word_text(block, ns))
         if block.tag == ns + "tbl":
             for n, row in enumerate(block.findall(ns + "tr"), 1):
-                cells = ["".join(t.text or "" for t in cell.iter(ns + "t")) for cell in row.findall(ns + "tc")]
+                cells = [_word_text(cell, ns) for cell in row.findall(ns + "tc")]
                 lines.append(f"[表格第 {n} 行] " + " | ".join(cells))
     return "\n".join(lines)
 

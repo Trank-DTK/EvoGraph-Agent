@@ -38,6 +38,19 @@ def options():
             "tavily": bool(env.get("TAVILY_API_KEY"))}
 
 
+class IncompleteCompletion(ValueError):
+    """Only locally defined messages may reach the browser."""
+
+    def __init__(self, reason):
+        if reason == "length":
+            message = "已达到模型长度限制，请缩短输入或分段处理。"
+        elif reason == "content_filter":
+            message = "输出被模型服务过滤，请检查所选材料。"
+        else:
+            message = "未收到正常结束标记，请检查模型响应和接口兼容性。"
+        super().__init__("模型输出未完成，" + message)
+
+
 def call(slot, content):
     config = profile(slot, settings())
     if config is None:
@@ -54,7 +67,11 @@ def call(slot, content):
             r = client.post(base + "/chat/completions", json={"model": model,
                             "messages": [{"role": "user", "content": content}], "stream": False})
             r.raise_for_status()
-            answer = r.json()["choices"][0]["message"]["content"]
+            choice = r.json()["choices"][0]
+            reason = choice.get("finish_reason")
+            if reason != "stop":
+                raise IncompleteCompletion(reason)
+            answer = choice["message"]["content"]
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError("Empty model response")
     return answer.strip()

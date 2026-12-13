@@ -28,6 +28,7 @@ from scripts.check_handoff import decision, receipts
 from scripts.trial_operator import operate
 
 from .bridge import Ask, ask
+from .providers import IncompleteCompletion
 from .routes import mount
 
 HERE = Path(__file__).parent
@@ -117,6 +118,8 @@ def stream(work, error):
         def worker():
             try:
                 emit({"event": "result", "value": work(emit)})
+            except IncompleteCompletion as exc:
+                emit({"event": "error", "message": str(exc)})
             except Exception:
                 emit({"event": "error", "message": error})
 
