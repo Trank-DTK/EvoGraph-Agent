@@ -15,6 +15,7 @@ from scripts.check_trial_replay import verify
 PDF = "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf"
 PDF_SHA = "0e6cc49402cc335425990c8601efd5f4f5f9940ab0b3cb67c04f2265ac560a74"
 IMAGE_SHA = "d888b25fdaba14f2727800a2c306ed4875c4cac69d3725ee4dba6337f3ab30db"
+PHOTO = RUN.parents[1] / "examples" / "public-linked" / "N4-columbia-figure6.jpg"
 
 
 def check_pdf(path):
@@ -32,6 +33,7 @@ def locate(e):
 
 
 def columbia(pack, pdf=None):
+    require(sha256(PHOTO.read_bytes()).hexdigest() == IMAGE_SHA, "N4 image hash mismatch")
     refs = verified_index(pack)
     device, = [n for n in pack["entities"] if n["type"] == "Device" and n["name"] == "COL-MSB"]
     rows = [refs[i] for i in device["evidence_ids"]]
@@ -46,7 +48,10 @@ def columbia(pack, pdf=None):
     # A linked source must not become a plate, graph assertion or fitment approval.
     photo = dict(asset_id="N4", asset_version=PDF_SHA, modality="image", source_uri=PDF + "#page=25",
                  evidence_id=uid("ev", "public", "N4", PDF_SHA, loc), locator=loc,
+                 file=PHOTO.relative_to(RUN.parents[1]).as_posix(), image_verified=True,
                  image_sha256=IMAGE_SHA, pixels=[590, 443], review_status="pending_team_review",
+                 credit="Courtesy: National Transportation Safety Board",
+                 policy="https://www.ntsb.gov/about/policies/pages/policies.aspx",
                  ocr=dict(engine="Windows.Media.Ocr/en-US", dpi=144, region="figure_caption",
                           observed=["8", "9", "IO", "11", "12"], corrected=["8", "9", "10", "11", "12"]),
                  verified_this_run=check_pdf(pdf) if pdf else False)
@@ -54,7 +59,8 @@ def columbia(pack, pdf=None):
                 text=locate(narrative), table=[locate(e) for e in units], photo_reference=photo,
                 layout=dict(source_uri=PDF + "#page=21", printed_page=13, figure=5,
                             manufacturer="Federal Pacific Electric Company of New Jersey"),
-                authorization="source reference only", fitment="pending",
+                authorization="NTSB public image policy; Figure 6 has no third-party credit",
+                fitment="pending",
                 outstanding=["A image review", "OEM applicability and reproduction authorization"])
 
 
