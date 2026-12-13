@@ -24,6 +24,10 @@ class Delivery(unittest.TestCase):
         self.assertEqual(photo["review"]["spacing_positions"], [9, 11])
         self.assertEqual(out["snapshot_update"], "on_hold")
         self.assertEqual(out["fitment"], "pending")
+        self.assertEqual(out["oem_project_use"]["status"], "confirmed_by_project_owner")
+        self.assertTrue(out["oem_project_use"]["source"].endswith("/issues/7"))
+        self.assertTrue(out["manufacturer_reference"]["source"].endswith("#page=21"))
+        self.assertEqual(out["outstanding"], ["OEM configuration match and applicability to COL-MSB"])
         self.assertEqual(pack, load(RUN / "public.json"))
 
     def test_wrong_investigation_in_asset_and_evidence(self):

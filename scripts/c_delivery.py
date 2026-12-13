@@ -73,7 +73,11 @@ def columbia(pack, pdf=None):
                 authorization="NTSB public image policy; Figure 6 has no third-party credit",
                 fitment="pending",
                 snapshot_update="on_hold",
-                outstanding=["OEM configuration, applicability and reproduction authorization"])
+                oem_project_use=dict(status="confirmed_by_project_owner",
+                                     source="https://github.com/Trank-DTK/EvoGraph-Agent/issues/7"),
+                manufacturer_reference=dict(name="Federal Pacific Electric Company of New Jersey",
+                                            source="https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=21"),
+                outstanding=["OEM configuration match and applicability to COL-MSB"])
 
 
 def compare_b(report, case, steps):
