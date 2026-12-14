@@ -121,9 +121,12 @@ def summarize(traces, truth):
         require(isinstance(trace["model"], str) and trace["model"].strip(), "Missing model")
         require(all(isinstance(v, dict) and set(truth) <= v.keys() for v in versions), "Incomplete draft")
         require(all(a != b for a, b in zip(versions, versions[1:])), "Duplicate revision")
+        # Compare the proposal fields only. Trace annotations are not edits.
+        revisions = sum(any(a[k] != b[k] for k in truth)
+                        for a, b in zip(versions, versions[1:]))
         scores = [score(v, truth) for v in versions]
         rows.append(dict(trace_id=key, model=trace["model"], initial=scores[0], final=scores[-1],
-                         revisions=len(versions)-1, elapsed_ms=ms))
+                         revisions=revisions, elapsed_ms=ms))
     if not rows:
         return None
     return dict(trials=rows, retained=sum(r["final"]["retained"] for r in rows),
