@@ -4,16 +4,30 @@
 
 ## 重建样本与运行
 
-使用本仓库同一提交的 Python 3.11 环境，按 requirements.txt 安装依赖。在仓库根目录执行以下命令。已有开发环境可跳过第一行。评测不连接 Nexent，也不写入 Neo4j。
+在仓库根目录或样本包解压目录中使用 Python 3.11 执行以下命令。已有开发环境可跳过第一行。复核直接读取归档响应，无需模型密钥、Nexent 或 Neo4j。
 
 ~~~powershell
 python -m pip install -r requirements.txt
-python -X utf8 -m scripts.b_validation
-python -X utf8 -m unittest tests.test_b_validation
-git archive --format=zip --output=EvoGraph-samples.zip HEAD examples/public examples/fixture examples/b-validation.json docs/sources.md docs/b-validation.md scripts/b_validation.py tests/test_b_validation.py docs/run/b-validation.json
+python -X utf8 -m scripts.b_validation --traces docs/run/d4-traces.json --out build/b-device.json
+python -X utf8 -m unittest tests.test_b_validation tests.test_d4_device
 ~~~
 
-压缩包用于分发样本和复核记录，需要配合同版本源码运行。将其中的 examples 目录放在干净检出的项目根目录。默认结果写入 build/b-validation.json。复现时比较 snapshot、options、screening、arms 和 evidence，耗时受运行环境影响。不要用 Excel 另存 CSV，字节变化可能改变证据编号。
+对照 build/b-device.json 与 docs/run/b-validation.json，检查 snapshot、options、screening、arms、evidence 及 device。归档的模型耗时应完全一致，本机筛选和检索耗时会有波动。不带 `--traces` 时仅评测离线样本，device 留空。不要用 Excel 另存 CSV，字节变化可能改变证据编号。
+
+如需重新分发，在已提交改动的 Git 仓库根目录执行以下 PowerShell 命令。压缩包包含评测所需的源码、样本、原始响应、逐次记录、测试和设计文档。
+
+~~~powershell
+git archive --format=zip --output=EvoGraph-samples.zip HEAD `
+  requirements.txt examples/public examples/fixture examples/b-validation.json `
+  docs/sources.md docs/b-validation.md docs/EvoGraph-Agent-design.docx `
+  docs/run/b-validation.json docs/run/d4-traces.json docs/run/d4-calls.json `
+  scripts/b_validation.py scripts/d4_device.py `
+  tests/__init__.py tests/test_b_validation.py tests/test_d4_device.py `
+  data_pipeline/__init__.py data_pipeline/parsers.py `
+  evidence/__init__.py evidence/bundle.py evidence/demo.py evidence/lineage.py evidence/review.py evidence/tools.py `
+  evolution/__init__.py evolution/comparison.py evolution/inference.py evolution/service.py `
+  graph_reasoning/__init__.py graph_reasoning/snapshot.py graph_reasoning/store.py
+~~~
 
 - [公开资料清单](../examples/public/manifest.json) 收录 N1、N3 事故摘要、N2 团队摘编表和 S1 条款。原始报告、位置和使用范围见 [来源清单](sources.md)。重建 N2 时在印刷页 17 查图 6 和受损情况，再分别读第 18、20 页的单元说明，沿用 units.csv 中的列名、行序和脚注。
 - [模拟资料清单](../examples/fixture/manifest.json) 收录工单、三张合成铭牌及识别记录、配置表、适配表和测试条款。均为项目自制。样本不含私有轮机语料、原始会话、账号或凭据。
