@@ -29,6 +29,8 @@ python -X utf8 -m scripts.import_engine 'D:\资料\All_data.zip'
 | POST /api/engine-library/search | 例如 `{"query":"主机 滑油","split":"train","offset":0}`，每页 10 篇。分组可选 train、val、test、all |
 | GET /api/engine-library/{split}/{asset}/{version} | 使用命中条目的 locator.split、asset_id 和 asset_version，返回原文逐行文本 |
 
+如需从 Nexent 核对训练集证据编号，参见[轮机证据定位](engine-agent.md)。独立的 8006 服务只返回编号和坐标。
+
 如需在 MCP 客户端使用，先按 [Windows 环境说明](windows.md) 配置本机 MCP_TOKEN。使用下列命令启动私有文档服务，已有 8000 服务时先正常停止旧进程。
 
 ~~~powershell

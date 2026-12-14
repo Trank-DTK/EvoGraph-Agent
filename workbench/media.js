@@ -25,9 +25,40 @@
     all("#chat input,#chat button,#chat textarea,#chat select,#vision,#asr,#video,#newChat,#addThread,#threads button,.suggestions button").forEach(b=>b.disabled=value);
     if(!value)modeHint();
   }
+  const localMode=()=>$("answerModel").value==="local";
+  // Never pass the local selector, attachments or conversation state to a model.
+  function routeLocal(question){
+    if(items.length)return note("本机分流只接收文字。请移除附件或切换回答方式。");
+    const q=question.normalize("NFKC").trim();
+    const device=/P-?\d+|[一二三四五六七八九十]+号柜/i.test(q.replace(/\s/g,""));
+    const engine=q.match(/主机|滑油|排气温度|冷却水|增压器|柴油机|燃油泵|气缸套/g);
+    const custom=q.match(/^轮机查证\s*:\s*(.*)$/s);
+    const law=q.match(/\b111\.\d+(?:-\d+)?\b/);
+    const vessel=q.match(/\b(?:DCA\w{7,12}|Columbia|Genius Star XI)\b/i);
+    if(Number(device)+Number(!!(custom||engine))+Number(!!law)+Number(!!vessel)>1)
+      return note("问题涉及多个检索范围，请拆成单独的问题。");
+    if(device){
+      if(running)return note("上一条核验还在进行，请稍后再试。");
+      if(q.length>400)return note("适配问题请控制在 400 字以内。");
+      $("question").value=q;
+      return navigate("home",null,{verify:true});
+    }
+    if(custom||engine){
+      const term=custom?custom[1].trim():[...new Set(engine)].join(" ");
+      if(term.length<2||term.length>100)return note("轮机查证关键词需为 2 至 100 字。");
+      return navigate("skills",null,{term});
+    }
+    if(law||vessel)return navigate("marine",null,{filter:law?"law":"case",term:(law||vessel)[0]});
+    note("未识别本机任务。可用「轮机查证：关键词」或切换回答方式继续问答。");
+  }
   function modeHint(){
     const agent=$("answerModel").value==="nexent";
     $("domain").hidden=!agent;
+    $("pick").disabled=$("mic").disabled=busy||localMode();
+    if(localMode()){
+      $("modeHint").textContent="仅本机文字检索 · 输入 P-07 适配问题、轮机关键词、DCA 调查编号或 111 条款号";
+      return;
+    }
     const missing=agent&&!profile?.connected;
     $("modeHint").textContent=missing?"先绑定 Nexent 或选择直连模型。":"Enter 发送 · Shift + Enter 换行 · 含近期上下文，在线模型可能计费";
     if(missing){
@@ -107,6 +138,7 @@
     modeHint();
   }
   function switchScope(){
+    note("");
     if(current&&current.scope!==scope())fresh(true);
     modeHint();
   }
@@ -135,6 +167,7 @@
     $("modelState").textContent=local_voice?"中文语音已就绪":"缺少本地语音包";
     if(!tavily)$("imageSource").querySelector('[value="tavily"]').textContent+="（需密钥）";
     if(!account.connected&&$("answerModel").options.length>1)$("answerModel").selectedIndex=1;
+    $("answerModel").add(new Option("本机分流","local"));
     modeHint();inspect(null);await listThreads();
   }
   const micIcon=$("mic").innerHTML;
@@ -193,6 +226,7 @@
 
   async function upload(files){
     if(!profile||busy || !files.length)return;
+    if(localMode())return note("本机分流只接收文字，未处理附件。");
     if(items.length+files.length>6){note("一次最多 6 份附件。");return;}
 
     lock(true);
@@ -443,6 +477,10 @@
     const context=items.map((it,i)=>"[附件 "+(i+1)+"]\n"+it.field.value.trim()).join("\n\n");
     const question=$("prompt").value.trim()||(items.length?"请按材料逐项总结，标明来源与缺失信息。":"");
     if(!question){$("prompt").focus();return;}
+    if(localMode()){
+      epoch++;note("");
+      return guard(()=>routeLocal(question));
+    }
     if(context.length>24000||items.some(it=>!it.field.value.trim())){
       note("请检查附件文字，每份不能为空，合计最多 24000 字。");return;
     }

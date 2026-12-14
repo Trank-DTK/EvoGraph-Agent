@@ -159,5 +159,10 @@ el('list').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i
 q.oninput=draw;filter.onchange=draw;el('reset').onclick=()=>switchTo(tab);
 el('demo').onclick=()=>switchTo('case','','DCA24FM013');
 data.sort((a,b)=>Number(b.case_id==='DCA24FM013')-Number(a.case_id==='DCA24FM013')||Number(!a.finding)-Number(!b.finding));
-switchTo('case')
+function openFilter(){
+ const args=new URLSearchParams(location.hash.slice(1));
+ switchTo(args.get('view')==='law'?'law':'case','',(args.get('q')||'').slice(0,100))
+}
+window.addEventListener('hashchange',openFilter);
+openFilter()
 </script></html>

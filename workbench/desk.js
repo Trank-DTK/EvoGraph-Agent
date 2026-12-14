@@ -27,9 +27,10 @@ const row = (a,b,changed=false)=>'<div class="line '+(changed?'changed':'')+'"><
 const button = (id,txt)=>'<button data-evidence="'+esc(id)+'">'+esc(txt)+' ↗</button>';
 let plan, historyPlans = [], running = false, accountId;
 
-async function request(path, data) {
+async function request(path, data, checksum) {
   const options={headers:{"X-EvoGraph":"sandbox"}};
   if(data) Object.assign(options,{method:"POST",body:JSON.stringify(data),headers:{...options.headers,"Content-Type":"application/json"}});
+  if(checksum)options.headers["X-Plan-Checksum"]=checksum;
   if(accountId)options.headers["X-Account"]=accountId;
   const response = await fetch("/api/"+path,options);
   if(response.status===401){location.replace("/login");throw Error("请重新登录。");}
@@ -37,8 +38,8 @@ async function request(path, data) {
   return response;
 }
 const api = async (path, data)=>(await request(path,data)).json();
-async function stream(path,data,trace) {
-  const response = await request(path,data);
+async function stream(path,data,trace,checksum) {
+  const response = await request(path,data,checksum);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let pending = "", result;
   while(true) {
@@ -81,6 +82,30 @@ function display(p) {
   const why=supported?"三跳关系与测试条款均满足，仍需人工复核。":p.status==="pending"?"待补充 "+gap(p)+"。历史案例不能补齐现场条件。":[env(p)==="潮湿"?"替代关系限干燥环境":"",records(p)==="不全"?"测试条款要求资料完整":""].filter(Boolean).join("，")||"请检查路径及条款。";
   $("result").innerHTML='<div class="summary"><span class="tag symbol '+p.status+'">'+(supported?"✓":"!")+'</span><div><h3>'+esc(labels[p.status])+'</h3><p>'+esc(why)+'</p></div><button class="plain" id="save">加入方案对比 →</button></div>';
   $("save").onclick=save;
+  const question=$("question").value;
+  $("result").insertAdjacentHTML("beforeend", `<div class="fitment">
+    <button class="plain" type="button">用 Nexent 交叉核验</button>
+    <span>使用模拟条件及检索资料 · 在线模型可能计费</span></div>`);
+  const btn=$("result").querySelector(".fitment button"), info=btn.nextElementSibling;
+  btn.onclick=async()=>{
+    if(btn.disabled || question!==$("question").value)return;
+    btn.disabled=true;
+    const calls=[];
+    info.textContent="连接本机 Nexent，检查 Skill 与工具绑定…";
+    try{
+      if(!(await api("account")).connected)throw Error("请先在用户配置中绑定本机 Nexent 账号。");
+      const result=await stream("fitment",{question},e=>{
+        calls.push(e.tool);
+        info.textContent="已调用 "+calls.join(" → ");
+      },p.checksum);
+      if(result.status!==p.status)throw Error("核验状态有变化，请重新查询。");
+      info.textContent="路径、条款与本地结果一致 · "+labels[result.status]+" · "+
+        result.path_evidence_ids.length+" 条路径证据。调用顺序："+calls.join(" → ");
+    }catch(e){
+      info.textContent=e.message;
+      btn.disabled=false;
+    }
+  };
   $("facts").innerHTML='<dl>'+row("设备 / 候选件","P-07  /  B")+row("现场环境",env(p))+row("资料状态",records(p))+row("核验规则","TEST-01 · T1")+row("缺失字段",gap(p))+'</dl>';
   $("version").textContent="读库 v"+p.knowledge.graph_version+"  ·  "+p.path.length+" 跳";
   graph(p);
@@ -206,7 +231,7 @@ async function review(){
   };
 }
 $("refresh").onclick=()=>guard(review,$("refresh"));
-async function navigate(tab,task){
+async function navigate(tab,task,route={}){
   const viewer=tab==="marine";
   const name=document.querySelector('[data-tab="'+tab+'"]').textContent;
   $("error").textContent="";
@@ -218,14 +243,15 @@ async function navigate(tab,task){
   document.body.classList.toggle("networkMode",tab==="networkView");
   if(tab==="networkView")await openNetworkView();
   if(tab==="engineLibrary")openEngineLibrary();
-  if(tab==="skills")openSkillHub();
+  if(tab==="skills")openSkillHub(route.term);
   document.body.classList.remove("showThreads");
-  if(tab==="home"&&!plan&&!running)query();
+  if(tab==="home"&&(route.verify||!plan)&&!running)query();
   if(tab!=="review")$("proposal").replaceChildren();
   if(viewer){
     $("viewTitle").textContent=name;
     $("scope").textContent="公开资料 · 独立快照";
-    document.querySelector("iframe").src="/"+tab;
+    const hash=route.filter?"#"+new URLSearchParams({view:route.filter,q:route.term}):"";
+    document.querySelector("iframe").src="/"+tab+hash;
   }else if(tab==="compare"){
     const tasks=await api("tasks");
     $("tasks").replaceChildren(...tasks.map(t=>new Option(t.name,t.id)));
