@@ -37,6 +37,8 @@ class WorkbenchTests(unittest.TestCase):
         self.db = Path(temp.name) / "test.sqlite"
         self.client = TestClient(create_app(self.db, connect), base_url="http://127.0.0.1", headers=HEADERS)
         self.addCleanup(self.client.close)
+        self.login = dict(username="local-test", password="local-test-pass")
+        self.assertEqual(self.client.post("/api/auth/register", json=self.login).status_code, 200)
 
     def test_origin_and_routes(self):
         self.assertIn("设备适配核验", self.client.get("/").text)
@@ -163,6 +165,7 @@ class WorkbenchTests(unittest.TestCase):
                 yield None, {}
             raise RuntimeError("internal details")
         with TestClient(create_app(self.db, stale), base_url="http://127.0.0.1", headers=HEADERS) as c:
+            self.assertEqual(c.post("/api/auth/login", json=self.login).status_code, 200)
             rows = events(c.post("/api/query", json={"question": Q}))
             self.assertEqual([r["event"] for r in rows], ["error"])
             self.assertNotIn("internal details", str(rows))
@@ -172,6 +175,7 @@ class WorkbenchTests(unittest.TestCase):
         body = dict(proposal="a" * 64, decision="approve", reason="试验", token="test")
         self.assertEqual(self.client.post("/api/proposal", json=body).status_code, 403)
         with TestClient(create_app(self.db, review_token="test"), base_url="http://127.0.0.1", headers=HEADERS) as c:
+            self.assertEqual(c.post("/api/auth/login", json=self.login).status_code, 200)
             for extra in ({"decision": "publish"}, {"reason": " "}, {"actor": "fake"}):
                 self.assertEqual(c.post("/api/proposal", json=body | extra).status_code, 422)
             self.assertEqual(c.post("/api/proposal", json=body | {"token": "bad"}).status_code, 403)

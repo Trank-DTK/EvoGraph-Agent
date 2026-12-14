@@ -1,4 +1,5 @@
 """Read-only Nexent adapter. Use a short-lived session for one explicit request."""
+from html import unescape
 import json
 import re
 from typing import Literal
@@ -12,14 +13,60 @@ from scripts.deploy_review import TOOLS, api, package
 from .providers import prompt
 
 
-class Ask(BaseModel):
+# The platform may mark an unexecuted code action as the accepted summary.
+# Validate only Nexent answers. Do not run, strip or reinterpret generated calls.
+_NAMES = "|".join(sorted(TOOLS | {"read_skill_md", "parallel_executor", "final_answer", "query_graph"}))
+_ACTION = re.compile(
+    rf"(?<!\w)(?:{_NAMES})\s*\(|"
+    rf"""["'](?:name|tool_name)["']\s*:\s*["'](?:{_NAMES})["']|"""
+    r"<(?:tool_call|tool_calls|function_call|code_action|think)\b|"
+    r"^\s*<code\b[^>]*>\s*(?:print\s*\(|\w+\s*=)",
+    re.IGNORECASE,
+)
+
+
+def is_action(text):
+    return bool(_ACTION.search(unescape(text)))
+
+
+class NexentResponseError(ValueError):
+    """Only fixed public explanations may be exposed to clients."""
+
+
+class UnfinishedAction(NexentResponseError):
+    def __init__(self, limit):
+        reason = "Nexent 已达到检索步数上限" if limit else "Nexent 返回了工具指令"
+        super().__init__(reason + "，未生成有效答复。本轮未保存。请指定设备、工单或资料编号后重试。")
+
+
+class RunInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     domain: Literal["fixture", "public"]
     context: str = Field(default="", max_length=24000)
     question: str = Field(min_length=1, max_length=1200, pattern=r"\S")
     email: str = Field(min_length=1, max_length=200)
     password: SecretStr = Field(min_length=1, max_length=512)
+
+
+class Ask(RunInput):
     consent: Literal[True]
+
+
+def parallel_tools(args):
+    """Nexent serializes tasks as [tool, kwargs, optional_label] tuples."""
+    if isinstance(args, str):
+        args = json.loads(args)
+    tasks = args.get("tasks") if isinstance(args, dict) else None
+    if not isinstance(tasks, list) or not tasks:
+        raise ValueError("Missing parallel tasks")
+    width = len(tasks[0]) if isinstance(tasks[0], list) else 0
+    for task in tasks:
+        if (not isinstance(task, list) or width not in (2, 3) or len(task) != width
+                or not isinstance(task[0], str) or task[0] not in TOOLS
+                or not isinstance(task[1], dict)
+                or (len(task) == 3 and not isinstance(task[2], str))):
+            raise ValueError("Unexpected parallel task")
+    return [task[0] for task in tasks]
 
 
 def agent_id(client, domain, skill):
@@ -62,15 +109,22 @@ def events(lines):
         raise ValueError("Truncated SSE")
 
 
-def ask(body, emit):
+def ask(body, emit, *, history=None, question=None):
     skill = package(body.domain)[0]
     answer = ""
-    loaded = called = finished = False
+    loaded = called = finished = limit = False
     with httpx.Client(base_url="http://localhost:3000/api/", trust_env=False, timeout=150) as client:
         api(client, "user/signin", json={"email": body.email, "password": body.password.get_secret_value()})
         try:
             aid = agent_id(client, body.domain, skill)
-            payload = dict(agent_id=aid, history=[], is_debug=True, enable_plan=False, query=prompt(body.question, body.context))
+            query = prompt(question or body.question, body.context)
+            guidance = (
+                "遵守已绑定 Skill。检索到相关原文后及时总结，最多一次定向补检。"
+                "未指定设备时只列可追溯的资料线索和需要用户补充的条件，不假设现场事实或条款适用。"
+                "最终答复请用自然语言，保留完整证据编号和出处，不得输出内部工具调用代码。"
+            )
+            payload = dict(agent_id=aid, history=history or [], is_debug=True, enable_plan=False,
+                           query=guidance + "\n\n" + query)
             with client.stream("POST", "agent/run", json=payload) as response:
                 response.raise_for_status()
                 for event in events(response.iter_lines()):
@@ -78,6 +132,10 @@ def ask(body, emit):
                         finished = True
                         break
                     kind = event.get("type")
+                    if kind == "max_steps_reached":
+                        limit = True
+                        finished = False
+                        answer = ""
                     if kind == "error":
                         raise ValueError("Failed run")
                     if kind == "tool":
@@ -91,6 +149,17 @@ def ask(body, emit):
                             loaded = args.get("skill_name") == skill
                             if not loaded:
                                 raise ValueError("Wrong skill")
+                        elif loaded and name == "parallel_executor":
+                            try:
+                                names = parallel_tools(event.get("tool_arguments"))
+                            except ValueError:
+                                raise NexentResponseError(
+                                    "Nexent 的并行工具请求未通过校验，本轮未保存。请缩小检索范围后重试。"
+                                ) from None
+                            for tool in names:
+                                emit(dict(event="tool", tool=tool, state="called", parallel=True))
+                            called = True
+                            continue
                         elif name in TOOLS and loaded:
                             called = True
                         else:
@@ -113,6 +182,13 @@ def ask(body, emit):
                             raise ValueError("Unknown answer phase")
         finally:
             client.post("user/logout")
+    # Check the authoritative message after all deltas and possible rewrites.
+    # This also applies to a follow-up with no new tool events.
+    if is_action(answer) or (limit and not answer.strip()):
+        raise UnfinishedAction(limit)
+    if history and not called and finished and answer.strip():
+        # A conversational follow-up has no new retrieval or verified citations.
+        return {"answer": answer, "context_only": True, "evidence": []}
     if not (loaded and called and finished and answer.strip()):
         raise ValueError("Incomplete run")
     # Link only exact in-scope IDs. A match does not attest to the model's interpretation.

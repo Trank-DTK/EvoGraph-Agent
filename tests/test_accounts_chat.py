@@ -1,0 +1,300 @@
+"""Private, temporary accounts with no live graph, platform or model calls."""
+import json
+import tempfile
+import unittest
+from contextlib import contextmanager
+from pathlib import Path
+from unittest.mock import patch
+
+import httpx
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+
+from tests import test_decision_ui
+from workbench import accounts, bridge, conversations, providers
+from workbench.server import create_app
+
+USER = dict(username="Crew一", password="local-passphrase")
+BIND = dict(action="bind", email="nobody@example.invalid", password="nexent-private", memory="call-me-captain")
+CHAT = dict(slot="CHAT", question="Which ship?", context="vessel-secret")
+AGENT = dict(slot="nexent", question="工单编号？", domain="fixture")
+
+
+class AccountTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.db = Path(temp.name) / "private.sqlite"
+        fake = test_decision_ui.SandboxTests()
+        fake.setUp()
+
+        @contextmanager
+        def connect():
+            yield fake.graph, fake.stamp
+
+        self.c = self.client(create_app(self.db, connect))
+        config = patch.object(providers, "settings", return_value={
+            "CHAT_API_BASE_URL": "http://localhost:1234", "CHAT_MODEL": "local"})
+        config.start()
+        self.addCleanup(config.stop)
+
+    def client(self, app):
+        client = TestClient(app, base_url="http://127.0.0.1", headers={"X-EvoGraph": "sandbox"})
+        self.addCleanup(client.close)
+        return client
+
+    def register(self, username=USER["username"]):
+        r = self.c.post("/api/auth/register", json=dict(USER, username=username))
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn(USER["password"], r.text)
+        return r
+
+    def send(self, **data):
+        r = self.c.post("/api/chat", json=data)
+        self.assertEqual(r.status_code, 200)
+        return json.loads(r.text.splitlines()[-1])
+
+    def test_session_and_validation(self):
+        self.assertEqual(self.c.get("/").url.path, "/login")
+        for path in ["account", "threads", "tasks", "providers", "proposal"]:
+            self.assertEqual(self.c.get("/api/" + path).status_code, 401)
+        self.assertEqual(self.c.post("/api/chat", json=CHAT).status_code, 401)
+        self.assertEqual(self.c.post("/api/auth/register", headers={"Origin": "https://invalid.test"},
+                                     json=USER).status_code, 403)
+        self.assertEqual(self.c.post("/api/auth/register", headers={"X-EvoGraph": ""}, json=USER).status_code, 403)
+        bad = self.c.post("/api/auth/register", json=dict(USER, username="?"))
+        self.assertEqual(bad.status_code, 422)
+        self.assertNotIn(USER["password"], bad.text)
+        r = self.register()
+        cookie = r.headers["set-cookie"].lower()
+        self.assertIn("httponly", cookie)
+        self.assertIn("samesite=strict", cookie)
+        self.assertEqual(self.c.post("/api/auth/register", json=dict(USER, username="crew一")).status_code, 409)
+        self.assertEqual(self.c.get("/api/account", headers={"X-Account": "other"}).status_code, 401)
+        token = self.c.cookies[accounts.COOKIE]
+        self.assertTrue(self.c.post("/api/logout").json()["ok"])
+        self.c.cookies.set(accounts.COOKIE, token)
+        self.assertEqual(self.c.get("/api/account").status_code, 401)
+        self.c.cookies.clear()
+        self.assertEqual(self.c.post("/api/auth/login", json=dict(USER, password="wrong-pass")).status_code, 401)
+        self.assertEqual(self.c.post("/api/auth/login", json=USER).json(), r.json())
+        with patch.object(accounts.time, "monotonic", return_value=10**12):
+            self.assertEqual(self.c.get("/api/account").status_code, 401)
+
+    @patch.object(accounts, "verify_nexent")
+    @patch.object(bridge, "ask", return_value=dict(answer="H-01", evidence=[]))
+    def test_binding_and_encrypted_persistence(self, ask, verify):
+        self.register()
+        self.assertEqual(self.c.post("/api/chat", json=AGENT).status_code, 409)
+        bound = self.c.post("/api/account", json=BIND)
+        verify.assert_called_once_with(BIND["email"], BIND["password"])
+        self.assertTrue(bound.json()["connected"])
+        self.assertNotIn("password", bound.json())
+        verify.side_effect = HTTPException(422, "invalid")
+        self.assertEqual(self.c.post("/api/account", json=dict(BIND, password="other")).status_code, 422)
+        self.assertEqual(self.c.get("/api/account").json(), bound.json())
+        self.assertEqual(self.c.post("/api/chat", json=dict(AGENT, password="other")).status_code, 422)
+        v = self.send(**AGENT)["value"]
+        self.assertNotIn(BIND["password"], str(v))
+        self.assertEqual(ask.call_args.args[0].password.get_secret_value(), BIND["password"])
+        self.assertIn(BIND["memory"], ask.call_args.kwargs["question"])
+        self.send(**AGENT, thread=v["id"], revision=1)
+        self.assertEqual(ask.call_args.kwargs["history"][-1]["content"], "H-01")
+        self.assertEqual(self.c.post("/api/chat", json=dict(AGENT, domain="public", thread=v["id"],
+                                                           revision=2)).status_code, 409)
+        other = self.client(create_app(self.db))
+        other.cookies.update(self.c.cookies)
+        self.assertEqual(other.get("/api/account").status_code, 401)
+        self.assertEqual(other.post("/api/auth/login", json=USER).json(), bound.json())
+        self.assertEqual(len(other.get("/api/threads/" + v["id"]).json()["turns"]), 2)
+        self.assertNotIn("_destination", other.get("/api/threads/" + v["id"]).text)
+        verify.side_effect = None
+        self.assertTrue(other.post("/api/account", json=dict(BIND, email="other@example.invalid")).json()["connected"])
+        changed = other.post("/api/chat", json=dict(AGENT, thread=v["id"], revision=2))
+        self.assertEqual(changed.status_code, 409)
+        self.assertEqual(ask.call_count, 2)
+        blob = self.db.with_name("private-users.sqlite").read_bytes()
+        for value in [USER["password"], BIND["email"], BIND["password"], BIND["memory"], AGENT["question"], "H-01"]:
+            self.assertNotIn(value.encode(), blob)
+        removed = other.post("/api/account", json={"action": "remove"}).json()
+        self.assertFalse(removed["connected"])
+        self.assertEqual(removed["memory"], "")
+        self.assertEqual(other.post("/api/chat", json=AGENT).status_code, 409)
+
+    @patch.object(providers, "call", return_value="Sea Star")
+    def test_memory_and_revisions(self, call):
+        self.register()
+        v = self.send(**CHAT)["value"]
+        path = "/api/threads/" + v["id"]
+        self.assertEqual(call.call_args.kwargs["history"], [])
+        nxt = dict(slot="CHAT", question="Repeat", thread=v["id"], revision=1)
+        self.assertEqual(self.send(**nxt)["value"]["revision"], 2)
+        before, after = call.call_args.kwargs["history"]
+        self.assertIn(CHAT["context"], before["content"])
+        self.assertEqual(after, dict(role="assistant", content="Sea Star"))
+        self.assertEqual(self.c.post("/api/chat", json=nxt).status_code, 409)
+        with patch.object(providers, "profile", return_value=("https://example.invalid", "new", "")):
+            self.assertEqual(self.c.post("/api/chat", json=dict(nxt, revision=2)).status_code, 409)
+        self.assertEqual(call.call_count, 2)
+        self.send(**CHAT)
+        self.assertEqual(call.call_args.kwargs["history"], [])
+        call.side_effect = RuntimeError("provider-secret")
+        failure = self.send(**dict(nxt, revision=2))
+        self.assertEqual(failure["event"], "error")
+        self.assertNotIn("provider-secret", str(failure))
+        self.assertEqual(len(self.c.get(path).json()["turns"]), 2)
+        self.assertEqual(self.c.post(path + "/delete").status_code, 200)
+        self.assertEqual(self.c.get(path).status_code, 404)
+        self.assertEqual(len(self.c.get("/api/threads").json()), 1)
+
+    @patch.object(providers, "call", return_value="Sea Star")
+    def test_accounts_isolated(self, call):
+        self.register()
+        self.c.post("/api/account", json={"memory": "use short names"})
+        tid = self.send(**CHAT)["value"]["id"]
+        task = self.c.post("/api/tasks", json=dict(name="private", environment="dry",
+                                                  records_complete=True)).json()["task_id"]
+        self.register("Other")
+        self.assertEqual(self.c.get("/api/account").json()["memory"], "")
+        self.assertEqual(self.c.get("/api/tasks").json(), [])
+        self.assertEqual(self.c.get("/api/tasks/" + task).json(), [])
+        self.assertEqual(self.c.get("/api/threads").json(), [])
+        self.assertEqual(self.c.get("/api/threads/" + tid).status_code, 404)
+        self.assertEqual(self.c.post("/api/threads/" + tid + "/delete").status_code, 404)
+        self.assertEqual(self.c.post("/api/chat", json=dict(CHAT, thread=tid, revision=1)).status_code, 404)
+        call.assert_called_once()
+
+    @patch.object(accounts, "verify_nexent")
+    @patch.object(bridge, "ask")
+    def test_action_error_never_saved_or_replayed(self, ask, verify):
+        self.register()
+        self.c.post("/api/account", json=BIND)
+        ask.side_effect = bridge.UnfinishedAction(True)
+        failure = self.send(**AGENT)
+        self.assertEqual(failure["event"], "error")
+        self.assertIn("步数上限", failure["message"])
+        self.assertEqual(self.c.get("/api/threads").json(), [])
+
+        # Simulate a record already persisted by a previous workbench version.
+        ask.side_effect = None
+        ask.return_value = dict(answer="<code>c1 = check_standard(facts={})\nprint(c1)</code>",
+                                evidence=[{"asset_id": "D2"}])
+        tid = self.send(**AGENT)["value"]["id"]
+        path = "/api/threads/" + tid
+        old = self.c.get(path).json()["turns"][0]
+        self.assertTrue(old["invalid_answer"])
+        self.assertNotIn("check_standard", old["answer"])
+        self.assertEqual(old["evidence"], [])
+        self.assertEqual(old["question"], AGENT["question"])
+        ask.return_value = dict(answer="H-01", evidence=[])
+        self.send(**AGENT, thread=tid, revision=1)
+        self.assertEqual(ask.call_args.kwargs["history"], [])
+        self.send(**AGENT, thread=tid, revision=2)
+        self.assertEqual(len(ask.call_args.kwargs["history"]), 2)
+        self.assertEqual(self.c.get(path).json()["revision"], 3)
+
+    def test_direct_followup_pins_checked_destination(self):
+        self.register()
+        a = dict(CHAT_API_BASE_URL="https://a.invalid/v1", CHAT_MODEL="model-a", CHAT_API_KEY="key-a")
+        b = dict(CHAT_API_BASE_URL="https://b.invalid/v1", CHAT_MODEL="model-b", CHAT_API_KEY="key-b")
+        requests = []
+        factory = httpx.Client
+
+        def reply(req):
+            requests.append((req.url.host, req.headers["authorization"], json.loads(req.content)))
+            return httpx.Response(200, json={"choices": [
+                {"message": {"content": req.url.host}, "finish_reason": "stop"}]})
+
+        with patch.object(httpx, "Client", side_effect=lambda **kw: factory(
+                transport=httpx.MockTransport(reply), **kw)):
+            with patch.object(providers, "settings", return_value=a):
+                first = self.send(**CHAT)["value"]
+            # A second read in the worker would silently send the history to B.
+            with patch.object(providers, "settings", side_effect=[a, b]) as settings:
+                nxt = dict(slot="CHAT", question="Repeat", thread=first["id"], revision=1)
+                follow = self.send(**nxt)["value"]
+                self.assertEqual([host for host, _, _ in requests], ["a.invalid", "a.invalid"])
+                settings.assert_called_once_with()
+                _, auth, sent = requests[-1]
+                self.assertEqual(auth, "Bearer key-a")
+                self.assertEqual(len(sent["messages"]), 3)
+                self.assertIn(CHAT["context"], sent["messages"][0]["content"])
+                saved = self.c.get("/api/threads/" + first["id"]).json()["turns"][-1]
+                self.assertEqual(saved, follow["turn"])
+                self.assertEqual(saved["answer"], "a.invalid")
+                self.assertEqual(saved["model"], sent["model"])
+                self.assertEqual(saved["trace"][0]["tool"], "model-a")
+                self.assertNotIn("key-a", str(saved))
+                self.assertEqual(self.c.post("/api/chat", json=dict(nxt, revision=2)).status_code, 409)
+                self.assertEqual(len(requests), 2)
+
+    def test_context_limits(self):
+        turns = [dict(question=str(i), answer="ok", context="") for i in range(15)]
+        history = conversations.messages(turns)
+        self.assertEqual(len(history), 16)
+        self.assertEqual(history[0]["content"], "7")
+        history = conversations.messages([dict(t, context="x"*24000, answer="a"*5000) for t in turns])
+        self.assertLessEqual(sum(len(m["content"]) for m in history), 12000)
+        self.assertTrue(history[-2]["content"].startswith("问题\n14"))
+
+
+class AgentTests(unittest.TestCase):
+    def run_agent(self, events, history=None):
+        payload = "".join("data: " + json.dumps(e) + "\n\n" for e in events)
+        factory = httpx.Client
+
+        def reply(request):
+            if request.url.path.endswith("/agent/run"):
+                self.assertEqual(json.loads(request.content)["history"], history or [])
+                return httpx.Response(200, text=payload)
+            return httpx.Response(200, json={})
+
+        with patch.object(bridge, "agent_id", return_value=7), patch.object(
+                httpx, "Client", side_effect=lambda **kw: factory(transport=httpx.MockTransport(reply), **kw)):
+            return bridge.ask(bridge.RunInput(**{k: v for k, v in AGENT.items() if k != "slot"},
+                                             email=BIND["email"], password=BIND["password"]),
+                              self.trace.append, history=history)
+
+    def test_tool_code_in_final_answer(self):
+        self.trace = []
+        history = [dict(role="user", content="核对铭牌")]
+        action = '<code>c1 = check_standard(standard_id="46 CFR", facts={"function_shown":True})\nprint(c1)</code>'
+        complete = dict(type="final_answer", answer_phase="complete", content="")
+        delta = dict(type="final_answer", answer_phase="delta", content=action)
+        for bad in (action, action.replace("<", "&lt;"), "第二步\n```python\nc = check_standard(item='x')\n```",
+                    "<tool_call>payload</tool_call>", '{"name":"search_documents","arguments":{}}'):
+            with self.subTest(bad=bad), self.assertRaises(bridge.UnfinishedAction):
+                self.run_agent([dict(complete, content="误导性文本", accepted_answer=bad)], history)
+        with self.assertRaises(bridge.UnfinishedAction):
+            self.run_agent([dict(delta, content=action[:12]), dict(delta, content=action[12:]), complete], history)
+        normal = "工具 search_documents 返回的原文不足，仍需核对型号。"
+        self.assertEqual(self.run_agent([delta, dict(complete, accepted_answer=normal)], history)["answer"], normal)
+
+    def test_step_limit_summary_checks(self):
+        self.trace = []
+        tools = [dict(type="tool", tool_name="read_skill_md", tool_arguments={"skill_name": bridge.package("fixture")[0]}),
+                 dict(type="tool", tool_name="search_documents"), dict(type="max_steps_reached")]
+        complete = dict(type="final_answer", answer_phase="complete", content="")
+        with self.assertRaisesRegex(bridge.UnfinishedAction, "步数上限"):
+            self.run_agent(tools + [dict(complete, accepted_answer="<code>print(c1)</code>")])
+        self.assertEqual(self.run_agent(tools + [dict(complete, content="缺少铭牌。")])["answer"], "缺少铭牌。")
+
+    def test_parallel_batch_or_no_retrieval(self):
+        self.trace = []
+        skill = dict(type="tool", tool_name="read_skill_md", tool_arguments={"skill_name": bridge.package("fixture")[0]})
+        args = dict(tasks=[["search_faultcase", {}, "a"], ["search_documents", {}, "b"]])
+        batch = dict(type="tool", tool_name="parallel_executor", tool_arguments=json.dumps(args))
+        complete = dict(type="final_answer", answer_phase="complete", content="H-01")
+        self.assertEqual(self.run_agent([skill, batch, complete])["answer"], "H-01")
+        self.assertEqual([e["tool"] for e in self.trace], ["read_skill_md", "search_faultcase", "search_documents"])
+        previous = [dict(role="user", content="工单？"), dict(role="assistant", content="H-01")]
+        self.assertTrue(self.run_agent([complete], previous)["context_only"])
+        for events in [[complete], [batch, complete], [skill, batch]]:
+            with self.assertRaises(ValueError):
+                self.run_agent(events)
+        for tasks in [[], [["search_documents", {}], ["unexpected", {}]], [["search_faultcase"]],
+                      [["search_documents", {}], ["search_faultcase", {}, "b"]]]:
+            self.trace.clear()
+            with self.assertRaisesRegex(bridge.NexentResponseError, "并行工具"):
+                self.run_agent([skill, dict(batch, tool_arguments=dict(tasks=tasks)), complete], previous)
+            self.assertEqual(len(self.trace), 1)

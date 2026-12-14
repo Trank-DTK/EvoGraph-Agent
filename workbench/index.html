@@ -5,6 +5,7 @@
 <title>EvoGraph · 船舶设备决策工作台</title>
 <link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
 <link rel="stylesheet" href="/media.css"><script src="/media.js" defer></script>
+<link rel="stylesheet" href="/chat.css">
 </head>
 <body>
 <aside>
@@ -19,14 +20,14 @@
     <button data-tab="review" data-icon="check">知识演化与审批</button>
     <button data-tab="skills" data-icon="skill">Skill 协同</button>
   </nav>
-  <svg class="vessel" viewBox="0 0 218 166" fill="none" stroke="currentColor"><path d="M0 126L143 125 203 102 176 138H37L15 127M18 124V86H73V124M24 86V74H67V86M38 74V47H44V74M21 60H63M29 67H54M9 96H83V105H10M82 125V110H112V125M118 125V110H146V123M152 121V103H178V110M181 109V82M177 89H186M36 131H113M26 79H32M38 79H44M50 79H56M0 140Q30 132 59 140T118 140T177 140T236 140M-12 147Q18 139 47 147T106 147T165 147T224 147M-26 154Q4 146 33 154T92 154T151 154T210 154"/><circle cx="161" cy="130" r="2"/><circle cx="171" cy="130" r="2"/></svg>
-  <footer><i></i> 本机运行 <span>127.0.0.1</span></footer>
+  <div id="recents"><div class="line"><span>历史对话</span><button id="addThread" title="新建对话">＋</button></div><div id="threads"></div></div>
+  <button id="accountBtn" data-settings><span id="avatar"></span><span><b id="userName"></b><small>用户配置</small></span><span>⚙</span></button>
 </aside>
 <main>
-<header><span id="crumb"></span><div class="row"><span id="network">检查 Nexent…</span><a href="http://localhost:3000" rel="noopener noreferrer" target="_blank">打开平台 ↗</a></div></header>
+<header><span id="crumb"></span><div class="row"><button class="mobileAccount" data-settings>用户配置</button><span id="network">检查 Nexent…</span><a href="http://localhost:3000" rel="noopener noreferrer" target="_blank">打开平台 ↗</a></div></header>
 <div class="wrap">
 <section id="home">
-  <div class="heading"><div><small>DECISION WORKSPACE</small><h1>设备适配核验</h1></div><span class="tag amber">模拟数据 · 仅供复核</span></div>
+  <div class="heading"><div><small>DECISION WORKSPACE</small><h1>设备适配核验</h1></div><span class="tag amber">P-07 · 虚构案例</span></div>
   <form id="query" class="card search">
     <div class="bar"><span data-icon="search"></span><input id="question" aria-label="P-07 适配问题" required maxlength="400" value="P-07 温升告警，环境干燥，资料完整，B 能否列入候选？"><button class="primary" data-icon="arrow">开始核验</button></div>
     <div class="presets">切换情景 <button type="button" data-preset="0">干燥 · 资料完整</button><button type="button" data-preset="1">潮湿环境</button><button type="button" data-preset="2">环境未知</button><button type="button" data-preset="3">资料不全</button></div>
@@ -60,61 +61,76 @@
   <div id="comparison"></div>
 </section>
 <section id="ask" hidden>
-  <div class="heading"><div><small>MULTIMODAL ASSISTANT</small><h1>多模态问答</h1></div><span class="tag" id="modelState">检查服务…</span></div>
-  <div class="grid mediaGrid">
-    <div>
-      <form class="card pad" id="chat" autocomplete="off">
-        <div class="line"><h2>提问与材料</h2><button class="plain" type="button" id="resetChat">清空本次</button></div>
-        <textarea id="prompt" aria-label="问题" rows="3" maxlength="1200" placeholder="输入问题，或用下方麦克风录入。可结合多份设备资料一起提问。"></textarea>
-        <div class="drop" id="drop">
-          <input id="files" type="file" hidden multiple accept=".png,.jpg,.jpeg,.webp,.pdf,.md,.docx,.wav,.mp3,.ogg,.m4a,.webm,.mov,.mp4">
-          <div class="line"><div><b>拖入材料，或粘贴图片</b><div class="muted">图片、录音、视频、PDF、MD、DOCX</div></div>
-          <div class="relation"><button id="mic" type="button" class="plain">● 录音</button><button id="pick" type="button" class="primary">＋ 添加文件</button></div></div>
-          <div class="muted">最多 6 份 · 每份 20 MiB · 先预览，确认后再发送</div>
+  <div class="chatLayout" id="chatLayout">
+    <div class="conversation">
+      <div class="chatTop">
+        <button id="mobileThreads" class="iconText" type="button">历史</button>
+        <strong id="threadTitle">新对话</strong>
+        <div class="relation">
+          <button id="newChat" class="iconText" title="新建对话">＋ 新对话</button>
+          <button id="togglePanel" class="iconText" aria-expanded="true" title="切换右侧栏"><svg viewBox="0 0 20 20" class="icon" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M12 3v14"/></svg>工具</button>
         </div>
-        <p id="mediaMessage" role="status"></p><div id="attachments"></div>
-        <div class="controls">
-          <label>回答方式<select id="answerModel"><option value="nexent">Nexent · Skill 与工具</option></select></label>
-          <label class="nex">资料范围<select id="domain"><option value="fixture">模拟案例</option><option value="public">公开资料</option></select></label>
-          <button type="button" id="example" class="plain">填入示例</button>
+      </div>
+      <div class="scrollChat" id="scrollChat">
+        <div id="welcome">
+          <svg class="chatLogo" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M8 23 26 15 44 23 38 36 26 42 14 36Z M15 20V11L26 6 37 11V20 M26 15V42 M8 23 26 31 44 23"/><circle cx="26" cy="31" r="3" fill="white"/></svg>
+          <h1>今天想核对什么？</h1>
+          <p>从一个问题开始，或上传设备资料一起分析。</p>
+          <div class="suggestions">
+            <button data-prompt="请对比我上传的资料，按设备编号、型号和版本列出差异，逐条标出来源。"><span data-icon="compare"></span>对比设备资料</button>
+            <button data-prompt="请从我提供的铭牌中提取设备编号、型号和额定参数，注明看不清的字符。"><span data-icon="graph"></span>识别铭牌信息</button>
+            <button data-prompt="依据当前资料列出还需要确认的条件和可以追溯的证据。"><span data-icon="check"></span>梳理证据缺口</button>
+          </div>
         </div>
-        <p id="modeHint"></p>
-        <div class="controls nex"><label>本机 Nexent 邮箱<input type="email" id="email" required></label>
-          <label>登录密码<input id="password" type="password" autocomplete="off" required></label>
-        </div>
-        <div class="submitBar"><label><input type="checkbox" id="consent" required> 同意将问题、校对后的文字及检索片段发给所选服务。可能计费，仅用获授权内容。</label>
-          <button id="send" type="submit" class="primary">发送问题 →</button></div>
-      </form>
-      <article class="card pad" id="answerCard">
-        <div class="line"><h2>回答与配图</h2><span class="muted" id="answerBy"></span></div>
-        <div id="answer" aria-live="polite">等待提问</div>
-        <div class="gallery" id="localPictures"></div>
-        <div id="onlinePictures"></div>
-      </article>
+        <div id="messages" role="log" aria-label="聊天记录"></div>
+      </div>
+      <div class="composer">
+        <form id="chat" autocomplete="off">
+          <div id="drop">
+            <input id="files" type="file" hidden multiple accept=".png,.jpg,.jpeg,.webp,.pdf,.md,.docx,.wav,.mp3,.ogg,.m4a,.webm,.mov,.mp4">
+            <div id="attachments"></div><p id="mediaMessage" role="status"></p>
+            <textarea id="prompt" aria-label="问题" rows="2" maxlength="1200" placeholder="输入问题，粘贴图片或拖入文件…"></textarea>
+            <div class="composeTools">
+              <button id="pick" class="round" type="button" title="添加文件，最多 6 份，每份 20 MiB" aria-label="添加文件"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 11 12 20a6 6 0 0 1-9-9l9-9a4.5 4.5 0 0 1 6.5 6.5L10 17a2.8 2.8 0 0 1-4-4l8-8"/></svg></button>
+              <select id="answerModel" aria-label="回答方式"><option value="nexent">Nexent</option></select>
+              <select id="domain" aria-label="资料范围"><option value="public">公开资料</option><option value="fixture">P-07 · 模拟</option></select>
+              <button id="mic" class="round" type="button" title="语音输入" aria-label="语音输入"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4"/></svg></button>
+              <button id="send" type="submit" title="发送 (Enter)" aria-label="发送"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+            </div>
+          </div>
+        </form>
+        <div id="modeHint" class="muted"></div>
+      </div>
     </div>
-    <div>
-      <article class="card pad">
-        <h2>媒体解析</h2><p>默认在本机处理。请先选好方式，再添加附件。</p>
-        <div class="models">
-          <label>图片<select id="vision"><option value="local">本地 · 铭牌 OCR</option></select></label>
-          <label>语音<select id="asr"><option value="local">本地 · 中文转写</option></select></label>
-          <label>视频<select id="video"><option value="local">本地 · 抽帧 OCR</option></select></label>
-        </div>
-        <details><summary>接入自己的模型</summary><p>编辑项目根目录 .env，用 CHAT 或 ALT_CHAT 配置回答模型，VISION、ASR、VIDEO 分别配置媒体服务。每组填写 _API_BASE_URL、_MODEL、_API_KEY。视频需支持 video_url 内嵌数据。保存后刷新页面。</p></details>
-      </article>
-      <article class="card pad">
-        <h2>联网配图</h2><p>单独查图，仅发送你填的关键词或网址。不会自动上传问题或附件。</p>
+    <div id="toolsPanel">
+      <div class="line"><h2>对话工具</h2><button id="closePanel" aria-label="关闭工具栏">×</button></div>
+      <div class="panelTabs"><button data-panel="runPanel" class="selected">调用与证据</button><button data-panel="imagesPanel">配图</button><button data-panel="parsePanel">解析</button></div>
+      <div id="runPanel" class="subPanel">
+        <div class="memoryBox"><div class="line"><b>对话记忆</b><button data-settings>管理</button></div><p id="memoryState">新对话</p></div>
+        <h3>工具调用</h3><p id="traceEmpty">提问后，调用过程会显示在这里。</p><ol id="chatTrace"></ol>
+        <h3>引用来源</h3><div id="refs"></div>
+      </div>
+      <div id="imagesPanel" class="subPanel" hidden>
+        <h3>联网配图</h3><p>只发送你填写的公开关键词或网址。</p>
         <div class="models">
           <select id="imageSource" aria-label="图片来源"><option value="">关闭联网</option><option value="commons">Wikimedia Commons</option><option value="page">提取网页图片</option><option value="tavily">Tavily 图片搜索</option></select>
           <div id="searchPanel" hidden>
             <input id="imageTerm" aria-label="检索词或网页" maxlength="800" placeholder="输入公开关键词">
             <p id="netNote"></p>
-            <label><input id="netConsent" type="checkbox"> 同意访问外部站点和图片来源</label>
-            <button class="plain" id="lookup" type="button">查找配图</button>
+            <button class="plain" id="lookup" type="button">联网查找配图</button>
           </div>
-        </div><p id="netMessage" role="status"></p>
-      </article>
-      <article class="card"><div class="title"><h2>调用记录</h2></div><ol id="chatTrace"></ol></article>
+        </div><p id="netMessage" role="status"></p><div id="onlinePictures"></div>
+      </div>
+      <div id="parsePanel" class="subPanel" hidden>
+        <h3>媒体解析</h3><p>添加材料前选择解析方式。远程解析会另行确认。</p>
+        <div class="models">
+          <label>图片<select id="vision"><option value="local">本地 · 铭牌 OCR</option></select></label>
+          <label>语音<select id="asr"><option value="local">本地 · 中文转写</option></select></label>
+          <label>视频<select id="video"><option value="local">本地 · 抽帧 OCR</option></select></label>
+        </div>
+        <p id="modelState"></p><p>支持图片、音频、视频、PDF、MD 和 DOCX。每次最多 6 个文件，每个不超过 20 MiB。</p>
+        <details><summary>接入自己的模型</summary><p>在根目录 .env 按配置模板填写 CHAT、ALT_CHAT、VISION、ASR 或 VIDEO 的接口、密钥及模型名。视频模型需支持 video_url。保存后刷新页面。</p></details>
+      </div>
     </div>
   </div>
 </section>
@@ -123,4 +139,21 @@
 <p role="alert" id="error"></p>
 </div></main>
 <dialog id="detail"><div class="title"><h2 id="detailTitle"></h2><button class="plain" id="close">关闭 ×</button></div><div id="excerpt" class="pad"></div></dialog>
+<dialog id="settings">
+  <div class="title"><h2>用户配置</h2><button class="plain" id="closeSettings">关闭 ×</button></div>
+  <form class="pad" id="profileForm" autocomplete="off">
+    <div class="line"><b id="profileUser"></b><button type="button" id="logout" class="plain">退出登录</button></div>
+    <h3>Nexent 账号</h3>
+    <p id="binding"></p>
+    <label>本机 Nexent 邮箱<input id="email" type="email" placeholder="邮箱地址" autocomplete="off"></label>
+    <label>Nexent 密码<input id="password" type="password" placeholder="仅在绑定或更新时填写" autocomplete="new-password"></label>
+    <button type="button" id="unbind" hidden>解除绑定</button>
+    <h3>长期记忆</h3>
+    <p>写下希望 AI 在所有对话中记住的偏好。可以随时修改或清空，请勿填写密钥。</p>
+    <textarea rows="3" id="memory" maxlength="1200" placeholder="例如：用中文回答，先列结论，再给证据和缺失信息。"></textarea>
+    <p>发送时，所选模型将收到问题、校对后的附件文字、近期对话和长期偏好，可能计费。对话按本地账号加密保存。</p>
+    <p id="profileError" role="alert"></p>
+    <button id="saveProfile" type="submit" class="primary">保存配置</button>
+  </form>
+</dialog>
 </body></html>
