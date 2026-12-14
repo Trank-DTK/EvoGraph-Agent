@@ -300,6 +300,22 @@ def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, review_t
             return plan
         return stream(check, "图谱核验中断，请检查 Neo4j 连接、模拟快照及读库版本。")
 
+    @app.post("/api/fitment")
+    def fitment(body: Question, request: Request):
+        from scripts.fitment import check
+        facts = parse(body.question)
+        profile = store.profile(request.state.actor)
+        if not profile["password"]:
+            raise HTTPException(409, "请先在用户配置中绑定本机 Nexent 账号。")
+
+        def compare(emit):
+            with connect() as (graph, stamp):
+                local = run(graph, stamp, secrets.token_hex(16), facts)
+            if request.headers.get("X-Plan-Checksum") != local["checksum"]:
+                raise NexentResponseError("本地核验结果已变化，请重新核验后再对照。")
+            return check(profile, local, emit)
+        return stream(compare, "未完成一致性核对。请检查 Nexent 草稿、工具调用及证据。保留原本地结果。")
+
     @app.post("/api/nexent")
     def nexent(body: Ask):
         return stream(lambda emit: ask(body, emit), "未取得完整回答，请检查 Nexent 登录、Skill 绑定及 MCP 服务。")

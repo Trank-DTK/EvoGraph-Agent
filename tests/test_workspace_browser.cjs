@@ -51,6 +51,9 @@ async function verify(browser){
   await page.click('[data-tab="home"]');
   const node=page.locator('[data-node="1"]');
   await node.waitFor();
+  await page.click(".fitment button");
+  await page.waitForFunction(()=>document.querySelector(".fitment span").textContent.includes("绑定本机 Nexent"));
+  await page.waitForSelector(".fitment button:enabled");
   const before=await node.boundingBox();
   await node.click();
   const canvas=await page.locator("#graph").boundingBox();

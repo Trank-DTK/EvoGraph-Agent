@@ -112,3 +112,6 @@ main{margin:0}header{height:44px;justify-content:flex-end}.heading{margin:16px 0
 .grid>div:nth-child(2),.pair{display:block}.title{padding:13px 15px}
 #sources{padding:10px;grid-template-columns:1fr 1fr}.source{padding:8px;gap:5px}.source span{display:none}
 }
+
+.fitment{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid #deeaee;color:#486473;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.fitment span{flex:1 1 230px}
