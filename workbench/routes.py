@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from mcp_server.engine_library import EngineLibrary
-from . import media, providers
+from . import media, providers, skill_hub
 from .illustrations import Illustration, illustrate
 
 
@@ -20,6 +20,22 @@ class LibraryQuery(BaseModel):
 
 def mount(app, here, stream):
     library = EngineLibrary()
+
+    @app.get("/skill-hub.js")
+    def skill_js():
+        return FileResponse(here / "skill-hub.js", media_type="text/javascript")
+
+    @app.get("/skill-hub.css")
+    def skill_css():
+        return FileResponse(here / "skill-hub.css", media_type="text/css")
+
+    @app.get("/api/skill-hub")
+    def skill_sources():
+        return skill_hub.catalog()
+
+    @app.post("/api/skill-hub/check")
+    def skill_check(body: skill_hub.Check):
+        return skill_hub.check(library, body.query.strip())
 
     @app.get("/library.js")
     def library_js():

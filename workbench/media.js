@@ -484,9 +484,14 @@
     }catch(e){note("无法导出对话。"+e.message);}
     finally{$("exportChat").disabled=busy;}
   };
-  setupEngineLibrary((name,text)=>{
+  setupEngineLibrary((name,text,suggestion)=>{
     if(!profile||busy)throw Error("请等待当前问答或附件处理完成。");
     if(items.length>=6)throw Error("本轮已有 6 份附件，请先移除一份。");
+    if(text.length>16000)throw Error("选中内容过长，请减少引用数量。");
+    if(suggestion&&!$("prompt").value.trim()){
+      $("prompt").value=suggestion;
+      $("prompt").oninput();
+    }
     addItem({name},"md",{text,previews:[],notes:["未审核的本地摘录。发送前请核对内容及外发授权。"]});
     navigate("ask");
     $("prompt").focus();
