@@ -1,0 +1,137 @@
+[
+  {
+    "trace_id": "d4-7ed3863fe7d7",
+    "asset": "D4",
+    "model": "deepseek-flash",
+    "versions": [
+      {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "model": "M",
+          "revision": "R2",
+          "environment": "dry"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ]
+      }
+    ],
+    "elapsed_ms": 3200.839
+  },
+  {
+    "trace_id": "d4-e1f59a87224d",
+    "asset": "D4",
+    "model": "deepseek-flash",
+    "versions": [
+      {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "model": "M",
+          "revision": "R2",
+          "environment": "dry"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ]
+      }
+    ],
+    "elapsed_ms": 1175.7285
+  },
+  {
+    "trace_id": "d4-cf3e264238d5",
+    "asset": "D4",
+    "model": "deepseek-flash",
+    "versions": [
+      {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "model": "M",
+          "revision": "R2",
+          "environment": "dry"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ]
+      }
+    ],
+    "elapsed_ms": 1387.1644
+  },
+  {
+    "trace_id": "d4-360558277be9",
+    "asset": "D4",
+    "model": "deepseek-flash",
+    "versions": [
+      {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "model": "M",
+          "revision": "R2",
+          "environment": "dry"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ]
+      }
+    ],
+    "elapsed_ms": 1125.4124
+  },
+  {
+    "trace_id": "d4-ec12e893ec94",
+    "asset": "D4",
+    "model": "deepseek-flash",
+    "versions": [
+      {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "model": "M",
+          "revision": "R2",
+          "environment": "dry"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ]
+      }
+    ],
+    "elapsed_ms": 1123.199
+  }
+]

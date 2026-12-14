@@ -1,0 +1,20 @@
+{
+  "base_assets": ["D1", "D2", "D2-08", "D3"],
+  "new_asset": "D4",
+  "source": "fixture/D4.csv!A2:F2",
+  "standard": {"object_type": "Switchboard", "item": "candidate_review", "version": "T1"},
+  "facts": {"environment": "dry", "scenario": "fixture", "records_complete": true},
+  "truth": {
+    "relation": "CONDITIONAL_ALTERNATIVE",
+    "direction": ["A", "B"],
+    "types": ["Part", "Part"],
+    "conditions": {"model": "M", "revision": "R2", "environment": "dry"},
+    "evidence_ids": ["ev-26f619b286145a88afeb3b23"]
+  },
+  "omit": ["revision", "model", "environment"],
+  "public": {
+    "question": "Columbia 报告中，哪两个受损单元有独立小节，且被收入项目摘编表？",
+    "source": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+    "page": 17, "figure": "6", "units": {"10": "B2", "12": "B3"}
+  }
+}
