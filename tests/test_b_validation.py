@@ -40,6 +40,19 @@ class ValidationTests(unittest.TestCase):
                          (6, 6, 1, 30))
         self.assertEqual(data["trials"][0]["initial"]["retained"], 2)
 
+    def test_revision_count_ignores_metadata(self):
+        first, final = self.record["versions"]
+        for versions, expected in (
+            ([final, dict(final, timestamp="later")], 0),
+            ([first, dict(first, note="review"), final, dict(final, note="approved")], 1),
+            ([final, dict(final, direction=["B", "A"]), final], 2),
+        ):
+            with self.subTest(expected=expected):
+                result = summarize([dict(self.record, versions=versions)], self.truth)
+                self.assertEqual(result["revisions"], expected)
+                self.assertEqual(result["trials"][0]["revisions"], expected)
+                self.assertTrue(result["trials"][0]["final"]["exact"])
+
     def test_invalid_trace(self):
         for change in (dict(versions=[]), dict(elapsed_ms=float("nan")), dict(elapsed_ms=-1),
                        dict(asset="D3"), dict(versions=[self.truth]*2), dict(versions=[{}])):
