@@ -125,7 +125,8 @@ def mount(app, store, stream):
                 result = bridge.ask(auth, record, history=history, question=question)
             else:
                 record(dict(event="tool", tool=model[1], state="called", direct=True))
-                answer = providers.call(body.slot, providers.prompt(question, body.context), history=history)
+                answer = providers.call(body.slot, providers.prompt(question, body.context),
+                                        history=history, config=model)
                 result = dict(answer=answer, model=model[1])
 
             if store.current(request) is not user:

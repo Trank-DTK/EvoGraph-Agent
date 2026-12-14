@@ -54,6 +54,6 @@ def mount(app, here, stream):
             if not cfg:
                 raise ValueError("Unconfigured")
             emit(dict(event="tool", tool=cfg[1], state="called"))
-            text = providers.call(body.slot, providers.prompt(body.question, body.context))
+            text = providers.call(body.slot, providers.prompt(body.question, body.context), config=cfg)
             return dict(answer=text, model=cfg[1])
         return stream(run, "模型未返回有效回答，请检查本机配置、额度或输入长度。")

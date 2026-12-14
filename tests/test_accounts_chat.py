@@ -193,6 +193,41 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(len(ask.call_args.kwargs["history"]), 2)
         self.assertEqual(self.c.get(path).json()["revision"], 3)
 
+    def test_direct_followup_pins_checked_destination(self):
+        self.register()
+        a = dict(CHAT_API_BASE_URL="https://a.invalid/v1", CHAT_MODEL="model-a", CHAT_API_KEY="key-a")
+        b = dict(CHAT_API_BASE_URL="https://b.invalid/v1", CHAT_MODEL="model-b", CHAT_API_KEY="key-b")
+        requests = []
+        factory = httpx.Client
+
+        def reply(req):
+            requests.append((req.url.host, req.headers["authorization"], json.loads(req.content)))
+            return httpx.Response(200, json={"choices": [
+                {"message": {"content": req.url.host}, "finish_reason": "stop"}]})
+
+        with patch.object(httpx, "Client", side_effect=lambda **kw: factory(
+                transport=httpx.MockTransport(reply), **kw)):
+            with patch.object(providers, "settings", return_value=a):
+                first = self.send(**CHAT)["value"]
+            # A second read in the worker would silently send the history to B.
+            with patch.object(providers, "settings", side_effect=[a, b]) as settings:
+                nxt = dict(slot="CHAT", question="Repeat", thread=first["id"], revision=1)
+                follow = self.send(**nxt)["value"]
+                self.assertEqual([host for host, _, _ in requests], ["a.invalid", "a.invalid"])
+                settings.assert_called_once_with()
+                _, auth, sent = requests[-1]
+                self.assertEqual(auth, "Bearer key-a")
+                self.assertEqual(len(sent["messages"]), 3)
+                self.assertIn(CHAT["context"], sent["messages"][0]["content"])
+                saved = self.c.get("/api/threads/" + first["id"]).json()["turns"][-1]
+                self.assertEqual(saved, follow["turn"])
+                self.assertEqual(saved["answer"], "a.invalid")
+                self.assertEqual(saved["model"], sent["model"])
+                self.assertEqual(saved["trace"][0]["tool"], "model-a")
+                self.assertNotIn("key-a", str(saved))
+                self.assertEqual(self.c.post("/api/chat", json=dict(nxt, revision=2)).status_code, 409)
+                self.assertEqual(len(requests), 2)
+
     def test_context_limits(self):
         turns = [dict(question=str(i), answer="ok", context="") for i in range(15)]
         history = conversations.messages(turns)

@@ -51,8 +51,10 @@ class IncompleteCompletion(ValueError):
         super().__init__("模型输出未完成，" + message)
 
 
-def call(slot, content, *, history=None):
-    config = profile(slot, settings())
+def call(slot, content, *, history=None, config=None):
+    # The chat handler pins its validated endpoint, model and key for this request.
+    if config is None:
+        config = profile(slot, settings())
     if config is None:
         raise HTTPException(409, f"请先在本机 .env 配置 {slot}。")
     base, model, key = config
