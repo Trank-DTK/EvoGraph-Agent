@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EvoGraph · 船舶设备决策工作台</title>
 <link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
+<script src="/library.js" defer></script>
 <link rel="stylesheet" href="/media.css"><script src="/media.js" defer></script>
 <link rel="stylesheet" href="/chat.css">
 <link rel="stylesheet" href="/workspace.css"><script defer src="/workspace.js"></script>
@@ -20,6 +21,7 @@
     <label>知识管理</label>
     <button data-tab="networkView" data-icon="graph">知识图谱</button>
     <button data-tab="marine" data-icon="book">海事资料库</button>
+    <button data-tab="engineLibrary" data-icon="search">轮机资料库</button>
     <button data-tab="review" data-icon="check">知识演化与审批</button>
     <button data-tab="skills" data-icon="skill">Skill 协同</button>
   </nav>
@@ -29,6 +31,35 @@
 <main>
 <header><button id="navToggle" aria-controls="sidebar" aria-expanded="true" aria-label="收起左侧栏" title="收起左侧栏"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m7-11-3 3 3 3"/></svg></button><span id="crumb"></span><div class="row"><button class="mobileAccount" data-settings>用户配置</button><span id="network">检查 Nexent…</span><a href="http://localhost:3000" rel="noopener noreferrer" target="_blank">打开平台 ↗</a></div></header>
 <div class="wrap">
+<section id="engineLibrary" hidden>
+  <div class="heading"><div><small>ENGINE LIBRARY</small><h1>轮机资料库</h1></div><span class="tag">本地资料 · 未审核</span></div>
+  <div class="card pad">
+    <p id="libraryStats" role="status"></p>
+    <form id="librarySearch" hidden>
+      <div class="libraryBar">
+        <select id="librarySplit" aria-label="资料分组">
+          <option value="train">训练集</option><option value="val">验证集</option>
+          <option value="test">测试集</option><option value="all">全部分组</option>
+        </select>
+        <input type="search" id="libraryTerm" aria-label="轮机检索词" maxlength="100" required minlength="2"
+               placeholder="输入型号或故障关键词，用空格组合" value="排气温度">
+        <button class="primary" data-icon="search">检索</button>
+      </div>
+      <div class="presets">试试
+        <button type="button">排气温度</button><button type="button">主机 滑油</button>
+        <button type="button">喷油器</button><button type="button">5S60ME</button>
+      </div>
+    </form>
+  </div>
+  <div class="line" id="libraryPager">
+    <span id="libraryCount" role="status"></span>
+    <div class="relation" hidden id="libraryPages">
+      <button class="plain" id="libraryPrev">上一页</button>
+      <button class="plain" id="libraryNext">下一页</button>
+    </div>
+  </div>
+  <div id="libraryHits"></div>
+</section>
 <section id="home">
   <div class="heading"><div><small>DECISION WORKSPACE</small><h1>设备适配核验</h1></div><span class="tag amber">P-07 · 虚构案例</span></div>
   <form id="query" class="card search">

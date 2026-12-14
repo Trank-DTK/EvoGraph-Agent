@@ -217,6 +217,7 @@ async function navigate(tab,task){
   document.body.classList.toggle("marineMode",tab==="marine");
   document.body.classList.toggle("networkMode",tab==="networkView");
   if(tab==="networkView")await openNetworkView();
+  if(tab==="engineLibrary")openEngineLibrary();
   document.body.classList.remove("showThreads");
   if(tab==="home"&&!plan&&!running)query();
   if(tab!=="review")$("proposal").replaceChildren();

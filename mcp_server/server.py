@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import secrets
 from typing import Annotated
+from uuid import uuid4
 
 from dotenv import dotenv_values
 from fastmcp import FastMCP
@@ -16,6 +17,7 @@ from starlette.responses import JSONResponse
 import uvicorn
 
 from .documents import Documents
+from .engine_library import EngineLibrary
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,7 +37,7 @@ class BearerAuth:
         await self.app(scope, receive, send)
 
 
-def create_app(directory, token, audit):
+def create_app(directory, token, audit, *, engine_library=None):
     if not token or len(token) < 32:
         raise ValueError("请先在本机 .env 配置随机 MCP_TOKEN（至少 32 字符）")
     docs = Documents(directory)
@@ -59,9 +61,13 @@ def create_app(directory, token, audit):
             result = docs.search(query, equipment_id, asset_ids, limit, table_only=table_only)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
+        record("search_documents", result, table_only)
+        return result
+
+    def record(tool, result, table_only=False):
         event = {
             "time": datetime.now(timezone.utc).isoformat(),
-            "tool": "search_documents", "request_id": result["request_id"],
+            "tool": tool, "request_id": result["request_id"],
             "status": result["status"],
             "sources": [{key: e[key] for key in ("evidence_id", "asset_id", "asset_version")}
                         | {"line": e["locator"]["line"], "column": e["locator"]["column"]}
@@ -73,7 +79,30 @@ def create_app(directory, token, audit):
                 item.update({k: hit["locator"][k] for k in ("table", "row", "col", "rowspan", "colspan")})
         with audit.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(event) + "\n")
-        return result
+
+    if engine_library is not None:
+        if not engine_library.summary()["ready"]:
+            raise ValueError("请先导入轮机资料库")
+
+        @mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False})
+        def search_engine_documents(
+            query: Annotated[str, Field(min_length=2, max_length=100)],
+            limit: Annotated[int, Field(ge=1, le=20)] = 5,
+        ) -> dict:
+            """查本地轮机资料训练集，空格分隔关键词。保留文件名、行号和证据编号，资料未经审核。"""
+            try:
+                result = engine_library.search(query, limit=limit)
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
+            hits = result["evidence"]
+            result.update(request_id="req-" + uuid4().hex[:16],
+                          status="ok" if hits else "insufficient_evidence",
+                          data={"matches": [{"field": "excerpt", "value": e["excerpt"],
+                                             "evidence_ids": [e["evidence_id"]]} for e in hits]},
+                          missing_fields=[] if hits else ["matching_passage"],
+                          warnings=["仅供原文检索。metadata 命中依赖标题或章节，请回查原文。"])
+            record("search_engine_documents", result)
+            return result
 
     return mcp.http_app(path="/mcp", stateless_http=True, json_response=True,
                         middleware=[Middleware(BearerAuth, token=token)])
@@ -82,7 +111,9 @@ def create_app(directory, token, audit):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--engine-library", action="store_true", help="启用本地轮机资料训练集检索")
     args = parser.parse_args()
     app = create_app(ROOT / "data/documents", dotenv_values(ROOT / ".env").get("MCP_TOKEN"),
-                     ROOT / "logs/search.jsonl")
+                     ROOT / "logs/search.jsonl",
+                     engine_library=EngineLibrary() if args.engine_library else None)
     uvicorn.run(app, host=args.host, port=8000, access_log=False)

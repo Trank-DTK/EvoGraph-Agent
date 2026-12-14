@@ -1,5 +1,7 @@
 # EvoGraph-Agent 接口文档
 
+[轮机资料库](engine-library.md)提供工作台检索与原文定位接口，可单独启用训练集 MCP 工具。
+
 附件、媒体模型和外部配图接口见 [多模态问答](multimodal.md#接口与测试)。
 
 本机 8787 的注册登录、用户配置、对话记忆、查询流、Nexent 问答、方案与人工审核接口见 [本地工作台](local-workbench.md#接口与测试)。

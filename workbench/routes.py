@@ -4,12 +4,47 @@ from typing import Literal
 from fastapi import HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, ConfigDict, Field
 
+from mcp_server.engine_library import EngineLibrary
 from . import media, providers
 from .illustrations import Illustration, illustrate
 
 
+class LibraryQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(min_length=2, max_length=100)
+    split: Literal["train", "val", "test", "all"] = "train"
+    offset: int = Field(default=0, ge=0, le=10000)
+
+
 def mount(app, here, stream):
+    library = EngineLibrary()
+
+    @app.get("/library.js")
+    def library_js():
+        return FileResponse(here / "library.js", media_type="text/javascript")
+
+    @app.get("/api/engine-library")
+    def library_info():
+        return library.summary()
+
+    @app.post("/api/engine-library/search")
+    def library_search(body: LibraryQuery):
+        if not library.path.is_file():
+            raise HTTPException(404, "请先导入轮机资料。")
+        try:
+            return library.search(body.query, body.split, offset=body.offset)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+
+    @app.get("/api/engine-library/{split}/{asset}/{version}")
+    def original(split: Literal["train", "val", "test"], asset: str, version: str):
+        try:
+            return {"lines": library.original(asset, version, split)}
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from None
+
     @app.get("/media.js")
     def media_js():
         return FileResponse(here / "media.js", media_type="text/javascript")
