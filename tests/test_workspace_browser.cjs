@@ -52,6 +52,64 @@ async function verify(browser){
   await page.reload();
   await page.waitForSelector("#answerModel option[value=CHAT]",{state:"attached"});
   assert.equal(await page.getAttribute("#navToggle","aria-expanded"),"false");
+  await page.click('[data-tab="networkView"]');
+  await page.waitForSelector('#netRelations button');
+  const network=page.locator("#netCanvas");
+  const pixels=async()=>network.evaluate(c=>{
+    const {data}=c.getContext("2d").getImageData(0,0,c.width,c.height);
+    let count=0,x=0,y=0;
+    for(let i=0;i<data.length;i+=4){
+      if(data[i]===175&&data[i+1]===48&&data[i+2]===108){
+        if(!count){
+          x=(i/4%c.width)*c.clientWidth/c.width;
+          y=(Math.floor(i/4/c.width)+6)*c.clientHeight/c.height;
+        }
+        count++;
+      }
+    }
+    return {count,x,y};
+  });
+  const settle=()=>page.waitForTimeout(1550);
+  await settle();
+  assert.match(await page.innerText("#netCounts"),/92 个节点 · 83 条关系/);
+  const pos=await pixels();
+  assert(pos.count>1000,"missing investigation nodes");
+  const area=await network.boundingBox();
+  await page.mouse.move(area.x+pos.x,area.y+pos.y);
+  await page.waitForSelector("#netTip");
+  await page.mouse.click(area.x+pos.x,area.y+pos.y);
+  await page.waitForSelector("#netInfo a");
+  await page.waitForTimeout(600);
+  assert.match(await page.innerText("#netInfo"),/调查编号/);
+  const center=()=>network.evaluate(c=>Array.from(c.getContext("2d").getImageData(c.width/2,c.height/2,1,1).data).slice(0,3));
+  assert.deepEqual(await center(),[175,48,108]);
+  await drag(area.x+area.width/2,area.y+area.height/2,80,45);
+  await page.waitForTimeout(200);
+  assert.notDeepEqual(await center(),[175,48,108]);
+  await page.click("#netKinds [data-value=VesselName]");
+  assert.match(await page.innerText("#netCounts"),/82 个节点 · 0 条关系/);
+  await page.click("#netRelations [data-value=INVOLVES_GROUPS]");
+  assert.match(await page.innerText("#netCounts"),/97 个节点 · 83 条关系/);
+  await page.selectOption("#netPivot",{label:"Genius Star XI · DCA24FM013"});
+  assert.match(await page.innerText("#netCounts"),/9 个节点 · 8 条关系/);
+  await page.click("#netAll");
+  assert.match(await page.innerText("#netCounts"),/510 个节点 · 535 条关系/);
+  await page.fill("#netKeyword","DCA24FM013");
+  await page.press("#netKeyword","Enter");
+  assert.match(await page.innerText("#netCounts"),/9 个节点 · 8 条关系/);
+  await page.click("#netExpand");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getAttribute("#netExpand","aria-pressed"),"false");
+  await page.fill("#netKeyword","no-such-case-111");
+  await page.press("#netKeyword","Enter");
+  await page.waitForSelector("#netNotice");
+  await page.click("#netReset");
+  await page.setViewportSize({width:390,height:844});
+  await page.click("#netFilterToggle");
+  await page.click("#netKinds [data-value=RegulatorySection]");
+  assert.match(await page.innerText("#netCounts"),/42 个节点 · 0 条关系/);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.setViewportSize({width:1450,height:990});
   await page.click('[data-tab="marine"]');
   const frame=page.frameLocator("iframe");
   await frame.locator('[data-tab="law"]').click();
@@ -72,6 +130,7 @@ async function verify(browser){
   await page.reload();
   await page.click("#mobileThreads");
   await page.locator(".threadRow button").first().click();
+  await page.waitForFunction(()=>document.querySelectorAll(".bubble.agent").length===10);
   await page.fill("#prompt","最后一轮");
   await page.press("#prompt","Enter");
   await page.waitForFunction(()=>document.querySelectorAll(".agent").length===11);

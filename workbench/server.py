@@ -29,6 +29,7 @@ from scripts.trial_operator import operate
 
 from . import conversations
 from .accounts import Accounts
+from .network import network
 from .bridge import Ask, NexentResponseError, ask
 from .providers import IncompleteCompletion
 from .routes import mount
@@ -223,6 +224,18 @@ def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, review_t
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
+
+    @app.get("/api/marine-network")
+    def marine_network():
+        return network()
+
+    @app.get("/network.js")
+    def network_js():
+        return FileResponse(HERE / "network.js", media_type="text/javascript")
+
+    @app.get("/network.css")
+    def network_css():
+        return FileResponse(HERE / "network.css", media_type="text/css")
 
     @app.get("/workspace.css")
     def workspace_css():

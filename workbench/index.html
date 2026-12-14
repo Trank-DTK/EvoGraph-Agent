@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/media.css"><script src="/media.js" defer></script>
 <link rel="stylesheet" href="/chat.css">
 <link rel="stylesheet" href="/workspace.css"><script defer src="/workspace.js"></script>
+<link rel="stylesheet" href="/network.css"><script defer src="/network.js"></script>
 </head>
 <body>
 <aside id="sidebar">
@@ -17,6 +18,7 @@
     <button data-tab="ask" data-icon="ask">多模态问答</button>
     <button data-tab="compare" data-icon="compare">方案对比</button>
     <label>知识管理</label>
+    <button data-tab="networkView" data-icon="graph">知识图谱</button>
     <button data-tab="marine" data-icon="book">海事资料库</button>
     <button data-tab="review" data-icon="check">知识演化与审批</button>
     <button data-tab="skills" data-icon="skill">Skill 协同</button>
@@ -42,6 +44,7 @@
         <button id="zoomOut" title="缩小" aria-label="缩小">−</button><output id="scale">100%</output>
         <button id="zoomIn" title="放大" aria-label="放大">＋</button>
         <button id="fit">全图</button><button id="resetMap">重置</button>
+        <button id="openNetwork" title="查看独立的公开海事档案图谱">海事图谱 ↗</button>
         <button id="expandMap" aria-pressed="false">放大窗口</button>
       </div>
     </div>
@@ -58,6 +61,43 @@
     <div>
       <article class="card"><div class="title"><h2 data-icon="pulse">工具调用</h2><span id="phase"></span></div><ol id="trace"></ol></article>
       <article class="card"><div class="title"><h2 data-icon="check">核验条件</h2></div><div id="facts"></div></article>
+    </div>
+  </div>
+</section>
+<section id="networkView" hidden>
+  <div class="netHeader">
+    <h1>知识图谱</h1><span id="netSummary">正在读取海事档案…</span>
+    <button class="iconText" id="netExpand" aria-pressed="false">放大窗口</button>
+  </div>
+  <form class="netFilter" id="netFilter">
+    <button type="button" id="netFilterToggle" class="iconText" aria-controls="netSide">筛选</button>
+    <select id="netPivot" aria-label="选择节点展开关联"><option value="">选择节点展开关联</option></select>
+    <input id="netKeyword" type="search" aria-label="搜索图谱" placeholder="搜索船名、调查编号、地点或条款">
+    <button type="submit" class="primary">查询</button>
+    <button type="button" class="iconText" id="netReset">重置</button>
+  </form>
+  <div id="netLayout">
+    <div id="netSide">
+      <div class="netHeading"><b>标签列表</b><button id="netClearType">全部标签</button></div>
+      <div id="netKinds"></div>
+      <div class="netHeading"><b>关系类型</b><button id="netAll">全部关系</button></div>
+      <div id="netRelations"></div>
+      <div class="netHeading"><b>详细信息</b><button id="netCloseSide">收起</button></div>
+      <div id="netInfo" aria-live="polite"></div>
+    </div>
+    <div id="netStage">
+      <div class="netToolbar">
+        <strong id="netTitle">海事档案</strong><span id="netCounts" role="status"></span>
+        <button id="netMinus" title="缩小" aria-label="缩小">−</button>
+        <button id="netFit" title="适应画布">全图</button>
+        <button id="netPlus" title="放大" aria-label="放大">＋</button>
+      </div>
+      <div id="netSurface">
+        <canvas id="netCanvas" tabindex="0" aria-label="海事知识图谱。拖动画布或节点，滚轮缩放，左右键选择节点，回车居中。"></canvas>
+        <div id="netTip" hidden></div>
+        <div id="netNotice" hidden></div>
+        <div id="netHint">拖动画布或节点　·　滚轮缩放　·　点击查证</div>
+      </div>
     </div>
   </div>
 </section>

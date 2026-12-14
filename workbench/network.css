@@ -1,0 +1,83 @@
+.networkMode .wrap{width:100%;max-width:none;margin:0}
+#networkView{height:calc(100dvh - 59px);display:flex;flex-direction:column;gap:12px;padding:16px 20px;min-height:420px}
+#networkView.maximized{position:fixed;inset:0;height:100dvh;z-index:15;background:var(--fog)}
+body:has(#networkView.maximized){overflow:hidden}
+.netHeader,.netFilter,.netToolbar,.netHeading,#netSide button{display:flex;align-items:center;gap:10px}
+.netHeader h1{font-size:21px}
+.netHeader span,.netToolbar span{color:var(--text);font-size:12px}
+#netExpand,#netMinus,.netHeading button{margin-left:auto}
+.netFilter{padding:10px 14px;background:white;border-radius:12px;border:1px solid var(--line)}
+.netFilter select{max-width:26%;font-size:13px;padding:7px 9px}
+#netInfo .expandLinks{font-weight:600;background:#e7f6f4;margin-top:6px}
+.netFilter input{flex:1;min-width:0;max-width:540px;font-size:13px;padding:7px 12px}
+.netFilter .primary{padding:7px 20px;font-size:13px}
+#netLayout{display:grid;flex:1;grid-template-columns:clamp(215px,18vw,280px) minmax(0,1fr);min-height:0;gap:12px;position:relative}
+#netSide,#netStage{display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+#netSide{padding:0 10px 10px;overflow:auto;scrollbar-width:thin;scrollbar-color:#cddce4 transparent}
+.netHeading{padding:11px 6px 7px;border-top:1px solid var(--line);flex:none}
+.netHeading:first-child{border:0}
+.netHeading button{color:var(--teal);font-size:12px}
+#netKinds,#netRelations{min-height:90px;max-height:29%;overflow:auto;scrollbar-width:thin;scrollbar-color:#cddce4 transparent;padding-bottom:6px;flex-shrink:0}
+#netKinds button,#netRelations button,#netInfo button{font-size:13px;padding:5px 8px;width:100%;border-radius:6px;gap:9px}
+#netSide button span{margin-left:auto;color:var(--text);font-size:12px}
+#netSide button:not(.netHeading button):hover,#netSide button[aria-pressed=true]{background:#e7f6f4;color:#006d68}
+#netSide button[aria-pressed=true]{box-shadow:inset 3px 0 var(--teal);font-weight:600}
+#netSide i{height:9px;width:9px;flex:none}
+#netRelations button:before{content:"";width:13px;border-bottom:1.5px solid #7f9eaa}
+#netInfo{flex:1;min-height:124px;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere;font-size:13px;padding:4px 6px;color:var(--text)}
+#netInfo h3{font-size:16px;color:var(--ink);margin:4px 0}
+#netInfo dl{padding:0}
+#netInfo .line{padding:3px 0;text-align:left;align-items:baseline;gap:5px}
+#netInfo dd{color:var(--ink);min-width:0}
+#netInfo b{display:block;margin:9px 0 4px;color:var(--ink)}
+#netInfo button{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left;font-size:12px;color:#006e69}
+#netInfo a{display:block;padding:6px 0;border-bottom:1px solid var(--line)}
+#netInfo a small{font:11px/1.5 Consolas,monospace;letter-spacing:0;color:#708593}
+#netInfo p{margin:4px 0}
+#netSide:has(#netInfo h3) :is(#netKinds,#netRelations){max-height:17%}
+#netStage{position:relative}
+.netToolbar{padding:10px 16px;border-bottom:1px solid var(--line);gap:6px;flex-wrap:wrap}
+.netToolbar strong{margin-right:6px}
+.netToolbar button{font-size:13px;min-width:30px;height:30px;border-radius:7px;border:1px solid var(--line);padding:0 8px}
+.netToolbar button:hover{background:var(--mint);color:var(--teal)}
+#netSurface{position:relative;flex:1;isolation:isolate;background:radial-gradient(ellipse at center,#fff,#f8fbfc);overflow:hidden}
+#netCanvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+#netTip,#netNotice,#netHint{position:absolute;pointer-events:none;border-radius:7px;background:#ffffffef;border:1px solid var(--line);padding:6px 10px;font-size:12px}
+#netTip{box-shadow:0 4px 20px #0a34451c;white-space:pre-wrap;max-width:min(295px,90%);overflow-wrap:anywhere}
+#netHint{bottom:10px;left:12px;color:#577082;background:#ffffffcc}
+#netNotice{left:50%;top:50%;transform:translate(-50%,-50%)}
+#netLayout.noPanel{grid-template-columns:1fr}
+.noPanel #netSide{display:none}
+@media(max-width:1000px){
+  #netLayout{grid-template-columns:minmax(0,1fr)}
+  #netSide{position:absolute;inset:0 auto 0 0;width:min(278px,88%);z-index:3;box-shadow:5px 0 28px #16364c20}
+  #netSide .netHeading:first-child{padding-top:12px}
+  #netCloseSide{position:absolute;top:8px;right:12px;font-size:12px;padding:4px 8px;background:white}
+  #netClearType{margin-right:52px}
+  .showInfo #netSide{inset:auto 0 0;width:100%;height:38%;max-height:265px;box-shadow:0 -4px 20px #16364c12}
+  .showInfo #netSide>:nth-child(-n+4){display:none}
+  .showInfo #netSide .netHeading{border-top:0}
+  #netHint{font-size:11px;left:6px;bottom:6px;padding:3px 6px}
+}
+@media(max-width:800px){
+  #networkView{height:calc(100dvh - 94px);padding:10px;gap:8px}
+  .compactNav #networkView{height:calc(100dvh - 44px)}
+  .netHeader{gap:6px}
+  .netHeader h1{font-size:17px;white-space:nowrap}
+  .netHeader span{font-size:11px;line-height:1.4}
+  #netExpand{white-space:nowrap}
+  .netFilter{padding:6px;gap:4px;flex-wrap:wrap}
+  .netFilter select{max-width:100%;width:100%;order:-1;font-size:12px;padding:5px 6px}
+  .netFilter button,.netFilter input,.netFilter .primary{font-size:12px;padding:6px 8px}
+  .netToolbar{padding:7px;gap:4px}
+  .netToolbar strong{font-size:12px}
+  .netToolbar span{font-size:11px}
+  #mapCard .mapActions{flex-wrap:wrap}
+  #openNetwork{order:1}
+}
+@media(max-width:530px){
+  #mapCard .mapActions #openNetwork{position:absolute;right:15px;top:10px}
+  #mapCard:not(.expanded){position:relative}
+  .netHeader span{max-width:140px}
+  #netHint{letter-spacing:-.2px}
+}

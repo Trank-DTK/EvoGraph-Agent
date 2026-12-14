@@ -215,6 +215,8 @@ async function navigate(tab,task){
   $("crumb").textContent="EvoGraph  /  "+name;
   document.body.classList.toggle("chatMode",tab==="ask");
   document.body.classList.toggle("marineMode",tab==="marine");
+  document.body.classList.toggle("networkMode",tab==="networkView");
+  if(tab==="networkView")await openNetworkView();
   document.body.classList.remove("showThreads");
   if(tab==="home"&&!plan&&!running)query();
   if(tab!=="review")$("proposal").replaceChildren();
