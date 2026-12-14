@@ -6,9 +6,11 @@
 <link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
 <link rel="stylesheet" href="/media.css"><script src="/media.js" defer></script>
 <link rel="stylesheet" href="/chat.css">
+<link rel="stylesheet" href="/workspace.css"><script defer src="/workspace.js"></script>
+<link rel="stylesheet" href="/network.css"><script defer src="/network.js"></script>
 </head>
 <body>
-<aside>
+<aside id="sidebar">
   <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M5 19 20 12 35 19 30 30 20 35 10 30Z M11 16V9L20 5 29 9V16 M20 12V35 M5 19 20 26 35 19"/><circle cx="20" cy="25" r="3" fill="#112b3f"/></svg><div>EvoGraph<small>船舶设备智能决策</small></div></div>
   <nav>
     <label>决策中心</label>
@@ -16,15 +18,16 @@
     <button data-tab="ask" data-icon="ask">多模态问答</button>
     <button data-tab="compare" data-icon="compare">方案对比</button>
     <label>知识管理</label>
+    <button data-tab="networkView" data-icon="graph">知识图谱</button>
     <button data-tab="marine" data-icon="book">海事资料库</button>
     <button data-tab="review" data-icon="check">知识演化与审批</button>
     <button data-tab="skills" data-icon="skill">Skill 协同</button>
   </nav>
-  <div id="recents"><div class="line"><span>历史对话</span><button id="addThread" title="新建对话">＋</button></div><div id="threads"></div></div>
+  <div id="recents"><div class="line"><span>历史对话</span><button id="addThread" title="新建对话">＋</button><button id="hideThreads" aria-label="关闭历史对话">×</button></div><div id="threads"></div></div>
   <button id="accountBtn" data-settings><span id="avatar"></span><span><b id="userName"></b><small>用户配置</small></span><span>⚙</span></button>
 </aside>
 <main>
-<header><span id="crumb"></span><div class="row"><button class="mobileAccount" data-settings>用户配置</button><span id="network">检查 Nexent…</span><a href="http://localhost:3000" rel="noopener noreferrer" target="_blank">打开平台 ↗</a></div></header>
+<header><button id="navToggle" aria-controls="sidebar" aria-expanded="true" aria-label="收起左侧栏" title="收起左侧栏"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m7-11-3 3 3 3"/></svg></button><span id="crumb"></span><div class="row"><button class="mobileAccount" data-settings>用户配置</button><span id="network">检查 Nexent…</span><a href="http://localhost:3000" rel="noopener noreferrer" target="_blank">打开平台 ↗</a></div></header>
 <div class="wrap">
 <section id="home">
   <div class="heading"><div><small>DECISION WORKSPACE</small><h1>设备适配核验</h1></div><span class="tag amber">P-07 · 虚构案例</span></div>
@@ -33,19 +36,68 @@
     <div class="presets">切换情景 <button type="button" data-preset="0">干燥 · 资料完整</button><button type="button" data-preset="1">潮湿环境</button><button type="button" data-preset="2">环境未知</button><button type="button" data-preset="3">资料不全</button></div>
   </form>
   <p id="notice" role="alert"></p>
+  <article class="card" id="result" aria-live="polite"></article>
+  <article class="card" id="mapCard">
+    <div class="title">
+      <h2 data-icon="graph">知识图谱</h2><span id="version"></span>
+      <div class="mapActions">
+        <button id="zoomOut" title="缩小" aria-label="缩小">−</button><output id="scale">100%</output>
+        <button id="zoomIn" title="放大" aria-label="放大">＋</button>
+        <button id="fit">全图</button><button id="resetMap">重置</button>
+        <button id="openNetwork" title="查看独立的公开海事档案图谱">海事图谱 ↗</button>
+        <button id="expandMap" aria-pressed="false">放大窗口</button>
+      </div>
+    </div>
+    <div class="mapBody">
+      <div id="graph" tabindex="0" aria-label="拖动画布或节点，滚轮缩放，方向键平移，回车聚焦节点"></div>
+      <div id="edge" aria-live="polite"></div>
+    </div>
+    <div class="mapLegend"><span>已连通</span><span>来源证据</span><span>未连通</span><small>拖动节点或画布 · 滚轮缩放 · 点击居中</small></div>
+  </article>
   <div class="grid">
     <div>
-      <article class="card" id="result" aria-live="polite"></article>
-      <article class="card">
-        <div class="title"><h2 data-icon="graph">知识图谱</h2><span id="version"></span></div>
-        <div id="graph"></div>
-        <div id="edge"></div>
-      </article>
       <article class="card"><div class="title"><h2 data-icon="book">证据链</h2><span id="count"></span></div><div id="sources"></div></article>
     </div>
     <div>
       <article class="card"><div class="title"><h2 data-icon="pulse">工具调用</h2><span id="phase"></span></div><ol id="trace"></ol></article>
       <article class="card"><div class="title"><h2 data-icon="check">核验条件</h2></div><div id="facts"></div></article>
+    </div>
+  </div>
+</section>
+<section id="networkView" hidden>
+  <div class="netHeader">
+    <h1>知识图谱</h1><span id="netSummary">正在读取海事档案…</span>
+    <button class="iconText" id="netExpand" aria-pressed="false">放大窗口</button>
+  </div>
+  <form class="netFilter" id="netFilter">
+    <button type="button" id="netFilterToggle" class="iconText" aria-controls="netSide">筛选</button>
+    <select id="netPivot" aria-label="选择节点展开关联"><option value="">选择节点展开关联</option></select>
+    <input id="netKeyword" type="search" aria-label="搜索图谱" placeholder="搜索船名、调查编号、地点或条款">
+    <button type="submit" class="primary">查询</button>
+    <button type="button" class="iconText" id="netReset">重置</button>
+  </form>
+  <div id="netLayout">
+    <div id="netSide">
+      <div class="netHeading"><b>标签列表</b><button id="netClearType">全部标签</button></div>
+      <div id="netKinds"></div>
+      <div class="netHeading"><b>关系类型</b><button id="netAll">全部关系</button></div>
+      <div id="netRelations"></div>
+      <div class="netHeading"><b>详细信息</b><button id="netCloseSide">收起</button></div>
+      <div id="netInfo" aria-live="polite"></div>
+    </div>
+    <div id="netStage">
+      <div class="netToolbar">
+        <strong id="netTitle">海事档案</strong><span id="netCounts" role="status"></span>
+        <button id="netMinus" title="缩小" aria-label="缩小">−</button>
+        <button id="netFit" title="适应画布">全图</button>
+        <button id="netPlus" title="放大" aria-label="放大">＋</button>
+      </div>
+      <div id="netSurface">
+        <canvas id="netCanvas" tabindex="0" aria-label="海事知识图谱。拖动画布或节点，滚轮缩放，左右键选择节点，回车居中。"></canvas>
+        <div id="netTip" hidden></div>
+        <div id="netNotice" hidden></div>
+        <div id="netHint">拖动画布或节点　·　滚轮缩放　·　点击查证</div>
+      </div>
     </div>
   </div>
 </section>
@@ -67,6 +119,7 @@
         <button id="mobileThreads" class="iconText" type="button">历史</button>
         <strong id="threadTitle">新对话</strong>
         <div class="relation">
+          <button id="exportChat" class="iconText" title="导出当前对话为 HTML" aria-label="导出当前对话为 HTML" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导出 HTML</span></button>
           <button id="newChat" class="iconText" title="新建对话">＋ 新对话</button>
           <button id="togglePanel" class="iconText" aria-expanded="true" title="切换右侧栏"><svg viewBox="0 0 20 20" class="icon" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M12 3v14"/></svg>工具</button>
         </div>

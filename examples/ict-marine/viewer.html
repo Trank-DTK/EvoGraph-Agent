@@ -26,8 +26,69 @@ img{width:100%;max-height:380px;object-fit:contain;background:#f1f5f6;border-rad
 a{color:#006e73;text-underline-offset:3px}figcaption,footer{color:#55717c;font-size:13px}footer{padding:18px 0 35px}
 .path{background:#f1f6f8;padding:12px;border-radius:7px;font-size:14px}code{font:13px Consolas,monospace}
 @media(max-width:750px){main{grid-template-columns:1fr}#list{max-height:210px}.stats{gap:13px}.stats strong{font-size:21px}article{padding:16px}nav button{padding:7px 9px}h1{font-size:24px}}
+/* Fit the workbench frame and standalone browser without nested page scroll. */
+body{background:#f3f7f9;color:#162f44;font:14px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif}
+.wrap{width:min(96%,1540px);min-width:0}
+header{background:white;color:#162f44;border:0;border-bottom:1px solid #dfe8ed}
+header .wrap{padding:18px 0}
+header small{color:#007a74;font-size:11px;font-weight:600}
+h1{font-size:23px}
+.stats{gap:clamp(16px,2vw,36px)}
+.stats strong{color:#0b706b;font-size:22px}
+.stats span{font-size:12px;color:#547083}
+nav{margin:14px 0 0;gap:6px}
+nav button{border:0;color:#426174;background:none;font-weight:500;padding:7px 13px}
+button:hover{background:#e2f2f0}
+#demo{margin-left:auto;color:#007a74;background:#e3f3f0}
+.filters{margin:12px 0;gap:8px}
+.filters>*{min-width:0;padding:8px 12px}
+#filter{max-width:32%}
+#reset{white-space:nowrap}
+main{grid-template-columns:minmax(235px,31%) minmax(0,1fr);gap:14px}
+aside{display:flex;flex-direction:column;min-width:0}
+#list,article{scrollbar-width:thin;scrollbar-color:#c1d3db transparent;overscroll-behavior:contain}
+#list button{overflow-wrap:anywhere}
+#total{font-size:13px}
+article{padding:20px 24px}
+h2{font-size:23px}
+dl{grid-template-columns:96px minmax(0,1fr)}
+dd{min-width:0}
+footer{font-size:12px;line-height:1.45;padding:10px 0 12px}
+@media(min-width:751px) and (min-height:535px){
+ body{height:100dvh;display:flex;flex-direction:column}
+ body>.wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+ main{flex:1;min-height:0}
+ #list{max-height:none;min-height:0;flex:auto}
+ article{overflow:auto}
+}
+@media(max-width:950px){
+ header .wrap{padding:12px 0;gap:8px}
+ header small{display:none}
+ .stats{gap:14px}
+ .stats strong{font-size:18px}
+ nav button{padding:6px 8px}
+ h1{font-size:19px}
+}
+@media(max-width:750px){
+ .wrap{width:94%}
+ header .wrap{display:block}
+ .stats{margin-top:6px;gap:3px;justify-content:space-between}
+ .stats span{font-size:11px}
+ nav{gap:4px;margin-top:10px}
+ nav button{font-size:12px;padding:6px 8px;background:white}
+ #demo{margin:0}
+ main{display:flex;flex-direction:column;gap:10px}
+ #list{max-height:160px;overscroll-behavior:auto}
+ #list button{padding:9px 12px}
+ #total{padding:7px 12px}
+ .filters{gap:5px;margin:8px 0}
+ .filters>*{font-size:13px;padding:7px 6px}
+ article{padding:15px}
+ h2{font-size:20px}
+ dl{grid-template-columns:75px minmax(0,1fr)}
+}
 </style>
-<header><div class="wrap"><div><small>EVOGRAPH　/　ICT 创新赛</small><h1>海事事故与电气证据库</h1></div><div id="stats" class="stats"></div></div></header>
+<header><div class="wrap"><div><small>海事资料库　/　公开档案</small><h1>海事事故与电气证据库</h1></div><div id="stats" class="stats"></div></div></header>
 <div class="wrap">
 <nav><button data-tab="case">年鉴档案 · 83</button><button data-tab="prior">原有案例 · 12</button><button data-tab="photo">年鉴图片 · 37</button><button data-tab="law">法规索引</button><button id="demo">电池火灾案例</button></nav>
 <div class="filters"><input id="q" aria-label="检索" type="search"><select id="filter" aria-label="筛选"></select><button id="reset">重置</button></div>
@@ -45,6 +106,7 @@ el("stats").innerHTML=[['unique_cases','去重事故'],['photos','年鉴图片']
 let tab,items;
 function photo(p){return '<figure><img alt="'+esc(p.title)+'" src="data:image/jpeg;base64,'+db.pictures[p.file]+'"><figcaption>'+esc(p.title)+' · U.S. Coast Guard · '+link(p.source,p.page,'PDF 第 '+p.page+' 页')+'</figcaption></figure>'}
 function show(i){
+ detail.scrollTop=0;
  document.querySelectorAll('#list button').forEach((b,j)=>b.classList.toggle('current',i===j));
  const r=items[i];
  if(!r){detail.innerHTML='<h2>没有匹配的记录</h2><p>请清除筛选条件，或改用调查编号搜索。</p>';return}
@@ -53,8 +115,8 @@ function show(i){
  const prior=db.previous[r.case_id];
  if(tab==='prior'){
  detail.innerHTML=tag('原有公开摘编')+'<h2>'+esc(r.vessel)+'</h2>'+fields([['调查编号',r.case_id],['现象',r.symptom],['原因摘编',r.finding],['证据编号',r.evidence_id]])+'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">查看 NTSB 调查页 ↗</a> '+(r.linked?'<button id="more">对照年鉴</button>':'');
- if(el('more'))el('more').onclick=()=>switchTo('case','',r.case_id);
  if(r.case_id==='DCA00MM030')detail.innerHTML+='<figure><img alt="Columbia 主配电板" src="data:image/jpeg;base64,'+db.n4+'"><figcaption>Courtesy: National Transportation Safety Board. <a href="https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25" target="_blank" rel="noopener">图 6 ↗</a> · <a href="'+esc(db.n4_review)+'" target="_blank" rel="noopener">A 组复核记录 ↗</a></figcaption></figure><p class="note">原图、图注校正与 10、12 号单元关联已核对。9、11 为间隔位置。照片仅作实景定位。项目负责人已确认厂商资料可用于本项目，设备配置与适用范围待核实。</p>';
+ if(el('more'))el('more').onclick=()=>switchTo('case','',r.case_id);
  return
  }
  const c=data.find(a=>a.case_id===r.case_id);

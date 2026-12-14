@@ -52,6 +52,22 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/query", json={"question": Q},
                                           headers={"Origin": "https://elsewhere.invalid"}).status_code, 403)
 
+    def test_read_only_marine_network(self):
+        data = self.client.get("/api/marine-network").json()
+        ids = {n["id"] for n in data["nodes"]}
+        self.assertEqual(len(ids), 510)
+        self.assertEqual(len(data["links"]), 535)
+        self.assertEqual(len(data["refs"]), 601)
+        for edge in data["links"]:
+            self.assertEqual(edge["status"], "candidate")
+            self.assertIn(edge["source"], ids)
+            self.assertIn(edge["target"], ids)
+            self.assertTrue(set(edge["refs"]) <= data["refs"].keys())
+        self.assertTrue(all(r["url"].startswith("https://") for r in data["refs"].values()))
+        self.assertEqual(self.client.post("/api/marine-network", json={}).status_code, 405)
+        self.client.post("/api/logout")
+        self.assertEqual(self.client.get("/api/marine-network").status_code, 401)
+
     def test_dry_and_pending(self):
         for question, expected, hops in [(Q, "supported", 3), (Q.replace("干燥", "潮湿"), "conflict", 2),
                                          (Q.replace("干燥", "未知"), "pending", 2),
