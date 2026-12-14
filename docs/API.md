@@ -1,5 +1,9 @@
 # EvoGraph-Agent 接口文档
 
+[轮机资料库](engine-library.md)提供工作台检索与原文定位接口，可单独启用训练集 MCP 工具。
+
+[Skill 协同](local-workbench.md#skill-协同)沿用工作台登录态与请求头。GET `/api/skill-hub` 返回本地三份 Skill 配置、规则摘要、维修核验预期包名和允许的工具。POST `/api/skill-hub/check` 仅接受 `{"query":"排气温度"}`，固定在本机训练集查证，返回 `source`（资料包 SHA-256）、`version`（规则摘要）、`total`（匹配文档数）、`evidence`（核对的片段）、`elapsed_ms`（准备、检索、原文核对耗时）。未导入返回 404，版本或定位不一致返回 409，非法入参返回 422。执行记录复用按账号隔离的会话接口。
+
 附件、媒体模型和外部配图接口见 [多模态问答](multimodal.md#接口与测试)。
 
 本机 8787 的注册登录、用户配置、对话记忆、查询流、Nexent 问答、方案与人工审核接口见 [本地工作台](local-workbench.md#接口与测试)。

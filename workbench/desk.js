@@ -207,7 +207,7 @@ async function review(){
 }
 $("refresh").onclick=()=>guard(review,$("refresh"));
 async function navigate(tab,task){
-  const viewer=["skills","marine"].includes(tab);
+  const viewer=tab==="marine";
   const name=document.querySelector('[data-tab="'+tab+'"]').textContent;
   $("error").textContent="";
   all("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
@@ -217,12 +217,14 @@ async function navigate(tab,task){
   document.body.classList.toggle("marineMode",tab==="marine");
   document.body.classList.toggle("networkMode",tab==="networkView");
   if(tab==="networkView")await openNetworkView();
+  if(tab==="engineLibrary")openEngineLibrary();
+  if(tab==="skills")openSkillHub();
   document.body.classList.remove("showThreads");
   if(tab==="home"&&!plan&&!running)query();
   if(tab!=="review")$("proposal").replaceChildren();
   if(viewer){
     $("viewTitle").textContent=name;
-    $("scope").textContent=tab==="skills"?"版本归档":"公开资料 · 独立快照";
+    $("scope").textContent="公开资料 · 独立快照";
     document.querySelector("iframe").src="/"+tab;
   }else if(tab==="compare"){
     const tasks=await api("tasks");

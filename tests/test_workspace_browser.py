@@ -9,9 +9,12 @@ from contextlib import contextmanager
 from pathlib import Path
 from threading import Thread
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import uvicorn
 
+from mcp_server.engine_library import EngineLibrary
+from scripts.import_engine import build
 from tests import test_decision_ui
 from workbench import providers, server
 
@@ -32,7 +35,16 @@ class WorkspaceBrowser(unittest.TestCase):
                 patch.object(providers, "settings", return_value=env), \
                 patch.object(providers, "call", return_value=sample):
             sock.bind(("127.0.0.1", 0))
-            app = server.create_app(Path(tmp) / "test.sqlite", connect)
+            archive = Path(tmp) / "documents.zip"
+            library = EngineLibrary(Path(tmp) / "engine.sqlite")
+            with ZipFile(archive, "w") as z:
+                for i in range(4):
+                    z.writestr(f"train/记录{i}.md", "# 温度\n排气温度记录 <b>文本</b>")
+                for split in ("test", "val"):
+                    z.writestr(f"{split}/样本{split}.md", "排气温度 不应被检索")
+            build(archive, library.path)
+            with patch("workbench.routes.EngineLibrary", return_value=library):
+                app = server.create_app(Path(tmp) / "test.sqlite", connect)
             host = uvicorn.Server(uvicorn.Config(app, access_log=False, log_level="warning"))
             worker = Thread(target=host.run, kwargs={"sockets": [sock]})
             worker.start()

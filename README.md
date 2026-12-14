@@ -23,6 +23,7 @@
 | --- | --- |
 | [多模态问答](docs/multimodal.md) | 输入文字、图片、语音、视频或 PDF、Markdown、DOCX 文件，校对解析结果后提问。查看当轮工具调用和引用，续问或导出 HTML 对话。 |
 | [海事资料与知识图谱](docs/ict-marine.md) | 按调查编号、船名或事故类别检索。拖动、缩放和聚焦节点，从关联记录回查报告页码、照片与证据编号。 |
+| [轮机资料库](docs/engine-library.md) | 本地导入 All_data.zip，按分组搜索型号和故障关键词。查看原文行号，将摘录引用到问答草稿。 |
 | [决策工作台与方案对比](docs/decision-sandbox.md) | 从铭牌和配置表追踪候选件，修改现场条件，对比两份方案的匹配路径、冲突原因与缺失证据。 |
 | [知识演化与审批](docs/b2-ontology.md) | 比较本体变更方案，记录提案、审核和发布过程，按证据和版次[回查受影响的历史判断](docs/c-lifecycle.md)。 |
 
@@ -96,7 +97,7 @@ P-07、部件和 [TEST-01 条款](examples/fixture/D5.json)均为模拟数据。
 | [图谱推理](graph_reasoning/) · [本体演化](evolution/) | 查询已发布关系，比较变更方案，管理本体版本 | [多跳推理](docs/b3-graphrag.md) · [变更比较](docs/b-minimal-evolution.md) |
 | [资料处理](data_pipeline/) · [证据索引](evidence/) | 解析文本、表格和铭牌，保留版次、原文位置与证据编号 | [证据包](docs/handoff.md) · [来源台账](docs/sources.md) |
 
-Nexent 中的[维修核验](skills/maintenance-review/SKILL.md)与[知识演化](skills/knowledge-evolution/SKILL.md)分别运行。前者查证现有资料，后者将图谱暂时无法表达的关系或条件整理为待审提案。审核和发布由不同人员完成。工作台的「Skill 协同」页提供[版本对照与核验记录](docs/skill-showcase.md)，单次问答的实际工具调用可在「调用与证据」中查看。
+Nexent 中的[维修核验](skills/maintenance-review/SKILL.md)与[知识演化](skills/knowledge-evolution/SKILL.md)分别运行。前者查证现有资料，后者将图谱暂时无法表达的关系或条件整理为待审提案。审核和发布由不同人员完成。工作台的 [Skill 协同](docs/local-workbench.md#skill-协同) 支持轮机训练资料查证、原文对照、个人 Nexent 调用回看和本地配置查看。右上角保留 [P-07 版本对照与核验记录](docs/skill-showcase.md)。
 
 <details>
 <summary><strong>离线查看 Skill 版本差异</strong></summary>
