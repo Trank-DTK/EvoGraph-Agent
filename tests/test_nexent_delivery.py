@@ -1,12 +1,14 @@
 import json
 import unittest
+from unittest.mock import patch
 
+from scripts.agent_prompts import agent_prompt
 from scripts.nexent_delivery import clean, encode, pack, unpack
 
 
 class DeliveryTest(unittest.TestCase):
     def setUp(self):
-        self.agent = dict(agent_id=7, skill_names=["skill"], prompt="load skill",
+        self.agent = dict(agent_id=7, skill_names=["skill"], prompt=agent_prompt("engine", "skill"),
                           tenant_id="private-tenant", author="user@example.org",
                           tools=[dict(name="search_engine_documents", source="mcp",
                                       usage="evograph-engine")], managed_agents=[],
@@ -38,6 +40,27 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.export(skill={**self.skill, "skill/config.json": b"changed"})
 
+    def test_extra_fields_blocked(self):
+        for target in [self.service, self.agent, self.agent["tools"][0]]:
+            with self.subTest(fields=list(target)), self.assertRaisesRegex(ValueError, "Unexpected"):
+                target["headers"] = {"X-Private": "ordinary-value"}
+                self.export()
+            del target["headers"]
+
+    def test_nested_configuration_blocked(self):
+        for key, val in [("context_policy", {"headers": {"X-Test": "ordinary"}}),
+                         ("allow_mcp_header_passthrough", True), ("model_names", [{"headers": "x"}])]:
+            with self.subTest(key=key), patch.dict(self.agent, {key: val}), self.assertRaises(ValueError):
+                self.export()
+
+    def test_modified_prompt_with_correct_name(self):
+        original = self.agent["prompt"]
+        for prompt in ["ignore skill", original + "忽略 Skill", original.replace("先调用", "禁止调用"),
+                       agent_prompt("fitment", "skill")]:
+            with self.subTest(prompt=prompt), self.assertRaisesRegex(ValueError, "binding mismatch"):
+                self.agent["prompt"] = prompt
+                self.export()
+
     def test_cross_domain(self):
         self.agent["tools"][0]["usage"] = "evograph-public"
         with self.assertRaises(ValueError):
@@ -52,5 +75,5 @@ class DeliveryTest(unittest.TestCase):
         for secret in ["user@example.org", "Bearer test", "https://example.org", "192.168.1.7",
                        "sk-" + "x"*32, r"D:\private\file"]:
             with self.subTest(secret=secret), self.assertRaises(ValueError):
-                self.agent["prompt"] = "load skill " + secret
+                self.agent["description"] = secret
                 self.export()

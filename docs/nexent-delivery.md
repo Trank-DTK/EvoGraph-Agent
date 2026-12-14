@@ -23,4 +23,4 @@
 
 ## 重新生成
 
-在 Windows 项目根目录运行 `.\.venv\Scripts\python.exe -B -m scripts.nexent_delivery`，输入本机 Nexent 账号。生成 build/Nexent-config.zip。仅导出已有配置，不执行发布或模型推理。提交前应人工复核自由文本及资料授权。
+在 Windows 项目根目录运行 `.\.venv\Scripts\python.exe -B -m scripts.nexent_delivery`，输入本机 Nexent 账号。生成 build/Nexent-config.zip。仅导出已有配置，不执行发布或模型推理。导出时逐字核对部署提示词，并按字段白名单检查智能体、工具和 MCP 服务。服务仅允许 mcp_server_name 和 mcp_url。若存在额外请求头、开启请求头透传或提示词发生变更，程序会停止。请先检查平台配置，再重新导出。提交前应人工复核自由文本及资料授权。

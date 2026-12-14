@@ -5,6 +5,8 @@ import json
 from dotenv import dotenv_values
 import httpx
 
+from scripts.agent_prompts import agent_prompt
+
 from graph_reasoning.snapshot import digest, require
 from mcp_server.domains import ROOT, skill_config
 from scripts.deploy_review import api
@@ -46,8 +48,7 @@ def skill_files():
 
 def draft(client, create=False):
     name, files = skill_files()
-    prompt = (f"首先调用 read_skill_md(skill_name='{name}')。再依次执行用户提供的只读清单。"
-              "严格遵循 Skill，禁止并行。最后用 <final_answer> 包裹要求的 JSON。")
+    prompt = agent_prompt("fitment", name)
     model = dotenv_values(ROOT / ".env").get("CHAT_MODEL")
     return name, bind_draft(client, "fitment", model, name, files,
                             steps(dict(environment="dry", records_complete=True)), prompt,

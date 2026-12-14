@@ -9,6 +9,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import httpx
 
 from mcp_server.domains import ROOT
+from scripts.agent_prompts import agent_prompt
 from scripts.deploy_review import api, package, TOOLS, LABELS
 
 
@@ -39,6 +40,41 @@ def unpack(data, expected):
         return {p: z.read(p) for p in expected}
 
 
+AGENT_FIELDS = set("""
+    enable_context_manager agent_id tenant_id name display_name description author max_steps
+    requested_output_tokens is_main_agent provide_run_summary allow_chat_metadata
+    allow_mcp_header_passthrough enable_memory enable_protocol_repair_retry verification_config
+    context_policy prompt enabled tools managed_agents model_ids model_names business_logic_model_id
+    business_logic_model_name skill_names model_params_override greeting_message example_questions
+""".split())
+TOOL_FIELDS = set("""
+    class_name name description description_zh inputs output_type params source usage metadata labels
+""".split())
+
+
+def check_fields(agent, services):
+    # Unknown fields may carry credentials even when their values look like ordinary text.
+    if set(agent) - AGENT_FIELDS or agent.get("allow_mcp_header_passthrough", False) is not False:
+        raise ValueError("Unexpected agent configuration")
+    for key, value in agent.items():
+        if key == "tools":
+            continue
+        if key in ("model_names", "model_ids", "skill_names", "managed_agents"):
+            if not isinstance(value, list) or any(type(v) not in (int, str) for v in value):
+                raise ValueError("Unexpected agent list")
+        elif isinstance(value, (dict, list)):
+            raise ValueError("Unexpected nested agent configuration")
+    for tool in agent["tools"]:
+        if set(tool) - TOOL_FIELDS:
+            raise ValueError("Unexpected tool configuration")
+        for key, value in tool.items():
+            if isinstance(value, (list, dict)) and (key != "params" or value):
+                raise ValueError("Unexpected nested tool configuration")
+    for service in services:
+        if set(service) != {"mcp_server_name", "mcp_url"}:
+            raise ValueError("Unexpected MCP configuration")
+
+
 def clean(raw, role, name, expected):
     skill_path = f"skills/{name}.zip"
     files = unpack(raw, ["agent.json", skill_path])
@@ -49,8 +85,11 @@ def clean(raw, role, name, expected):
     if set(data) != {"agent_id", "agent_info", "mcp_info"}:
         raise ValueError("Unexpected export schema")
     agent, = data["agent_info"].values()
+    if list(data["agent_info"]) != [str(data["agent_id"])] or type(data["agent_id"]) is not int:
+        raise ValueError("Unexpected agent identifier")
+    check_fields(agent, data["mcp_info"])
     if (agent["agent_id"] != data["agent_id"] or agent["skill_names"] != [name]
-            or name not in agent["prompt"] or agent["managed_agents"] or not agent["model_names"]):
+            or agent["prompt"] != agent_prompt(role, name) or agent["managed_agents"] or not agent["model_names"]):
         raise ValueError("Agent binding mismatch")
     agent.update(tenant_id="local", author=None)
     bindings = {t: "evograph-"+("fixture" if role == "fitment" else role) for t in TOOLS}
