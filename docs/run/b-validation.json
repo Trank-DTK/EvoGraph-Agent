@@ -1,0 +1,395 @@
+{
+  "offline": {
+    "snapshot": "fe1d73b313bb7d26b8b7113aa73db13870750f76a86485429c93291a37a1cf61",
+    "v1": {
+      "entity_types": [
+        "Device",
+        "FaultCase",
+        "Model",
+        "Part"
+      ],
+      "relation_types": {
+        "HISTORICAL_PART": {
+          "source": "FaultCase",
+          "target": "Part",
+          "conditions": {}
+        },
+        "HAS_MODEL": {
+          "source": "Device",
+          "target": "Model",
+          "conditions": {
+            "revision": "string"
+          }
+        },
+        "CONFIGURED_WITH": {
+          "source": "Model",
+          "target": "Part",
+          "conditions": {
+            "revision": "string"
+          }
+        },
+        "HAS_HISTORY": {
+          "source": "Device",
+          "target": "FaultCase",
+          "conditions": {}
+        }
+      }
+    },
+    "options": {
+      "edge": {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "environment": "dry",
+          "model": "M",
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ],
+        "form": "edge"
+      },
+      "rule": {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "environment": "dry",
+          "model": "M",
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ],
+        "form": "rule"
+      },
+      "extra-1": {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "environment": "dry",
+          "model": "M"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ],
+        "form": "edge"
+      },
+      "extra-2": {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "environment": "dry",
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ],
+        "form": "edge"
+      },
+      "extra-3": {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "model": "M",
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ],
+        "form": "edge"
+      },
+      "extra-4": {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "B",
+          "A"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "environment": "dry",
+          "model": "M",
+          "revision": "R2"
+        },
+        "evidence_ids": [
+          "ev-26f619b286145a88afeb3b23"
+        ],
+        "form": "edge"
+      },
+      "extra-5": {
+        "relation": "CONDITIONAL_ALTERNATIVE",
+        "direction": [
+          "A",
+          "B"
+        ],
+        "types": [
+          "Part",
+          "Part"
+        ],
+        "conditions": {
+          "environment": "dry",
+          "model": "M",
+          "revision": "R2"
+        },
+        "evidence_ids": [],
+        "form": "edge"
+      }
+    },
+    "screening": [
+      {
+        "name": "edge",
+        "diff": [
+          {
+            "op": "add_relation_type",
+            "name": "CONDITIONAL_ALTERNATIVE",
+            "rule": {
+              "source": "Part",
+              "target": "Part",
+              "conditions": {
+                "environment": "string",
+                "model": "string",
+                "revision": "string"
+              }
+            },
+            "relation_id": "rel-f3517229b65e525a36cb2896",
+            "evidence_ids": [
+              "ev-26f619b286145a88afeb3b23"
+            ]
+          }
+        ],
+        "rejected": [],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE"
+        ],
+        "impact": 2,
+        "cost": 5,
+        "reuse": 1
+      },
+      {
+        "name": "rule",
+        "diff": [
+          {
+            "op": "add_entity_type",
+            "name": "CONDITIONAL_ALTERNATIVE_RULE",
+            "fields": {
+              "environment": "string",
+              "model": "string",
+              "revision": "string"
+            }
+          },
+          {
+            "op": "add_relation_type",
+            "name": "HAS_CONDITIONAL_ALTERNATIVE_RULE",
+            "source": "Part",
+            "target": "CONDITIONAL_ALTERNATIVE_RULE"
+          },
+          {
+            "op": "add_relation_type",
+            "name": "CONDITIONAL_ALTERNATIVE_RULE_TARGET",
+            "source": "CONDITIONAL_ALTERNATIVE_RULE",
+            "target": "Part"
+          }
+        ],
+        "rejected": [],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE_RULE",
+          "CONDITIONAL_ALTERNATIVE_RULE_TARGET",
+          "HAS_CONDITIONAL_ALTERNATIVE_RULE"
+        ],
+        "impact": 4,
+        "cost": 10,
+        "reuse": 1
+      },
+      {
+        "name": "extra-1",
+        "diff": [],
+        "rejected": [
+          "revision"
+        ],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE"
+        ],
+        "impact": 2,
+        "cost": 4,
+        "reuse": 1
+      },
+      {
+        "name": "extra-2",
+        "diff": [],
+        "rejected": [
+          "model"
+        ],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE"
+        ],
+        "impact": 2,
+        "cost": 4,
+        "reuse": 1
+      },
+      {
+        "name": "extra-3",
+        "diff": [],
+        "rejected": [
+          "environment"
+        ],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE"
+        ],
+        "impact": 2,
+        "cost": 4,
+        "reuse": 1
+      },
+      {
+        "name": "extra-4",
+        "diff": [],
+        "rejected": [
+          "direction"
+        ],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE"
+        ],
+        "impact": 2,
+        "cost": 5,
+        "reuse": 1
+      },
+      {
+        "name": "extra-5",
+        "diff": [],
+        "rejected": [
+          "evidence_ids"
+        ],
+        "affected_ids": [
+          "rel-f3517229b65e525a36cb2896"
+        ],
+        "definitions": [
+          "CONDITIONAL_ALTERNATIVE"
+        ],
+        "impact": 2,
+        "cost": 5,
+        "reuse": 1
+      }
+    ],
+    "arms": {
+      "full": {
+        "selected": "edge",
+        "impact": 2,
+        "cost": 5,
+        "retained": 3,
+        "total": 3,
+        "missing_or_wrong": [],
+        "exact": true
+      },
+      "no_filter": {
+        "selected": "extra-1",
+        "impact": 2,
+        "cost": 4,
+        "retained": 2,
+        "total": 3,
+        "missing_or_wrong": [
+          "revision"
+        ],
+        "exact": false
+      },
+      "first_valid_rule_first": {
+        "selected": "rule",
+        "impact": 4,
+        "cost": 10,
+        "retained": 3,
+        "total": 3,
+        "missing_or_wrong": [],
+        "exact": true
+      }
+    },
+    "repeats": 31,
+    "evaluate_median_ms": 0.0812
+  },
+  "public": {
+    "reference_method": "AI-assisted source review",
+    "reference": {
+      "question": "Columbia 报告中，哪两个受损单元有独立小节，且被收入项目摘编表？",
+      "source": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR0102.pdf#page=25",
+      "page": 17,
+      "figure": "6",
+      "units": {
+        "10": "B2",
+        "12": "B3"
+      }
+    },
+    "query": {
+      "question": "Columbia",
+      "roles": [
+        "observation"
+      ]
+    },
+    "evidence": [
+      {
+        "unit": "10",
+        "cell": "B2",
+        "evidence_id": "ev-2eb91e713bc77bd29a5d7bc4"
+      },
+      {
+        "unit": "12",
+        "cell": "B3",
+        "evidence_id": "ev-dff5ecc9b24d0fd71474d34a"
+      }
+    ],
+    "search_ms": 0.0329,
+    "human_ms": null
+  },
+  "device": null
+}

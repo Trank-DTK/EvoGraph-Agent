@@ -94,7 +94,7 @@ P-07、部件和 [TEST-01 条款](examples/fixture/D5.json)均为模拟数据。
 | --- | --- | --- |
 | [工作台](workbench/) · [决策沙盘](decision_ui/) | 本机账号、会话记忆、图谱交互与方案对比 | [操作手册](docs/local-workbench.md) |
 | [Skills](skills/) · [MCP 服务](mcp_server/) | 编排工作流，按资料域和权限提供检索、核验及提案工具 | [接口约定](docs/API.md) · [Nexent 集成](docs/integration.md) |
-| [图谱推理](graph_reasoning/) · [本体演化](evolution/) | 查询已发布关系，比较变更方案，管理本体版本 | [多跳推理](docs/b3-graphrag.md) · [变更比较](docs/b-minimal-evolution.md) |
+| [图谱推理](graph_reasoning/) · [本体演化](evolution/) | 查询已发布关系，比较变更方案，管理本体版本 | [多跳推理](docs/b3-graphrag.md) · [变更比较](docs/b-minimal-evolution.md) · [消融实验与公开案例](docs/b-validation.md) |
 | [资料处理](data_pipeline/) · [证据索引](evidence/) | 解析文本、表格和铭牌，保留版次、原文位置与证据编号 | [证据包](docs/handoff.md) · [来源台账](docs/sources.md) |
 
 Nexent 中的[维修核验](skills/maintenance-review/SKILL.md)与[知识演化](skills/knowledge-evolution/SKILL.md)分别运行。前者查证现有资料，后者将图谱暂时无法表达的关系或条件整理为待审提案。审核和发布由不同人员完成。工作台的 [Skill 协同](docs/local-workbench.md#skill-协同) 支持轮机训练资料查证、原文对照、个人 Nexent 调用回看和本地配置查看。右上角保留 [P-07 版本对照与核验记录](docs/skill-showcase.md)。
