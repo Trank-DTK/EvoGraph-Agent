@@ -90,7 +90,7 @@
   $("closePanel").onclick=()=>tools(false);
   $("mobileThreads").onclick=()=>document.body.classList.toggle("showThreads");
   function memoryState(){
-    const count=Math.min(current?.revision||0,8);
+    const count=current?.turns?.slice(-8).filter(t=>!t.invalid_answer).length||0;
     $("memoryState").textContent=(count?"最多带入近期 "+count+" 轮 · 限 1.2 万字":"尚无历史上下文")+(profile?.memory?" · 已设长期偏好":"");
   }
   function scope(){
@@ -372,7 +372,24 @@
       }
     }
     attachments.forEach((it,n)=>it.previews.forEach((url,j)=>preview(gallery,url,"附件 "+(n+1)+" · 图 "+(j+1))));
-    agent.append(head,answer,gallery);$("messages").append(agent);
+    agent.append(head,answer,gallery);
+    if(turn.invalid_answer){
+      const retry=make("button","重新编辑问题","plain");
+      retry.onclick=()=>{
+        if(busy)return;
+        if(($("prompt").value||items.length)&&!confirm("用原问题和附件文字替换当前草稿？"))return;
+        resetDraft();
+        $("prompt").value=turn.question;
+        if(turn.context){
+          const text=turn.context.replace(/^\[附件 1\]\n/,"");
+          addItem({name:"上次发送的附件文字"},"md",{text,previews:[],notes:[]});
+          items[0].field.maxLength=24000;
+        }
+        $("prompt").oninput();$("prompt").focus();
+      };
+      agent.append(retry);
+    }
+    $("messages").append(agent);
   }
   function drawThreads(){
     $("threads").replaceChildren();
@@ -440,7 +457,8 @@
         pending.textContent="正在调用 "+t.tool+" …";
       });
       pending.remove();
-      current={id:v.id,scope:scope(),revision:v.revision,title:current?.title||question.slice(0,48)};
+      current={id:v.id,scope:scope(),revision:v.revision,title:current?.title||question.slice(0,48),
+               turns:[...(current?.turns||[]).slice(-7),v.turn]};
       $("threadTitle").textContent=current.title;
       reply(v.turn,v.revision-1,items);
       inspect(v.turn,v.revision-1);resetDraft();scroll();

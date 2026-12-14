@@ -164,6 +164,35 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(self.c.post("/api/chat", json=dict(CHAT, thread=tid, revision=1)).status_code, 404)
         call.assert_called_once()
 
+    @patch.object(accounts, "verify_nexent")
+    @patch.object(bridge, "ask")
+    def test_action_error_never_saved_or_replayed(self, ask, verify):
+        self.register()
+        self.c.post("/api/account", json=BIND)
+        ask.side_effect = bridge.UnfinishedAction(True)
+        failure = self.send(**AGENT)
+        self.assertEqual(failure["event"], "error")
+        self.assertIn("步数上限", failure["message"])
+        self.assertEqual(self.c.get("/api/threads").json(), [])
+
+        # Simulate a record already persisted by a previous workbench version.
+        ask.side_effect = None
+        ask.return_value = dict(answer="<code>c1 = check_standard(facts={})\nprint(c1)</code>",
+                                evidence=[{"asset_id": "D2"}])
+        tid = self.send(**AGENT)["value"]["id"]
+        path = "/api/threads/" + tid
+        old = self.c.get(path).json()["turns"][0]
+        self.assertTrue(old["invalid_answer"])
+        self.assertNotIn("check_standard", old["answer"])
+        self.assertEqual(old["evidence"], [])
+        self.assertEqual(old["question"], AGENT["question"])
+        ask.return_value = dict(answer="H-01", evidence=[])
+        self.send(**AGENT, thread=tid, revision=1)
+        self.assertEqual(ask.call_args.kwargs["history"], [])
+        self.send(**AGENT, thread=tid, revision=2)
+        self.assertEqual(len(ask.call_args.kwargs["history"]), 2)
+        self.assertEqual(self.c.get(path).json()["revision"], 3)
+
     def test_context_limits(self):
         turns = [dict(question=str(i), answer="ok", context="") for i in range(15)]
         history = conversations.messages(turns)
@@ -191,6 +220,30 @@ class AgentTests(unittest.TestCase):
                                              email=BIND["email"], password=BIND["password"]),
                               self.trace.append, history=history)
 
+    def test_tool_code_in_final_answer(self):
+        self.trace = []
+        history = [dict(role="user", content="核对铭牌")]
+        action = '<code>c1 = check_standard(standard_id="46 CFR", facts={"function_shown":True})\nprint(c1)</code>'
+        complete = dict(type="final_answer", answer_phase="complete", content="")
+        delta = dict(type="final_answer", answer_phase="delta", content=action)
+        for bad in (action, action.replace("<", "&lt;"), "第二步\n```python\nc = check_standard(item='x')\n```",
+                    "<tool_call>payload</tool_call>", '{"name":"search_documents","arguments":{}}'):
+            with self.subTest(bad=bad), self.assertRaises(bridge.UnfinishedAction):
+                self.run_agent([dict(complete, content="误导性文本", accepted_answer=bad)], history)
+        with self.assertRaises(bridge.UnfinishedAction):
+            self.run_agent([dict(delta, content=action[:12]), dict(delta, content=action[12:]), complete], history)
+        normal = "工具 search_documents 返回的原文不足，仍需核对型号。"
+        self.assertEqual(self.run_agent([delta, dict(complete, accepted_answer=normal)], history)["answer"], normal)
+
+    def test_step_limit_summary_checks(self):
+        self.trace = []
+        tools = [dict(type="tool", tool_name="read_skill_md", tool_arguments={"skill_name": bridge.package("fixture")[0]}),
+                 dict(type="tool", tool_name="search_documents"), dict(type="max_steps_reached")]
+        complete = dict(type="final_answer", answer_phase="complete", content="")
+        with self.assertRaisesRegex(bridge.UnfinishedAction, "步数上限"):
+            self.run_agent(tools + [dict(complete, accepted_answer="<code>print(c1)</code>")])
+        self.assertEqual(self.run_agent(tools + [dict(complete, content="缺少铭牌。")])["answer"], "缺少铭牌。")
+
     def test_parallel_batch_or_no_retrieval(self):
         self.trace = []
         skill = dict(type="tool", tool_name="read_skill_md", tool_arguments={"skill_name": bridge.package("fixture")[0]})
@@ -204,8 +257,9 @@ class AgentTests(unittest.TestCase):
         for events in [[complete], [batch, complete], [skill, batch]]:
             with self.assertRaises(ValueError):
                 self.run_agent(events)
-        for tasks in [[], [["search_documents", {}], ["unexpected", {}]], [["search_faultcase"]]]:
+        for tasks in [[], [["search_documents", {}], ["unexpected", {}]], [["search_faultcase"]],
+                      [["search_documents", {}], ["search_faultcase", {}, "b"]]]:
             self.trace.clear()
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(bridge.NexentResponseError, "并行工具"):
                 self.run_agent([skill, dict(batch, tool_arguments=dict(tasks=tasks)), complete], previous)
             self.assertEqual(len(self.trace), 1)

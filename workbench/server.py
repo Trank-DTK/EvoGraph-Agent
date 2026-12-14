@@ -29,7 +29,7 @@ from scripts.trial_operator import operate
 
 from . import conversations
 from .accounts import Accounts
-from .bridge import Ask, ask
+from .bridge import Ask, NexentResponseError, ask
 from .providers import IncompleteCompletion
 from .routes import mount
 
@@ -120,7 +120,7 @@ def stream(work, error):
         def worker():
             try:
                 emit({"event": "result", "value": work(emit)})
-            except IncompleteCompletion as exc:
+            except (IncompleteCompletion, NexentResponseError) as exc:
                 emit({"event": "error", "message": str(exc)})
             except Exception:
                 emit({"event": "error", "message": error})

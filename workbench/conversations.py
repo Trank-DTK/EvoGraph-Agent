@@ -23,6 +23,8 @@ def messages(turns):
     history = []
     budget = 12000
     for turn in reversed(turns[-8:]):
+        if turn.get("invalid_answer"):
+            continue
         question = providers.prompt(turn["question"], turn["context"])
         answer = turn["answer"]
         if budget < 800:
@@ -43,9 +45,15 @@ def load(conn, user, tid, recent=False):
     start = max(0, thread["revision"]-8) if recent else 0
     rows = conn.execute("SELECT seq, body FROM turns WHERE thread=? AND seq>? ORDER BY seq", (tid, start))
     turns = [user.read(f"{tid}/{r['seq']}", r["body"]) for r in rows]
-    if not recent:
-        for turn in turns:
+    # Earlier workbench versions persisted some code actions as replies.
+    # Keep the original encrypted record intact, but never replay it as context.
+    agent = thread["scope"] in ("fixture", "public")
+    for turn in turns:
+        if not recent:
             turn.pop("_destination", None)
+        if agent and bridge.is_action(turn["answer"]):
+            turn.update(invalid_answer=True, evidence=[],
+                        answer="这轮只返回了工具指令，未生成有效答复。请补充设备或资料编号后重新提问。")
     return thread, turns
 
 
