@@ -224,6 +224,14 @@ def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, review_t
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
+    @app.get("/workspace.css")
+    def workspace_css():
+        return FileResponse(HERE / "workspace.css", media_type="text/css")
+
+    @app.get("/workspace.js")
+    def workspace_js():
+        return FileResponse(HERE / "workspace.js", media_type="text/javascript")
+
     @app.get("/desk.css")
     def css():
         return FileResponse(HERE / "desk.css", media_type="text/css")

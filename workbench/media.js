@@ -21,6 +21,7 @@
   window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   function lock(value) {
     busy=value;
+    $("exportChat").disabled=value;
     all("#chat input,#chat button,#chat textarea,#chat select,#vision,#asr,#video,#newChat,#addThread,#threads button,.suggestions button").forEach(b=>b.disabled=value);
     if(!value)modeHint();
   }
@@ -89,8 +90,10 @@
   $("togglePanel").onclick=()=>tools($("chatLayout").classList.contains("folded"));
   $("closePanel").onclick=()=>tools(false);
   $("mobileThreads").onclick=()=>document.body.classList.toggle("showThreads");
+  $("hideThreads").onclick=()=>document.body.classList.remove("showThreads");
   function memoryState(){
     const count=current?.turns?.slice(-8).filter(t=>!t.invalid_answer).length||0;
+    $("exportChat").hidden=!current;
     $("memoryState").textContent=(count?"最多带入近期 "+count+" 轮 · 限 1.2 万字":"尚无历史上下文")+(profile?.memory?" · 已设长期偏好":"");
   }
   function scope(){
@@ -469,6 +472,17 @@
     }finally{
       $("attachments").hidden=false;lock(false);$("prompt").focus();
     }
+  };
+  $("exportChat").onclick=async()=>{
+    const id=current?.id;
+    if(!id||busy)return;
+    $("exportChat").disabled=true;
+    try{
+      // Always fetch the complete saved history with the current session.
+      const data=await api("threads/"+id);
+      if(id===current?.id)downloadThread(data,renderAnswer);
+    }catch(e){note("无法导出对话。"+e.message);}
+    finally{$("exportChat").disabled=busy;}
   };
   initialize().catch(e=>note(e.message));
 })();

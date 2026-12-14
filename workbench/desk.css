@@ -68,15 +68,6 @@ header{height:59px;background:#fff;padding:0 3.2%;border-bottom:1px solid var(--
 .summary .plain{margin-left:auto;white-space:nowrap;padding:8px 12px}
 .summary p{margin:3px 0 0;font-size:13px}
 .symbol{width:41px;height:41px;border-radius:50%;justify-content:center;flex:none;font-size:22px}
-#graph{background:radial-gradient(#dce7eb .85px,transparent 1px) 0 0/15px 15px,#f8fbfc;padding:10px}
-#graph svg{display:block;width:100%;max-height:225px;min-height:150px}
-#graph text{font-size:14px;fill:#466274;text-anchor:middle}
-#graph .code{fill:#10344e;font-weight:700;font-size:20px}
-#graph .node{cursor:pointer}
-.node rect{fill:#fff;stroke:#b3ccd7;stroke-width:1.6}
-.node:hover rect,.node.on rect,.node:focus rect{stroke:var(--teal);fill:#e1f6f1;stroke-width:2.4}
-#graph .on .code{fill:var(--teal)}
-#edge{border-top:1px solid var(--line);padding:14px 20px;font-size:13px}
 .relation{gap:8px;flex-wrap:wrap}
 .relation b{margin-right:auto}
 #sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;padding:16px 20px}
@@ -110,7 +101,7 @@ blockquote,pre,#answer{white-space:pre-wrap;overflow-wrap:anywhere}
 blockquote,pre{font-family:inherit;font-size:14px;line-height:1.8;background:var(--fog);padding:15px;margin:10px 0;border-left:3px solid #5ec4b3;white-space:pre-wrap}
 #excerpt dl{padding:2px 0}
 #proposal p{overflow-wrap:anywhere}
-#home.edited .grid{display:none}
+#home.edited :is(.grid,#mapCard,#result){display:none}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}.grid>div:nth-child(2){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
 @media(max-width:800px){
 aside{position:static;width:100%;padding:0 12px}.brand{padding:12px 5px;font-size:18px}.brand small,nav label,.vessel,footer,header #crumb{display:none}
@@ -118,6 +109,6 @@ nav{display:flex;gap:4px;padding:0;overflow:auto}nav button{width:auto;white-spa
 main{margin:0}header{height:44px;justify-content:flex-end}.heading{margin:16px 0}h1{font-size:21px}
 .pad,.search,.summary{padding:14px}.summary{flex-wrap:wrap;gap:8px}.summary .symbol,.bar>span{display:none}
 .bar{padding-left:10px}.bar input{font-size:14px}.primary{padding:9px 11px}.bar .icon{display:none}
-.grid>div:nth-child(2),.pair{display:block}#graph{overflow:auto}#graph svg{min-width:530px}.title{padding:13px 15px}
+.grid>div:nth-child(2),.pair{display:block}.title{padding:13px 15px}
 #sources{padding:10px;grid-template-columns:1fr 1fr}.source{padding:8px;gap:5px}.source span{display:none}
 }

@@ -76,42 +76,13 @@ function showEvidence(list,title) {
   $("detail").scrollTop=0;
 }
 $("close").onclick=()=>$("detail").close();
-function graph(p) {
-  const edges=p.path, names=["设备","型号","原件","候选件"],rels=["铭牌型号","原始配置","条件替代"];
-  const nodes=["P-07",...edges.map(e=>e.target)];
-  const points=[[75,119],[268,64],[461,119],[654,64]];
-  let svg='<svg viewBox="0 0 729 182" aria-label="适配证据路径"><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#459e95"/></marker></defs>';
-  for(let j=0;j<3;j++){
-    const [x,y]=points[j], [u,v]=points[j+1];
-    const dash=edges[j]?'stroke="#459e95" marker-end="url(#tip)"':'stroke="#a6b9c3" stroke-dasharray="5 6"';
-    svg+='<path d="M'+(x+58)+' '+y+' C'+(x+96)+' '+y+' '+(u-96)+' '+v+' '+(u-60)+' '+v+'" fill="none" stroke-width="2" '+dash+'/><text x="'+(x+96)+'" y="'+(j===1?145:43)+'">'+(edges[j]?rels[j]:"未连通")+'</text>';
-  }
-  points.forEach(([x,y],i)=>{
-    const n=nodes[i];
-    svg+='<g transform="translate('+x+' '+y+')" '+(n?'class="node" role="button" tabindex="0" data-node="'+i+'"':'opacity=".56"')+'><rect x="-55" y="-36" width="110" height="72" rx="13" '+(n?'':'stroke="#acc1cd" stroke-dasharray="5 4" fill="#edf2f6"')+'/><text y="-8">'+names[i]+'</text><text class="code" y="18">'+esc(n||(i===3?"B":"?"))+'</text></g>';
-  });
-  $("graph").innerHTML=svg+"</svg>";
-  function pick(i){
-    const edge=edges[Math.max(0,i-1)];
-    all(".node").forEach((el,k)=>el.classList.toggle("on",k===i));
-    if(!edge){$("edge").textContent="未找到可核对的路径。";return;}
-    const ids=edge.evidence_ids;
-    const refs=p.assessment.evidence.filter(e=>ids.includes(e.evidence_id));
-    $("edge").innerHTML='<div class="relation"><b>'+esc(edge.source+" → "+edge.target+" · "+rels[Math.max(0,i-1)])+'</b>'+refs.map(e=>button(e.evidence_id,e.locator.corrected||e.locator.ocr_text||assets[e.asset_id])).join("")+'</div>';
-  }
-  all(".node").forEach(el=>{
-    el.onclick=()=>pick(+el.dataset.node);
-    el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.onclick();}};
-  });
-  pick(edges.length);
-}
 function display(p) {
   const supported=p.status==="supported";
   const why=supported?"三跳关系与测试条款均满足，仍需人工复核。":p.status==="pending"?"待补充 "+gap(p)+"。历史案例不能补齐现场条件。":[env(p)==="潮湿"?"替代关系限干燥环境":"",records(p)==="不全"?"测试条款要求资料完整":""].filter(Boolean).join("，")||"请检查路径及条款。";
   $("result").innerHTML='<div class="summary"><span class="tag symbol '+p.status+'">'+(supported?"✓":"!")+'</span><div><h3>'+esc(labels[p.status])+'</h3><p>'+esc(why)+'</p></div><button class="plain" id="save">加入方案对比 →</button></div>';
   $("save").onclick=save;
   $("facts").innerHTML='<dl>'+row("设备 / 候选件","P-07  /  B")+row("现场环境",env(p))+row("资料状态",records(p))+row("核验规则","TEST-01 · T1")+row("缺失字段",gap(p))+'</dl>';
-  $("version").textContent="读库 v"+p.knowledge.graph_version+"  ·  "+p.path.length+" 跳  ·  点击节点查证";
+  $("version").textContent="读库 v"+p.knowledge.graph_version+"  ·  "+p.path.length+" 跳";
   graph(p);
   const refs=p.assessment.evidence;
   $("count").textContent=refs.length+" 条来源记录";
@@ -125,6 +96,7 @@ $("edge").onclick=e=>{
 async function query(){
   if(running)return;
   running=true;
+  clearMap();
   const q=$("question").value;
   $("home").classList.remove("edited");
   all("#query button,#query input").forEach(b=>b.disabled=true);
@@ -242,6 +214,7 @@ async function navigate(tab,task){
   all("section").forEach(s=>s.hidden=s.id!==(viewer?"viewer":tab));
   $("crumb").textContent="EvoGraph  /  "+name;
   document.body.classList.toggle("chatMode",tab==="ask");
+  document.body.classList.toggle("marineMode",tab==="marine");
   document.body.classList.remove("showThreads");
   if(tab==="home"&&!plan&&!running)query();
   if(tab!=="review")$("proposal").replaceChildren();
