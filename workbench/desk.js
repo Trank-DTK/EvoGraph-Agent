@@ -231,7 +231,7 @@ async function review(){
   };
 }
 $("refresh").onclick=()=>guard(review,$("refresh"));
-async function navigate(tab,task){
+async function navigate(tab,task,route={}){
   const viewer=tab==="marine";
   const name=document.querySelector('[data-tab="'+tab+'"]').textContent;
   $("error").textContent="";
@@ -243,14 +243,15 @@ async function navigate(tab,task){
   document.body.classList.toggle("networkMode",tab==="networkView");
   if(tab==="networkView")await openNetworkView();
   if(tab==="engineLibrary")openEngineLibrary();
-  if(tab==="skills")openSkillHub();
+  if(tab==="skills")openSkillHub(route.term);
   document.body.classList.remove("showThreads");
-  if(tab==="home"&&!plan&&!running)query();
+  if(tab==="home"&&(route.verify||!plan)&&!running)query();
   if(tab!=="review")$("proposal").replaceChildren();
   if(viewer){
     $("viewTitle").textContent=name;
     $("scope").textContent="公开资料 · 独立快照";
-    document.querySelector("iframe").src="/"+tab;
+    const hash=route.filter?"#"+new URLSearchParams({view:route.filter,q:route.term}):"";
+    document.querySelector("iframe").src="/"+tab+hash;
   }else if(tab==="compare"){
     const tasks=await api("tasks");
     $("tasks").replaceChildren(...tasks.map(t=>new Option(t.name,t.id)));

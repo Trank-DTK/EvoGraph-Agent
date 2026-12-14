@@ -228,7 +228,12 @@ function setupSkillHub({original,citation,attach}){
       }
     }catch(e){box.textContent=e.message;}
   }
-  openSkillHub=async()=>{
+  openSkillHub=async term=>{
+    if(term){
+      reset();
+      query.value=term;
+      selectView("skillCheck");
+    }
     const id=++opening;
     if(view==="skillHistory")return history();
     if(view==="skillConfig")return catalog();
@@ -248,12 +253,15 @@ function setupSkillHub({original,citation,attach}){
       if(!active&&!run.disabled&&query.value.trim())search();
     }catch(e){if(id===opening)stats.textContent=e.message;}
   };
-  all("#skillTabs button").forEach(btn=>btn.onclick=()=>{
-    view=btn.dataset.view;
+  function selectView(next){
+    view=next;
     all("#skillTabs button").forEach(b=>{
-      b.setAttribute("aria-pressed",String(b===btn));
-      $(b.dataset.view).hidden=b!==btn;
+      b.setAttribute("aria-pressed",String(b.dataset.view===view));
+      $(b.dataset.view).hidden=b.dataset.view!==view;
     });
+  }
+  all("#skillTabs button").forEach(btn=>btn.onclick=()=>{
+    selectView(btn.dataset.view);
     openSkillHub();
   });
 }
