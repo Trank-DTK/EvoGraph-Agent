@@ -68,9 +68,9 @@ check_standard 的 status，path_evidence_ids 为上述路径所有边的证据�
     return name, {"SKILL.md": text, "config.json": json.dumps(config, ensure_ascii=False, indent=2)}, calls
 
 
-def bindings(rows, calls):
+def bindings(rows, calls, services=SERVICES):
     ids = []
-    for tool, service in SERVICES.items():
+    for tool, service in services.items():
         matches = [r for r in rows if r.get("source") == "mcp" and r.get("usage") == service
                    and r.get("origin_name") == tool]
         require(len(matches) == 1, "missing or ambiguous " + service + "/" + tool)
@@ -82,7 +82,7 @@ def bindings(rows, calls):
                 all(set(args) <= set(schema) for key, args in calls if key == tool),
                 "tool parameters changed")
         ids.append(int(row["tool_id"]))
-    require(len(set(ids)) == len(SERVICES), "overlapping tool IDs")
+    require(len(set(ids)) == len(services), "overlapping tool IDs")
     return sorted(ids)
 
 
@@ -95,11 +95,12 @@ def deploy(client, variant, model):
                       "EvoGraph 模拟路径对照 " + variant + " " + name[-6:], create=True)
 
 
-def bind_draft(client, variant, model, name, files, calls, prompt, display, *, create=False):
+def bind_draft(client, variant, model, name, files, calls, prompt, display, *, create=False,
+               services=SERVICES, description='模拟测试，核对路径及条款'):
     models = [m["model_id"] for m in api(client, "model/list")["data"]
               if m["display_name"] == model and m["connect_status"] == "available"]
     require(len(models) == 1, "check model status")
-    tools = bindings(api(client, "tool/list"), calls)
+    tools = bindings(api(client, "tool/list"), calls, services)
     skills = [s for s in api(client, "skills")["skills"] if s["name"] == name]
     if create and not skills:
         buf = BytesIO()
@@ -117,7 +118,7 @@ def bind_draft(client, variant, model, name, files, calls, prompt, display, *, c
     agents = [a for a in api(client, "agent/list") if a["name"] == label]
     if create and not agents:
         payload = dict(name=label, display_name=display,
-                       description="模拟测试，核对路径及条款", business_description="只读模拟资料",
+                       description=description, business_description=description,
                        prompt=prompt, max_steps=12, provide_run_summary=False, model_ids=models,
                        enabled_tool_ids=tools, enabled_skill_ids=skill_ids, enabled=True,
                        version_no=0, allow_chat_metadata=False, is_a2a=False)
