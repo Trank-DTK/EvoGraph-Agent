@@ -16,7 +16,7 @@ function setupEngineLibrary(attach){
   async function original(e){
     const loc=e.locator;
     const {lines}=await api("engine-library/"+loc.split+"/"+e.asset_id+"/"+e.asset_version);
-    if($("engineLibrary").hidden)return;
+    if($("engineLibrary").hidden&&$("skills").hidden)return;
     const box=$("excerpt");
     box.replaceChildren(node("code",loc.filename+" · "+e.asset_version+" · "+e.evidence_id));
     const body=node("div","","libraryText");
@@ -27,9 +27,11 @@ function setupEngineLibrary(attach){
       p.append(node("small",String(i+1)));
       const text=node("span",line);
       if(i+1===loc.line){
-        const start=loc.column-1;
+        const chars=Array.from(line),start=loc.column-1;
+        if(chars.slice(start,start+Array.from(e.excerpt).length).join("")!==e.excerpt)
+          throw Error("原文位置已变化，请重新检索。");
         selected=node("mark",e.excerpt);
-        text.replaceChildren(line.slice(0,start),selected,line.slice(start+e.excerpt.length));
+        text.replaceChildren(chars.slice(0,start).join(""),selected,chars.slice(start+Array.from(e.excerpt).length).join(""));
       }
       p.append(text);body.append(p);
     });
@@ -38,6 +40,14 @@ function setupEngineLibrary(attach){
     $("detail").showModal();
     selected?.scrollIntoView({block:"center"});
   }
+
+  function citation(e){
+    const l=e.locator;
+    const pos=labels[l.split]+" · 第 "+l.line+" 行第 "+l.column+" 列";
+    return ["轮机资料 · 未审核 · "+l.filename, pos+" · "+e.asset_version,
+            e.evidence_id,l.section,e.excerpt].filter(Boolean).join("\n");
+  }
+  setupSkillHub({original,citation,attach});
 
   function hit(e){
     const l=e.locator, title=l.filename.slice(0,-3);
@@ -53,9 +63,7 @@ function setupEngineLibrary(attach){
     const read=node("button","查看原文","plain"), cite=node("button","引用到问答","plain");
     read.onclick=()=>guard(()=>original(e),read);
     cite.onclick=()=>guard(()=>{
-      const text=["轮机资料 · 未审核 · "+l.filename, pos+" · "+e.asset_version,
-                  e.evidence_id,l.section,e.excerpt].filter(Boolean).join("\n");
-      attach(title,text);
+      attach(title,citation(e));
     },cite);
     actions.append(read,cite);
     footer.append(node("code",e.evidence_id),actions);

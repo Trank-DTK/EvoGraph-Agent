@@ -5,6 +5,7 @@
 <title>EvoGraph · 船舶设备决策工作台</title>
 <link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
 <script src="/library.js" defer></script>
+<link rel="stylesheet" href="/skill-hub.css"><script src="/skill-hub.js" defer></script>
 <link rel="stylesheet" href="/media.css"><script src="/media.js" defer></script>
 <link rel="stylesheet" href="/chat.css">
 <link rel="stylesheet" href="/workspace.css"><script defer src="/workspace.js"></script>
@@ -219,6 +220,53 @@
   </div>
 </section>
 <section id="review" hidden><div class="heading"><h1>知识演化与审批</h1><button class="plain" id="refresh">刷新状态</button></div><div id="proposal"></div></section>
+<section id="skills" hidden>
+  <div class="heading">
+    <div><small>SKILL WORKSPACE</small><h1>Skill 协同</h1></div>
+    <a class="plain" href="/skills" target="_blank" rel="noopener">P-07 版本对照 ↗</a>
+  </div>
+  <div class="skillTabs" id="skillTabs" role="group" aria-label="功能视图">
+    <button aria-pressed="true" data-view="skillCheck">轮机查证</button>
+    <button aria-pressed="false" data-view="skillHistory">Nexent 执行记录</button>
+    <button aria-pressed="false" data-view="skillConfig">Skill 配置</button>
+  </div>
+  <div id="skillCheck">
+    <form id="skillQuery" class="card pad">
+      <div class="skillRow"><h2>查找并核对轮机原文</h2><span class="tag">本机执行 · 仅训练集</span></div>
+      <p id="skillStats" role="status">正在读取本地索引…</p>
+      <div class="skillRow"><input id="skillTerm" type="search" aria-label="轮机查证关键词" placeholder="输入设备、现象或型号，用空格组合" minlength="2" maxlength="100" required value="排气温度">
+        <button class="primary" id="skillRun">运行查证</button></div>
+      <div class="presets">常用检索<button type="button">排气温度</button><button type="button">主机 滑油</button><button type="button">冷却水</button><button type="button">增压器</button></div>
+    </form>
+    <div id="skillStatus" role="status"></div>
+    <div class="skillGrid" id="skillResult" hidden>
+      <div>
+        <div class="skillRow"><h2 id="skillMatches"></h2><span class="muted" id="skillHint"></span></div>
+        <div id="skillHits"></div>
+      </div>
+      <div class="skillRail">
+        <details class="card pad skillSteps" id="skillSteps" open><summary>本次执行</summary><div id="skillTrace"></div></details>
+        <div class="card pad">
+          <div class="skillRow"><h2>待引用原文</h2><span class="tag" id="skillSelected"></span></div>
+          <div id="skillBasket"></div>
+          <p>资料未经审核。仅加入当前问答草稿，发送前请确认内容和授权。</p>
+          <button class="plain" id="skillCompare" hidden>并排对照原文</button>
+          <button class="primary" id="skillAttach" disabled>引用到问答 →</button>
+          <div id="skillAttachError" role="alert"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="skillHistory" hidden>
+    <div class="card pad">
+      <div class="skillRow"><h2>我的 Nexent 对话</h2><button class="plain" id="skillRefresh">刷新记录</button></div>
+      <p>按轮次查看已保存的调用和引用。工具事件只表示已调用，直连模型对话单独保留在历史对话中。</p>
+      <select id="skillThread" aria-label="选择 Nexent 对话" hidden></select>
+    </div>
+    <div id="skillLog" role="status"></div>
+  </div>
+  <div id="skillConfig" hidden></div>
+</section>
 <section id="viewer" hidden><div class="heading"><h1 id="viewTitle"></h1><span id="scope" class="tag"></span></div><iframe title="独立资料视图" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></section>
 <p role="alert" id="error"></p>
 </div></main>
