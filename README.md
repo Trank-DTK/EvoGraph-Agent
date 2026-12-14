@@ -1,133 +1,150 @@
 <h1 align="center">EvoGraph-Agent</h1>
 
-<p align="center"><strong>面向船舶电气设备维修的可进化决策智能体</strong></p>
-<p align="center">Nexent · MCP · Skills · Neo4j · GraphRAG</p>
+<p align="center"><strong>面向船舶设备的知识图谱与智能决策工作台</strong></p>
+
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
-  <a href="#决策沙盘">决策沙盘</a> ·
-  <a href="#工作原理">工作原理</a> ·
-  <a href="docs/windows.md">部署与联调</a> ·
-  <a href="docs/API.md">接口文档</a> ·
+  <a href="docs/local-workbench.md">工作台手册</a> ·
+  <a href="#设备核验示例">设备核验示例</a> ·
+  <a href="#系统架构">系统架构</a> ·
+  <a href="docs/API.md">API 文档</a> ·
   <a href="#参与开发">参与开发</a>
 </p>
 
-**七号配电柜出现温升告警，旧工单里用过的部件 B，这次还能列为候选吗？**
+**EvoGraph-Agent** 是一套在 Windows 本地运行的 Web 应用。它通过 Nexent、MCP 和 Skills 编排资料检索与核验，用 Neo4j 和 GraphRAG 追踪设备、配置和适用条件之间的关系。你可以从一次海事调查查到原报告和现场照片，也可以对比现场条件变化前后的设备核验结果。
 
-旧工单只能提供线索。EvoGraph-Agent 从铭牌确认型号和修订版，沿知识图谱查找原始配置与替代条件，再单独核对适用条款。每一步都能回查原图或表格。现场信息不足时，系统会列出缺失项。资料更新后，还能找出需要重新核验的历史判断。
+[![EvoGraph 知识图谱中，Genius Star XI 调查与报告、照片、地点等八项记录相连](docs/marine-network.png)](docs/local-workbench.md#海事知识图谱)
 
-> [!NOTE]
-> 项目处于集成验证阶段，正在补充海事资料并联调两条 Nexent 工作流。下文的 P-07、部件和条款均为模拟数据，演示结果仅供复核，不能作为实际维修批准。
+<p align="center"><em>在「知识图谱」选择 Genius Star XI · DCA24FM013，点击相邻节点查看出处。</em></p>
 
-## Windows 本地工作台
+## 主要功能
 
-新增 [多模态问答与联网配图](docs/multimodal.md)，支持文字、图片、语音、视频、PDF、MD 和 DOCX。可选择 Nexent 或自选模型。
-
-在已配置本机 Neo4j 模拟读库的集成机双击 `start-evograph.cmd`，通过 [127.0.0.1:8787](http://127.0.0.1:8787/) 查看核验路径、证据、方案对比、海事资料与原提案状态。首次使用请注册本机账号，进入「用户配置」绑定 Nexent。可直接发送问题、恢复历史对话并设置长期偏好。打开首页不会调用在线模型。详见 [启动与操作手册](docs/local-workbench.md)。
+| 功能 | 可以做什么 |
+| --- | --- |
+| [多模态问答](docs/multimodal.md) | 输入文字、图片、语音、视频或 PDF、Markdown、DOCX 文件，校对解析结果后提问。查看当轮工具调用和引用，续问或导出 HTML 对话。 |
+| [海事资料与知识图谱](docs/ict-marine.md) | 按调查编号、船名或事故类别检索。拖动、缩放和聚焦节点，从关联记录回查报告页码、照片与证据编号。 |
+| [决策工作台与方案对比](docs/decision-sandbox.md) | 从铭牌和配置表追踪候选件，修改现场条件，对比两份方案的匹配路径、冲突原因与缺失证据。 |
+| [知识演化与审批](docs/b2-ontology.md) | 比较本体变更方案，记录提案、审核和发布过程，按证据和版次[回查受影响的历史判断](docs/c-lifecycle.md)。 |
 
 ## 快速开始
 
-离线演示只需 **Python 3.11 标准库**，无需启动 Neo4j、Nexent 或配置模型密钥。以下命令使用 Windows PowerShell。已有本地仓库时，直接在项目根目录生成网页即可。
+以下命令使用 Windows PowerShell。请先确认 `python --version` 指向 **Python 3.11**。已有仓库时，直接进入项目根目录。
 
 ```powershell
 git clone https://github.com/Trank-DTK/EvoGraph-Agent.git
-cd EvoGraph-Agent
+Set-Location .\EvoGraph-Agent
 ```
+
+### 离线浏览海事资料
+
+只需 Python 标准库。生成的网页包含资料摘编和图片，无需账号、数据库或模型密钥。
+
+```powershell
+python -X utf8 -m scripts.ict_marine --out build/ict
+Start-Process .\build\ict\index.html
+```
+
+搜索 **DCA24FM013**，对照 Genius Star XI 的两次起火记录和现场照片，核对 12 月 25 日和 28 日的记录是否指向同一份报告。完整报告需联网打开。再次浏览可直接打开已有网页，重新生成时请指定新的输出目录。
+
+当前[资料快照](docs/ict-marine.md#数量与证据范围)按调查编号去重后共 **91 起事故**。其中，交互图谱使用两份年鉴中的 **83 起调查**，包含 **510 个节点、535 条候选关系**。这些关系用于查找线索，与下文设备核验使用的已发布关系分开存储。
+
+### 启动本地工作台
+
+首次使用时，在项目根目录创建虚拟环境、检查依赖并启动工作台。已有环境可直接运行最后一行。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe scripts\check_env.py --packages-only
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+.\start-evograph.cmd
+```
+
+在 [127.0.0.1:8787](http://127.0.0.1:8787/) 注册本机账号。进入「知识图谱」，在顶部下拉框选择 **Genius Star XI · DCA24FM013** 即可复现上图。启动脚本只负责工作台，按需配置下列服务。
+
+| 需要的功能 | 准备工作 |
+| --- | --- |
+| Nexent 问答 | 按 [Windows 环境说明](docs/windows.md) 启动本机 Nexent，配置模型并[绑定资料域和 MCP 工具](docs/review.md)。在工作台「用户配置」绑定 Nexent 账号。 |
+| 直连模型与媒体解析 | 按[多模态指南](docs/multimodal.md)配置模型、OCR 或语音包。直连模式不调用 Nexent Skill 或图谱工具。 |
+| 设备核验与方案对比 | 准备[独立 Neo4j 测试实例](docs/b1-neo4j.md)，按[初始化说明](docs/trial.md#windows-复跑)准备 `reader` 快照。已有集成库请复用现有状态。 |
+
+> [!IMPORTANT]
+> 工作台仅监听本机。使用在线模型、远程媒体解析或联网配图时，相关内容会发送给所选服务，可能产生费用。请先核对资料授权。导出的 HTML 为明文，分享前请检查对话和附件摘录。
+
+## 设备核验示例
+
+**旧工单中用过部件 B，这次还能列为候选吗？** 以模拟配电柜 P-07 为例，先从[铭牌](examples/fixture/plate-07.png)确认型号 M 和修订版 R2，再查[配置表](examples/fixture/D3.csv)定位原件 A。[适配表](examples/fixture/D4.csv)仅在指定条件下支持从 A 到 B 的单向替代。
+
+保持型号、修订版和资料完整性相同，只修改现场环境，观察[三跳查询](docs/b3-graphrag.md)的最后一步。
+
+| 现场环境 | 结果 | 判断依据 |
+| --- | --- | --- |
+| 干燥 | 支持列为候选 | 三跳均匹配，可回查 5 条路径证据 |
+| 未知 | 待补证 | 已定位原件 A，缺少现场环境记录 |
+| 潮湿 | 条件冲突 | 现场记录与适配表中的干燥要求冲突 |
+
+[![决策沙盘对比干燥与环境未知时的路径和证据](docs/decision-sandbox.png)](docs/decision-sandbox.md)
+
+P-07、部件和 [TEST-01 条款](examples/fixture/D5.json)均为模拟数据。实际维修决策须由具备相应资质的人员复核。
+
+## 系统架构
+
+| 模块 | 职责 | 技术文档 |
+| --- | --- | --- |
+| [工作台](workbench/) · [决策沙盘](decision_ui/) | 本机账号、会话记忆、图谱交互与方案对比 | [操作手册](docs/local-workbench.md) |
+| [Skills](skills/) · [MCP 服务](mcp_server/) | 编排工作流，按资料域和权限提供检索、核验及提案工具 | [接口约定](docs/API.md) · [Nexent 集成](docs/integration.md) |
+| [图谱推理](graph_reasoning/) · [本体演化](evolution/) | 查询已发布关系，比较变更方案，管理本体版本 | [多跳推理](docs/b3-graphrag.md) · [变更比较](docs/b-minimal-evolution.md) |
+| [资料处理](data_pipeline/) · [证据索引](evidence/) | 解析文本、表格和铭牌，保留版次、原文位置与证据编号 | [证据包](docs/handoff.md) · [来源台账](docs/sources.md) |
+
+Nexent 中的[维修核验](skills/maintenance-review/SKILL.md)与[知识演化](skills/knowledge-evolution/SKILL.md)分别运行。前者查证现有资料，后者将图谱暂时无法表达的关系或条件整理为待审提案。审核和发布由不同人员完成。工作台的「Skill 协同」页提供[版本对照与核验记录](docs/skill-showcase.md)，单次问答的实际工具调用可在「调用与证据」中查看。
+
+<details>
+<summary><strong>离线查看 Skill 版本差异</strong></summary>
 
 ```powershell
 python -X utf8 -m scripts.skill_showcase --drafts docs/run/a-skill-drafts.json --out build/skill-showcase.html
 Start-Process .\build\skill-showcase.html
 ```
 
-在 **版本对照** 中选「干燥」，查看新版 Skill 多查了哪一行适配表。再切换到「未知」和「潮湿」，观察最后一跳如何变化。**缺口反馈** 展示何时补查资料、何时提交本体变更建议。**核验记录** 展示已归档的三次 Nexent 草稿调试结果。
+在「版本对照」中切换干燥、未知和潮湿，对比变更前后的证据路径。生成器保留已有文件。详见[知识与 Skill 双向联调](docs/a-skill-bridge.md)和[草稿核验与回退](docs/a-skill-drafts.md)。
 
-生成器会保留已有文件。再次生成时请更换 `--out` 文件名，或直接打开原网页。详见[离线演示指南](docs/skill-showcase.md)。
-
-## 决策沙盘
-
-[交互式沙盘](docs/decision-sandbox.md)连接独立的 Neo4j 模拟图谱，支持复制方案、修改条件、对照证据和全量复算。下图中，两份方案只有现场环境不同。
-
-[![决策沙盘对比七号柜的两份方案。干燥时匹配三条关系，环境未知时最后一跳待补证。](docs/decision-sandbox.png)](docs/decision-sandbox.md)
-
-**为什么最后一跳会消失？** [铭牌](examples/fixture/plate-07.png)确认 P-07 的型号为 M、修订版为 R2。[配置表](examples/fixture/D3.csv)将 M 的 R2 版本对应到原件 A。[适配表](examples/fixture/D4.csv)只在指定条件下支持从 A 到 B 的单向替代。表里写着「要求干燥」，现场是否干燥仍要单独确认。
-
-| 现场环境 | 核验结果 | 依据 |
-| --- | --- | --- |
-| 干燥 | 支持列为候选 | 三跳均匹配，5 条路径证据可逐条回查 |
-| 未知 | 待补证 | 前两跳匹配，缺少现场环境记录 |
-| 潮湿 | 条件冲突 | 现场事实与适配表的干燥要求冲突 |
-
-以上对照固定资料记录完整，另行核验[模拟条款](examples/fixture/D5.json)。[查看三跳查询与返回样例](docs/b3-graphrag.md)
-
-## 工作原理
-
-[维修核验](skills/maintenance-review/SKILL.md)和[知识演化](skills/knowledge-evolution/SKILL.md)是两条独立的工作流。前者通过 MCP 检索资料、查询已发布的图谱并核对条款。后者处理现有图谱无法表达的新关系或条件，生成提案，交由不同人员审核和发布。
-
-| 能力 | 在项目中的作用 | 实现与验证 |
-| --- | --- | --- |
-| 本体变更方案比较 | 先排除遗漏方向、版次或条件的方案，再比较影响范围和修改成本 | [候选对比](docs/b-minimal-evolution.md) · [审核与发布](docs/b2-ontology.md) |
-| 局部重推理 | 修改环境后复用仍有效的历史检索与条款结果，重查适配路径，再与全量复算对照 | [沙盘复跑](docs/decision-sandbox.md) |
-| 知识与 Skill 双向协同 | 图谱变更后生成 Skill 调整建议。执行中发现表达缺口时，反向提交待审提案 | [双向联调](docs/a-skill-bridge.md) · [新旧草稿与回退](docs/a-skill-drafts.md) |
-| 历史决策回溯 | 依据证据编号、版次和适用范围定位受影响的报告，保留原判断与复核记录 | [变更回放](docs/c-lifecycle.md) |
-
-## 运行与验证
-
-| 目标 | 环境与入口 |
-| --- | --- |
-| 核对公开事故资料 | 从 [Columbia 主配电板案例](docs/c-delivery.md)查看如何用事故编号和单元编号关联报告、摘编表与照片 |
-| 在本机查询图谱 | 按[图谱导入](docs/b1-neo4j.md)准备独立 Neo4j 测试库，再运行[多跳查询](docs/b3-graphrag.md)或[决策沙盘](docs/decision-sandbox.md) |
-| 在 Nexent 中运行工作流 | 按 [Windows 环境说明](docs/windows.md)安装[依赖](requirements.txt)并配置服务，再按[维修核验](docs/review.md)和[知识演化联调](docs/trial.md)复跑。在线模型调用可能计费 |
+</details>
 
 <details>
-<summary><strong>离线测试与单条查询</strong></summary>
+<summary><strong>从命令行验证单条查询</strong></summary>
 
 ```powershell
-python -X utf8 -m unittest tests.test_evidence tests.test_skill_showcase
 python -X utf8 -m evidence demo
 python -X utf8 -m evidence query build/demo/public.json search_faultcase build/demo/cases/public-01.json
 python -X utf8 -m evidence query build/demo/fixture.json assess build/demo/cases/test-02.json
 ```
 
-打开 `build/demo/metrics.json` 查看统计，或从 `build/demo/cases/` 核对输入、预期、实际输出与引用。[仓库基准](docs/run/metrics.json)包含 4 个公开资料案例和 6 个模拟案例。通过数只反映这组样例的核验结果。
-
-- `public.json` 保存公开资料摘编，供检索和来源核对。
-- `before.json` 和 `fixture.json` 是加入 D4 适配表前后的模拟快照。
-- 对比 [test-02](docs/run/cases/test-02.json) 和 [test-05](docs/run/cases/test-05.json) 可查看环境信息对结论的影响。`assess` 只做本地资料预核验，不访问 Neo4j。当前版本还会在 `output.data.follow_up` 中记录补检情况，查看该字段请使用本地新生成的案例文件。
+第一条命令在 `build/demo/` 生成资料快照与案例，后两条分别查询公开资料和模拟设备。打开 `build/demo/metrics.json` 对照[仓库基准](docs/run/metrics.json)。`assess` 只核对本地资料，不连接 Neo4j。
 
 </details>
 
 <details>
-<summary><strong>接入新资料与复核 OCR</strong></summary>
+<summary><strong>接入新资料与核对证据</strong></summary>
 
-参考 [示例清单](examples/fixture/manifest.json)，将新资料放在 `data_local/`，按 [资料台账](docs/sources.md) 核对来源和授权。每版清单描述完整快照，使用 `--previous` 保留历史引用。
+将已获授权的资料放在 `data_local/`，参考[示例清单](examples/fixture/manifest.json)登记版本。Markdown 按标题分节，CSV 保留表头、单位和脚注。铭牌图片配套 [OCR 记录](examples/fixture/plate-07.ocr.json)，复核时保留原识别值和坐标。如需[重新识别铭牌](scripts/read_plate.ps1)，请使用 Windows PowerShell 5.1 和英语 OCR 语言包。
 
 ```powershell
 python -X utf8 -m evidence build examples/fixture/manifest.json --exclude D4 --out build/base.json
 python -X utf8 -m evidence build examples/fixture/manifest.json --previous build/base.json --out build/next.json
 ```
 
-- **文本**使用 UTF-8 Markdown，按标题分节，每节一张故障卡。
-- **表格**使用 UTF-8 CSV，保留表头、单位和脚注。条件按 `key=value` 填写，用英文分号分隔。明确无限制填 `-`，空白不建立替代关系。配置和适配仅支持精确版次，区间与复杂例外保留为 `pending` 待人工复核。
-- **铭牌**每张 PNG 对应一份 [OCR 记录](examples/fixture/plate-07.ocr.json)。核对原图 SHA-256、尺寸和以左上角为原点的像素框 `[左, 上, 右, 下]`。支持 DEVICE、MODEL、REV 或中文标签。低置信度、`uncertain` 或问号标为待核。复核时在 `reviewed_lines` 中按从 1 开始的行号填写完整校正文，保留原识别值。
-
-如需重新识别，请使用 Windows PowerShell 5.1、英语 OCR 语言包和允许执行本地脚本的环境，输出到新文件。
-
-```powershell
-powershell.exe -NoProfile -File scripts/read_plate.ps1 -Image examples/fixture/plate-07.png -OutFile build/new-ocr.json
-```
+以上命令生成加入 D4 前后的两个快照。使用 `--previous` 保留历史引用。详见[文档核验](docs/a2-documents.md)与[表格核验](docs/a2-tables.md)。
 
 </details>
 
 ## 参与开发
 
-| 模块 | 代码 | 开发文档 |
-| --- | --- | --- |
-| 数据解析与证据定位 | [data_pipeline/](data_pipeline/) · [evidence/](evidence/) | [证据包与验收](docs/handoff.md) |
-| 图谱查询与本体演化 | [graph_reasoning/](graph_reasoning/) · [evolution/](evolution/) | [图谱存储](docs/b1-neo4j.md) · [本体版本](docs/b2-ontology.md) |
-| 工具服务与工作流 | [mcp_server/](mcp_server/) · [skills/](skills/) · [scripts/](scripts/) | [API](docs/API.md) · [Nexent 实测](docs/integration.md) |
-| 交互与回归测试 | [decision_ui/](decision_ui/) · [tests/](tests/) | [沙盘说明](docs/decision-sandbox.md) · [运行记录](docs/run/) |
+1. 参考[协作指南](docs/planning/README.md)，在 [Issues](https://github.com/Trank-DTK/EvoGraph-Agent/issues) 认领任务，跨模块修改先核对[接口约定](docs/planning/interfaces.md)。
+2. 从最新的 `main` 创建 `feat/`、`fix/` 或 `docs/` 分支。安装依赖后，可用以下命令检查资料、证据、Skill 和工作台。
+3. 提交 Pull Request 时关联 Issue，说明改动范围、验证命令和结果。涉及 Nexent 或 Neo4j 时，区分离线测试与实际服务验证。
 
-1. 参考[任务分工](docs/planning/README.md)，在 [Issues](https://github.com/Trank-DTK/EvoGraph-Agent/issues) 认领任务。跨模块修改先核对[接口约定](docs/planning/interfaces.md)。
-2. 从最新的 `main` 创建分支，例如 `feat/graph-query`、`fix/evidence-id` 或 `docs/quickstart`。
-3. 提交 Pull Request 时关联 Issue，说明改动范围、复跑命令和结果。涉及外部服务时，注明哪些步骤使用模拟数据，哪些经过平台实测。
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m unittest tests.test_ict_marine tests.test_evidence tests.test_skill_showcase tests.test_local_workbench
+```
 
-**数据与凭据**　按 [.env.example](.env.example) 在本机配置密钥。请勿提交 `.env`、原始对话日志或未授权资料。[船舶文档](data/documents/)仅供团队联调，公开分发前须逐份核对授权及外链图片的使用范围。
+**资料与凭据**　按 [.env.example](.env.example) 在本机配置服务。请勿提交密钥、原始对话日志或未授权材料。仓库中的[船舶文档](data/documents/)仅供团队联调，公开分发前须逐份核对授权和外链图片的使用范围。
