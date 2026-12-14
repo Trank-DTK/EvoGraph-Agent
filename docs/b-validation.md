@@ -33,7 +33,30 @@ git archive --format=zip --output=EvoGraph-samples.zip HEAD examples/public exam
 
 以 D4 单条事实为单位，字段名和值均正确才计入保留数。方向和证据另由 exact 检查。完整流程排除五个反例。31 次 evaluate 调用的中位耗时为 0.0812 ms，只含离线评估，未计入建包、模型生成或审核。一次构造实验不能外推总体准确率、节省工时或线上成功率。规则节点仅供设计比较。
 
-### 接入 A 组实机记录
+### A 组实机提案记录
+
+2026 年 12 月 15 日在 Windows 集成机上直连 DeepSeek，使用 deepseek-flash 对同一条模拟 D4 事实执行 5 次独立会话。每次先抽取提案，再带初稿回看同一原表并返回完整定稿。仅传入 D4 表头、单元格、脚注和由资料包生成的证据编号。提示提供关系词表、类型词表与字段命名规则。采集程序不读取评测真值。模型温度为 0，关闭思考和自动重试。
+
+|试验|初稿完成 ms|定稿累计 ms|初稿及定稿条件保留|实际修订|
+|---|---:|---:|---:|---:|
+|d4-7ed3863fe7d7|2617.0799|3200.839|3/3|0|
+|d4-e1f59a87224d|640.3807|1175.7285|3/3|0|
+|d4-cf3e264238d5|703.296|1387.1644|3/3|0|
+|d4-360558277be9|523.862|1125.4124|3/3|0|
+|d4-ec12e893ec94|525.5886|1123.199|3/3|0|
+
+5 次初稿与定稿均完全匹配，方向、端点类型、条件和证据编号均一致。末稿共保留 15/15 个条件，5 次复核没有产生内容变化。首次发起请求前到收到第二次完整响应的中位耗时为 1175.7285 ms。该时间含网络、模型生成和两轮之间的处理，不含建包、人工审批或发布。直连实验没有经过 Nexent 编排、MCP 或 Neo4j，不代表线上全流程耗时。仅重复测量同一条模拟记录，不能推断跨资料准确率或改稿节省量。
+
+[两轮返回与计时](run/d4-calls.json)保存请求配置、输入、原始响应正文、摘要和累计时间。[逐次版本](run/d4-traces.json)用于评分。[汇总](run/b-validation.json)仅新增 device，保留原有离线与公开案例测量。可离线执行以下命令复核。
+
+```powershell
+python -X utf8 -m scripts.b_validation --traces docs/run/d4-traces.json --out build/b-device.json
+python -X utf8 -m unittest tests.test_b_validation tests.test_d4_device
+```
+
+若需另行采集，配置本机 .env 后运行 `python -m scripts.d4_device --run`。此操作会产生 10 次计费请求，结果写入独立 build 子目录。
+
+#### 接入其他真实记录
 
 用 `python -X utf8 -m scripts.b_validation --traces private/d4-traces.json --out build/b-device.json`。提供 JSON 数组，每项为一次真实 D4 试验。
 
