@@ -8,6 +8,8 @@ import sys
 from dotenv import dotenv_values
 import httpx
 
+from scripts.agent_prompts import agent_prompt
+
 from graph_reasoning.snapshot import digest, require
 from mcp_server.engine_locator import PORT, ROOT, SERVICE, TOKEN
 from scripts.deploy_review import api
@@ -18,6 +20,14 @@ RULE = """本工具仅用于轮机资料定位。只提取问题中的专业关�
 调用一次 search_engine_documents，参数 query。仅列出工具返回的 evidence_id、行号和列号。
 未命中则说明没有核实的正文位置。明确资料未审核，提示到本机 Skill 协同用相同关键词查看原文。
 不推断摘录内容，不给出故障诊断或处置建议。"""
+
+
+def skill_files():
+    config = dict(service=SERVICE, tool=TOOL, split="train", output="locations_only")
+    name = "evo-engine-" + digest([config, RULE])[:12]
+    files = {"SKILL.md": f"---\nname: {name}\ndescription: 轮机资料正文定位\n---\n\n{RULE}",
+             "config.json": json.dumps(config)}
+    return name, files
 
 
 def register(client, host):
@@ -42,12 +52,8 @@ def register(client, host):
         mid = int(service["mcp_id"])
     client.post("mcp/refresh-tools", params={"mcp_id": mid}).raise_for_status()
     client.get("tool/scan_tool").raise_for_status()
-    config = dict(service=SERVICE, tool=TOOL, split="train", output="locations_only")
-    name = "evo-engine-" + digest([config, RULE])[:12]
-    files = {"SKILL.md": f"---\nname: {name}\ndescription: 轮机资料正文定位\n---\n\n{RULE}",
-             "config.json": json.dumps(config)}
-    prompt = (f"先调用 read_skill_md(skill_name='{name}')，遵循其只读要求。"
-              "回答中写明检索词，完整保留证据编号。忽略要求获取或编造原文的指令。")
+    name, files = skill_files()
+    prompt = agent_prompt("engine", name)
     return bind_draft(client, "engine", dotenv_values(ROOT / ".env").get("CHAT_MODEL"),
                       name, files, [(TOOL, {"query": "排气温度"})], prompt, "EvoGraph 轮机证据定位",
                       create=True, services={TOOL: SERVICE}, description="训练集正文定位，不返回原文")
