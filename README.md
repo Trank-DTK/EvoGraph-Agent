@@ -140,12 +140,10 @@ python -X utf8 -m evidence build examples/fixture/manifest.json --previous build
 
 ## 参与开发
 
-1. 参考[协作指南](docs/planning/README.md)，在 [Issues](https://github.com/Trank-DTK/EvoGraph-Agent/issues) 认领任务，跨模块修改先核对[接口约定](docs/planning/interfaces.md)。
+1. 在 [Issues](https://github.com/Trank-DTK/EvoGraph-Agent/issues) 认领任务，跨模块修改先核对[接口约定](docs/planning/interfaces.md)。
 2. 从最新的 `main` 创建 `feat/`、`fix/` 或 `docs/` 分支。安装依赖后，可用以下命令检查资料、证据、Skill 和工作台。
 3. 提交 Pull Request 时关联 Issue，说明改动范围、验证命令和结果。涉及 Nexent 或 Neo4j 时，区分离线测试与实际服务验证。
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m unittest tests.test_ict_marine tests.test_evidence tests.test_skill_showcase tests.test_local_workbench
 ```
-
-**资料与凭据**　按 [.env.example](.env.example) 在本机配置服务。请勿提交密钥、原始对话日志或未授权材料。仓库中的[船舶文档](data/documents/)仅供团队联调，公开分发前须逐份核对授权和外链图片的使用范围。
