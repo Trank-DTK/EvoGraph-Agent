@@ -7,7 +7,7 @@ python -X utf8 -m scripts.ict_marine --out build/ict
 python -X utf8 -m unittest tests.test_ict_marine -v
 ~~~
 
-## 90 秒演示
+## 演示
 
 1. 点「演示 · 电池火灾」。Genius Star XI 的两次火灾属于一个调查编号。查看报告第 82 页的事件卡、系固件照片和 PDF 第 84 页的调查结论，说明一条结论如何对应多份证据。
 2. 搜索 DCA24FM035。Flagship 有年鉴和原有调查页两种来源。点「查看先前摘编」，再点「对照年鉴」。同一编号只计一次。搜索 American Mariner 可见同一船名下的两起独立调查。
