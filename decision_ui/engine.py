@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from dotenv import dotenv_values
 
+from evidence.semantic import semantic_from_env
 from evolution.service import Evolution
 from graph_reasoning.query import FITMENT, GraphTools
 from graph_reasoning.retrieval import retrieve
@@ -26,7 +27,7 @@ def source(driver):
     pack = load_scope(raw, "fixture")
     config = skill_config("fixture")
     require(set(FITMENT) <= set(config["relations"]), "unexpected skill scope")
-    graph = GraphTools(store, pack, allowed_relations=FITMENT)
+    graph = GraphTools(store, pack, allowed_relations=FITMENT, semantic=semantic_from_env())
     head = store.facts("fixture")
     require(head and head["digest"] == graph.signature, "stale fixture")
     ontology = Evolution(store, "fixture").ontology()

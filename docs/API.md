@@ -71,7 +71,14 @@
 | `CHAT_API_BASE_URL` | `https://api.deepseek.com` | Python 对话测试 |
 | `CHAT_API_KEY` | 当前服务商提供的 API Key | Python 对话测试 |
 | `CHAT_MODEL` | `deepseek-flash` | Python 对话测试 |
-| `EMBEDDING_*`、`VISION_*` | 各自预留 `API_BASE_URL`、`API_KEY`、`MODEL` | 嵌入与图像服务待接入 |
+| `EMBEDDING_API_BASE_URL`、`EMBEDDING_API_KEY`、`EMBEDDING_MODEL` | 填写 OpenAI 兼容的 `/embeddings` 服务前缀、密钥与模型名 | 证据检索的语义相似度（混合排序）；未填写时仅用关键词 |
+| `VISION_*` | 预留 `API_BASE_URL`、`API_KEY`、`MODEL` | 图像服务待接入 |
+
+### 1.2.1 语义检索（可选）
+
+`search_documents` 与 `search_faultcase` 默认使用 [evidence/tools.py](../evidence/tools.py) 的词项打分。在 `.env` 或进程环境变量中完整填写 `EMBEDDING_API_BASE_URL`、`EMBEDDING_MODEL`（远程服务还需 `EMBEDDING_API_KEY`）后，`evograph-public`、`evograph-fixture` 服务及工作台决策核验会为每条资料计算查询向量与资料向量的余弦相似度，并与词项分按 `词项分 + 100 × 相似度` 合并排序。相似度为负时按 0 计；只有余弦相似度达到 0.35 且词项分为 0 的资料才会被单独召回。`asset_ids`、`roles`、`missing_fields` 等硬性筛选与证据状态判定不变，返回的 `score` 为合并后的排序分数。
+
+嵌入地址只接受 HTTPS，或本机回环地址的 HTTP；密钥可为空。调用超时、接口报错或返回格式异常时自动退回纯词项排序，并在 `warnings` 中追加“语义检索不可用，已退回关键词检索”，不改变检索状态。向量按资料文本缓存在当前进程内，不写入磁盘。离线基线脚本与归档输出默认不启用语义排序，以保持可复现。
 
 ### 1.3 对话调用
 

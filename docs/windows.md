@@ -35,7 +35,7 @@ if (!(Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 | 用途 | 本地变量前缀 | 选型时验证 |
 |---|---|---|
 | 对话与 Agent 工具选择 | `CHAT_` | 能发现并调用工具，能据工具结果回答 |
-| 资料索引与语义查询 | `EMBEDDING_` | 模型标识与向量维度保持一致 |
+| 证据检索语义相似度 | `EMBEDDING_` | 能返回维度一致的向量；未配置时保持关键词检索 |
 | 可选图文识别 | `VISION_` | 能提取可回查的设备型号、版本等字段 |
 
 每组预留 `API_BASE_URL`、`API_KEY` 和 `MODEL` 三个字段，例如 `CHAT_API_BASE_URL`。仅 Python 工具直接调用模型时才需要填写对应组。Nexent 智能体使用的模型在平台中单独配置。自检只确认本地字段是否填写，不发送模型请求。

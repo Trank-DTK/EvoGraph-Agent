@@ -3,6 +3,7 @@ import json
 import re
 
 from .bundle import active, alias_index, checked, norm
+from .semantic import SemanticUnavailable
 
 
 def result(status, data, evidence=(), warnings=(), missing=()):
@@ -40,13 +41,36 @@ def score(query, text):
 
 
 class EvidenceTools:
-    def __init__(self, bundle):
+    def __init__(self, bundle, semantic=None):
         self.bundle = bundle
         self.records = active(bundle)
         self.aliases = alias_index(bundle["aliases"])
+        self.semantic = semantic
 
     def device_code(self, value):
         return self.aliases.get(norm(value), norm(value))
+
+    @staticmethod
+    def _document_text(e):
+        return " ".join([e["excerpt"], e["asset_id"], json.dumps(e["fields"], ensure_ascii=False),
+                         e["locator"].get("caption", ""), e["locator"].get("section", "")])
+
+    def _semantic(self, query, texts, lexical):
+        """Blend lexical ranks with embedding similarity. Failure falls back to lexical."""
+        if self.semantic is None or not query:
+            return lexical, None
+        try:
+            cosines = self.semantic.similarities(query, texts)
+        except SemanticUnavailable:
+            return lexical, "语义检索不可用，已退回关键词检索"
+        ranks = []
+        for base, cosine in zip(lexical, cosines):
+            similarity = max(0.0, cosine)
+            if not base and similarity < self.semantic.min_similarity:
+                ranks.append(0)
+            else:
+                ranks.append(round(base + self.semantic.weight * similarity, 4))
+        return ranks, None
 
     def search_documents(self, question="", asset_ids=None, missing_fields=None,
                          roles=None, limit=8):
@@ -55,8 +79,8 @@ class EvidenceTools:
             raise ValueError("limit 应在 1 至 100 之间")
         if any(x is not None and not isinstance(x, list) for x in (asset_ids, roles, missing_fields)):
             raise ValueError("资料范围、角色和字段应为数组")
-        hits = []
         query = self.device_code(question)
+        candidates = []
         for e in self.records:
             if asset_ids is not None and e["asset_id"] not in asset_ids:
                 continue
@@ -65,11 +89,11 @@ class EvidenceTools:
             f = e["fields"]
             if missing_fields and not any(f.get(k) or k in f.get("conditions", {}) for k in missing_fields):
                 continue
-            text = " ".join([e["excerpt"], e["asset_id"], json.dumps(f, ensure_ascii=False),
-                             e["locator"].get("caption", ""), e["locator"].get("section", "")])
-            rank = score(query, text)
-            if rank:
-                hits.append((rank, e))
+            candidates.append((e, self._document_text(e)))
+        texts = [text for _, text in candidates]
+        lexical = [score(query, text) for text in texts]
+        ranks, warning = self._semantic(query, texts, lexical)
+        hits = [(rank, e) for (e, _), rank in zip(candidates, ranks) if rank]
         hits.sort(key=lambda item: -item[0])
         rows = [e for _, e in hits[:limit]]
         found = {k for e in rows if checked(e) for k in missing_fields or []
@@ -77,7 +101,8 @@ class EvidenceTools:
         missing = set(missing_fields or []) - found
         status = "not_found" if not rows else ("pending" if missing or not any(map(checked, rows)) else "ok")
         return result(status, [{"evidence_id": e["evidence_id"], "score": n}
-                               for n, e in hits[:limit]], rows, missing=missing)
+                               for n, e in hits[:limit]], rows, missing=missing,
+                      warnings=[warning] if warning else [])
 
     def search_faultcase(self, device="", symptom="", aliases=None, model="", revision="", limit=5):
         if type(limit) is not int or not 1 <= limit <= 100:
@@ -85,13 +110,19 @@ class EvidenceTools:
         if aliases is not None and not isinstance(aliases, list):
             raise ValueError("aliases 应为数组")
         targets = {self.device_code(v) for v in [device] + (aliases or []) if norm(v)}
-        hits = []
+        candidates = []
         for e in self.records:
             if e["role"] != "fault":
                 continue
             f = e["fields"]
             same = self.device_code(f["device"]) in targets
-            similarity = score(symptom, f["symptom"]) if symptom else 0
+            lexical = score(symptom, f["symptom"]) if symptom else 0
+            candidates.append((e, f, same, lexical))
+        texts = [f["symptom"] for _, f, _, _ in candidates]
+        lexical = [value for _, _, _, value in candidates]
+        similarities, warning = self._semantic(symptom, texts, lexical)
+        hits = []
+        for (e, f, same, _), similarity in zip(candidates, similarities):
             if not same and not similarity:
                 continue
             common = (["device"] if same else []) + (["symptom"] if similarity else [])
@@ -109,8 +140,10 @@ class EvidenceTools:
         hits.sort(key=lambda h: -h[0])
         rows = [h[2] for h in hits[:limit]]
         status = "ok" if any(map(checked, rows)) else ("pending" if rows else "not_found")
-        return result(status, [h[1] for h in hits[:limit]], rows,
-                      ["历史记录仅用于召回，不能证明本次适配"] if rows else [])
+        warnings = ["历史记录仅用于召回，不能证明本次适配"] if rows else []
+        if warning:
+            warnings.append(warning)
+        return result(status, [h[1] for h in hits[:limit]], rows, warnings)
 
     def check_standard(self, object_type="", version="", item="", facts=None, standard_id=""):
         """Check a selected edition only. A scope difference is not a failed requirement."""

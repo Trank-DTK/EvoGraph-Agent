@@ -64,14 +64,14 @@ def _plate_gap(tools, code):
 class GraphTools:
     """Construct server-side with an authorized whole snapshot and relation allowlist."""
 
-    def __init__(self, store, bundle, *, allowed_relations=None):
+    def __init__(self, store, bundle, *, allowed_relations=None, semantic=None):
         bundle = deepcopy(bundle)
         clean = prepare(bundle)
         self.store = store
         self.dataset = clean["dataset"]
         self.signature = digest(clean)
         self.allowed = _allowed(allowed_relations, RELATIONS)
-        self.tools = EvidenceTools(bundle)
+        self.tools = EvidenceTools(bundle, semantic=semantic)
         self.entities = {e["entity_id"]: e for e in clean["entities"]}
         self.claims = {r["relation_id"]: r for r in clean["relations"]}
         self.evidence = {e["evidence_id"]: e for e in clean["evidence"]}

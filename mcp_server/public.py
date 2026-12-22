@@ -15,6 +15,7 @@ from pydantic import Field, StrictInt
 from starlette.middleware import Middleware
 import uvicorn
 
+from evidence.semantic import semantic_from_env
 from evidence.tools import EvidenceTools
 from .server import BearerAuth, ROOT
 from .domains import load_scope, PORT
@@ -57,16 +58,16 @@ class Audit(ToolMiddleware):
                 stream.write(json.dumps(event) + "\n")
 
 
-def create_public(path, token, audit):
-    return create_scope(path, token, audit, "public")
+def create_public(path, token, audit, *, semantic=None):
+    return create_scope(path, token, audit, "public", semantic=semantic)
 
 
-def create_scope(path, token, audit, domain):
+def create_scope(path, token, audit, domain, *, semantic=None):
     if not token or len(token) < 32:
         raise ValueError("Set a separate MCP token in .env")
     raw = path.read_bytes()
     bundle = load_scope(raw, domain)
-    tools = EvidenceTools(bundle)
+    tools = EvidenceTools(bundle, semantic=semantic)
     audit.parent.mkdir(exist_ok=True, parents=True)
     mcp = FastMCP("evograph-" + domain, mask_error_details=True,
                   middleware=[Audit(audit, sha256(raw).hexdigest())])
@@ -75,7 +76,7 @@ def create_scope(path, token, audit, domain):
     def search_documents(question: str = "", asset_ids: list[str] | None = None,
                          missing_fields: list[str] | None = None, roles: list[Role] | None = None,
                          limit: Limit = 8) -> dict:
-        """检索本域资料。按 question 关键词、asset_ids、待查字段和角色筛选，返回证据和位置。"""
+        """检索本域资料。按 question 关键词（配置嵌入模型时叠加语义相似度）、asset_ids、待查字段和角色筛选，返回证据和位置。"""
         return tools.search_documents(question, asset_ids, missing_fields, roles, limit)
 
     @mcp.tool(annotations=READ)
@@ -106,5 +107,5 @@ if __name__ == "__main__":
         raise ValueError("Use distinct credentials for separate datasets")
     domain = args.domain
     app = create_scope(ROOT / f"docs/run/{domain}.json", env.get(f"MCP_{domain.upper()}_TOKEN"),
-                       ROOT / f"logs/{domain}.jsonl", domain)
+                       ROOT / f"logs/{domain}.jsonl", domain, semantic=semantic_from_env())
     uvicorn.run(app, host=args.host, port=PORT[domain], access_log=False)
