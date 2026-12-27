@@ -295,18 +295,8 @@ function downloadThread(thread,render){
         add(item,"small",[r.source_uri,JSON.stringify(r.locator)].filter(Boolean).join(" · "));
       }
     }
-    const figures=(t.illustrations?.sections||[]).flatMap(g=>g.images||[]);
-    if(figures.length){
-      const refs=add(part,"details");add(refs,"summary","外部参考图 · "+figures.length+"（未经图谱核验）");
-      const list=add(refs,"ol");
-      for(const img of figures){
-        const item=add(list,"li");
-        add(item,"b",img.title||"外部参考图");
-        add(item,"small","来源："+(img.source||img.image||""));
-      }
-    }
   }
-  add(doc.body,"footer","本文件含对话及已发送的附件文字，不含原始附件；外部参考图仅保留说明与来源链接。分享前请检查内容。");
+  add(doc.body,"footer","本文件含对话及已发送的附件文字，不含原始附件和临时配图。分享前请检查内容。");
   // Keep the offline stylesheet out of the workbench's strict style policy.
   const html=doc.documentElement.outerHTML.replace("</head>",style+"</head>");
   const data=new Blob(["<!doctype html>\n",html],{type:"text/html;charset=utf-8"});

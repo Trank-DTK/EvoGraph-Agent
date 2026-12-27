@@ -30,7 +30,6 @@ class Preferences(BaseModel):
     email: str = Field(default="", max_length=200)
     password: SecretStr = Field(default=SecretStr(""), max_length=512)
     memory: str = Field(default="", max_length=1200)
-    illustrations: bool = False
 
 
 @dataclass(frozen=True)
@@ -130,13 +129,12 @@ class Accounts:
     def profile(self, user):
         with self.connect() as conn:
             blob = conn.execute("SELECT profile FROM users WHERE uid=?", (user.uid,)).fetchone()[0]
-        return user.read("profile", blob) if blob else {"memory": "", "email": "", "password": "",
-                                                       "illustrations": False}
+        return user.read("profile", blob) if blob else {"memory": "", "email": "", "password": ""}
 
     def public(self, user):
         p = self.profile(user)
         return dict(uid=user.uid, username=user.name, memory=p["memory"], email=p["email"],
-                    connected=bool(p["password"]), illustrations=bool(p.get("illustrations")))
+                    connected=bool(p["password"]))
 
     def mount(self, app):
         @app.post("/api/auth/{action}")
@@ -171,7 +169,6 @@ class Accounts:
             elif data.action == "remove":
                 prefs.update(email="", password="")
             prefs["memory"] = data.memory.strip()
-            prefs["illustrations"] = data.illustrations
             with self.connect() as conn:
                 conn.execute("UPDATE users SET profile=? WHERE uid=?", (user.seal("profile", prefs), user.uid))
             return self.public(user)

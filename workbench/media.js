@@ -2,7 +2,7 @@
 // Uses desk.js for same-origin API requests, streams and the evidence dialog.
 (() => {
   const items = [];
-  let busy = false, recorder, timer;
+  let busy = false, recorder, timer, searchId = 0;
   const categories = {
     vision: ["png","jpg","jpeg","webp"], asr:["mp3","wav","ogg","weba","m4a"],
     video:["mp4","webm","mov"], docs:["pdf","md","docx"]
@@ -80,7 +80,6 @@
     $("email").value=profile.email;
     $("password").value="";
     $("memory").value=profile.memory;
-    $("illustrations").checked=Boolean(profile.illustrations);
     $("profileError").textContent="";
     $("settings").showModal();
   }
@@ -96,7 +95,7 @@
     $("saveProfile").disabled=$("unbind").disabled=true;
     $("profileError").textContent="";
     try{
-      const data=await api("account",{action,email:action==="bind"?email:"",password:action==="bind"?password:"",memory:$("memory").value,illustrations:$("illustrations").checked});
+      const data=await api("account",{action,email:action==="bind"?email:"",password:action==="bind"?password:"",memory:$("memory").value});
       const changed=data.email!==profile.email;
       showProfile(data);
       if(changed&&!busy){fresh(!current);$("answerModel").value=data.connected?"nexent":$("answerModel").options[1]?.value||"nexent";modeHint();}
@@ -158,7 +157,7 @@
 
   async function initialize(){
     const [account,config]=await Promise.all([api("account"),api("providers")]);
-    const {models,local_voice}=config;
+    const {models,local_voice,tavily}=config;
     showProfile(account);
     for(const key of ["CHAT","ALT_CHAT","ASR","VIDEO","VISION"]){
       if(!models[key])continue;
@@ -166,6 +165,7 @@
       $(select).add(new Option((chat?"直连 · ":"模型 · ")+models[key],chat?key:select));
     }
     $("modelState").textContent=local_voice?"中文语音已就绪":"缺少本地语音包";
+    if(!tavily)$("imageSource").querySelector('[value="tavily"]').textContent+="（需密钥）";
     if(!account.connected&&$("answerModel").options.length>1)$("answerModel").selectedIndex=1;
     $("answerModel").add(new Option("本机分流","local"));
     modeHint();inspect(null);await listThreads();
@@ -304,15 +304,42 @@
   window.addEventListener("pagehide",()=>stop(true));
   all("[data-tab]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.tab!=="ask")stop(true);}));
 
+  function resetWeb(){
+    searchId++;
+    $("onlinePictures").replaceChildren();
+    $("lookup").disabled=false;$("netMessage").textContent="";
+  }
+  $("imageSource").onchange=()=>{
+    resetWeb();
+    const v=$("imageSource").value;
+    $("searchPanel").hidden=!v;
+    $("imageTerm").value="";
+    $("imageTerm").placeholder=v==="page"?"https://… 公开网页":"例如 ship engine room";
+    $("netNote").textContent=v==="tavily"?"需配置 TAVILY_API_KEY，可能计费。":
+      v==="page"?"仅支持有权访问的公开 HTTPS 网页，不运行网页脚本。":"仅查询 Wikimedia Commons。";
+  };
+  $("imageTerm").oninput=resetWeb;
+  $("lookup").onclick=async()=>{
+    const source=$("imageSource").value,term=$("imageTerm").value.trim();
+    if(!term){$("netMessage").textContent="请填写检索内容。";return;}
+    resetWeb();
+    const id=searchId;
+    $("netMessage").textContent="正在查找公开配图…";$("lookup").disabled=true;
+    try{
+      const v=await api("illustrations",{source,term,consent:true});
+      if(id!==searchId)return;
+      if(!v.images.length)throw Error("未找到可展示图片。请更换关键词，或检查网站访问与代理设置。");
+      const gallery=make("div","","gallery");
+      for(const img of v.images)preview(gallery,img.preview,img.title,img.source);
+      $("onlinePictures").append(make("h3","外部配图 · "+term),make("p","仅供参考，未经图谱核验。点击标题查看来源，使用前核实许可。"),gallery);
+      $("netMessage").textContent="已找到 "+v.images.length+" 张参考图。";
+      $("onlinePictures").scrollIntoView({block:"nearest"});
+    }catch(e){if(id===searchId)$("netMessage").textContent=e.message;}
+    finally{if(id===searchId)$("lookup").disabled=false;}
+  };
   // Render a safe subset of Markdown as DOM nodes. Model HTML is never executed.
-  // Every heading starts a .answerSection; the server groups illustrations by that index.
   function renderAnswer(text,answer,evidence=[],onEvidence){
     answer.replaceChildren();
-    let section=null,index=-1;
-    function newSection(){
-      index++;section=make("div","","answerSection");
-      section.dataset.section=String(index);answer.append(section);
-    }
     const refs=new Map((evidence||[]).map(e=>[e.evidence_id,e]));
     const textInto=(node,s)=>{
       for(const part of String(s).split(/(ev-[a-f0-9]{24})/)){
@@ -359,14 +386,12 @@
       const line=lines[i].trim();
       if(!line)continue;
       if(line.startsWith("```")||line.startsWith("~~~")){
-        if(!section)newSection();
         const fence=line.slice(0,3),body=[];
         for(i++;i<lines.length&&!lines[i].trim().startsWith(fence);i++)body.push(lines[i]);
         const pre=make("pre",""),code=make("code","");
-        code.textContent=body.join("\n");pre.append(code);section.append(pre);continue;
+        code.textContent=body.join("\n");pre.append(code);answer.append(pre);continue;
       }
       if(line.startsWith("|") && /^\|[ |:\-]+$/.test(lines[i+1]?.trim()||"")){
-        if(!section)newSection();
         const box=make("div","","answerTable"),table=make("table","");
         let header=true;
         while(i<lines.length && lines[i].trim().startsWith("|")){
@@ -376,60 +401,20 @@
           i+=header?2:1;
           header=false;
         }
-        box.append(table);section.append(box);i--;continue;
+        box.append(table);answer.append(box);i--;continue;
       }
       if(line.startsWith(">")){
-        if(!section)newSection();
         const quote=[];
         while(i<lines.length&&lines[i].trim().startsWith(">")){
           quote.push(lines[i].trim().replace(/^>\s?/,""));i++;
         }
         const block=make("blockquote","");
-        inline(block,quote.join("\n"));section.append(block);i--;continue;
+        inline(block,quote.join("\n"));answer.append(block);i--;continue;
       }
       const heading=/^#{1,5} /.test(line);
-      if(heading)newSection();
-      else if(!section)newSection();
       const body=make(heading?"h3":"div","");
       inline(body,line.replace(/^#{1,5} /,"").replace(/^[-*] /,"• "));
-      section.append(body);
-    }
-  }
-  function illustrationFigure(item){
-    const fig=make("figure","","illustration");
-    const img=new Image();
-    img.alt=item.title||"外部参考图";
-    if(item.preview)img.src=item.preview;
-    const open=make("button","");
-    open.type="button";open.append(img);
-    open.onclick=()=>{
-      if(!item.preview)return;
-      $("detailTitle").textContent="外部参考图";
-      $("excerpt").replaceChildren(img.cloneNode(),make("p",item.title||""));
-      $("detail").showModal();
-    };
-    const unavailable=()=>open.replaceChildren(make("span","图片暂不可用，可点击来源链接查看。","imgFallback"));
-    img.onerror=unavailable;
-    if(!item.preview)unavailable();
-    const caption=make("figcaption","");
-    if(/^https:\/\//i.test(item.source||"")){
-      const link=make("a",(item.title||"查看来源")+" ↗");
-      link.href=item.source;link.target="_blank";link.rel="noopener noreferrer";
-      caption.append(link);
-    }else caption.textContent=item.title||"查看来源";
-    caption.append(make("small","外部参考图 · 未核验"));
-    fig.append(open,caption);return fig;
-  }
-  function renderIllustrations(agent,data){
-    const box=agent?.querySelector(".answerBody");
-    if(!box||!data?.sections?.length)return;
-    for(const group of data.sections){
-      const target=box.querySelector('.answerSection[data-section="'+group.index+'"]')||box.lastElementChild;
-      if(!target)continue;
-      const wrap=make("div","","sectionIllustrations");
-      wrap.append(make("div","外部参考图 · 未经图谱核验","illustrationLabel"));
-      for(const item of group.images||[])wrap.append(illustrationFigure(item));
-      target.append(wrap);
+      answer.append(body);
     }
   }
   function inspect(turn,index=-1){
@@ -476,7 +461,6 @@
     }
     attachments.forEach((it,n)=>it.previews.forEach((url,j)=>preview(gallery,url,"附件 "+(n+1)+" · 图 "+(j+1))));
     agent.append(head,answer,gallery);
-    renderIllustrations(agent,turn.illustrations);
     if(turn.invalid_answer){
       const retry=make("button","重新编辑问题","plain");
       retry.onclick=()=>{
@@ -494,16 +478,6 @@
       agent.append(retry);
     }
     $("messages").append(agent);
-    return agent;
-  }
-  async function illustrateTurn(id,seq,turn,node){
-    const version=epoch;
-    try{
-      const data=await api("threads/"+id+"/illustrations",{seq});
-      if(version!==epoch||current?.id!==id)return;
-      turn.illustrations=data.illustrations;
-      if(node?.isConnected)renderIllustrations(node,data.illustrations);
-    }catch(e){/* 配图是补充内容，失败或超时不影响已显示的文字回答。 */}
   }
   function drawThreads(){
     $("threads").replaceChildren();
@@ -533,6 +507,7 @@
     $("messages").replaceChildren();$("welcome").hidden=false;
     $("threadTitle").textContent="新对话";$("error").textContent="";
     if(!keepDraft)resetDraft();
+    $("imageSource").value="";$("imageSource").onchange();
     inspect(null);drawThreads();tab("runPanel");
     if($("ask").hidden)navigate("ask");
     document.body.classList.remove("showThreads");
@@ -605,9 +580,8 @@
       current={id:v.id,scope:scope(),revision:v.revision,title:current?.title||question.slice(0,48),
                turns:[...(current?.turns||[]).slice(-7),v.turn]};
       $("threadTitle").textContent=current.title;
-      const node=reply(v.turn,v.revision-1,items);
+      reply(v.turn,v.revision-1,items);
       inspect(v.turn,v.revision-1);resetDraft();scroll();
-      if(profile?.illustrations)illustrateTurn(v.id,v.revision,v.turn,node);
       listThreads().catch(()=>note("回答已保存，刷新后可查看历史。"));
     }catch(err){
       user.remove();pending.remove();clearLive();$("welcome").hidden=Boolean(current);
