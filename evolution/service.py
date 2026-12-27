@@ -78,6 +78,9 @@ class Evolution:
                    properties(p)['receipt'] AS receipt
         """, scope=self.scope, pid=pid).single()
         require(row is not None, "Proposal not found in this dataset")
+        return self._verified(pid, row)
+
+    def _verified(self, pid, row):
         doc = json.loads(row["doc"])
         data = doc["data"]
         unsigned = {k: v for k, v in data.items() if k != "proposal_id"}
@@ -88,12 +91,42 @@ class Evolution:
             signed = {k: v for k, v in review.items() if k != "review_record_id"}
             require(review["proposal_id"] == pid and review["review_record_id"] == digest(signed),
                     "Review changed")
+        receipt = json.loads(row["receipt"]) if row["receipt"] else None
+        expected = "pending"
+        if review:
+            expected = {"approve": "approved", "reject": "rejected"}.get(review["decision"])
+        if receipt is not None:
+            require(expected == "approved" and receipt["proposal_id"] == pid
+                    and receipt["review_record_id"] == review["review_record_id"]
+                    and receipt["publisher"] != review["reviewer"], "Invalid publication receipt")
+            expected = "applied"
+        require(expected and row["state"] == expected, "Inconsistent proposal state")
         return dict(state=row["state"], data=data, evidence=doc["evidence"], review=review,
-                    receipt=json.loads(row["receipt"]) if row["receipt"] else None)
+                    receipt=receipt)
 
     def proposal(self, proposal_id):
         with self.store.driver.session(database=self.store.database) as session:
             return session.execute_read(self._proposal, proposal_id)
+
+    def proposals(self):
+        """Return this domain's history, including proposals from non-UI clients."""
+        def read(tx):
+            state = tx.run("""
+                MATCH (d:EvoDomain {scope:$scope})
+                RETURN coalesce(properties(d)['ontology'], 'v0') AS version
+            """, scope=self.scope).single(strict=True)
+            rows = tx.run("""
+                MATCH (:EvoDomain {scope:$scope})-[:EVO_PROPOSED]->(p:EvoProposal)
+                OPTIONAL MATCH (p)-[:EVO_DECISION]->(r:EvoReview)
+                RETURN p.key AS pid, p.document AS doc, p.state AS state, r.document AS review,
+                       properties(p)['receipt'] AS receipt, toString(p.created_at) AS created,
+                       properties(p)['creator'] AS creator, properties(p)['title'] AS title
+                ORDER BY p.created_at DESC, p.key
+            """, scope=self.scope)
+            return state["version"], [dict(self._verified(r["pid"], r), created=r["created"],
+                                           creator=r["creator"], title=r["title"]) for r in rows]
+        with self.store.driver.session(database=self.store.database) as session:
+            return session.execute_read(read)
 
     def _current_draft(self, tx, version, assets, comparison=None):
         snapshot = self.store._read_tx(tx, self.dataset, inspect=True)
@@ -143,22 +176,34 @@ class Evolution:
                 "Expected an ontology version such as v1")
         return sorted(set(asset_ids))
 
-    def _propose(self, asset_ids, base_version, comparison=None):
+    def submit(self, asset_ids, base_version, *, snapshot_version, title):
+        """Local operator submission. The graph supplies all facts and evidence."""
+        require(text(self.actor) and text(title), "Missing submission details")
+        return self._propose(asset_ids, base_version, snapshot_version=snapshot_version, title=title)
+
+    def _propose(self, asset_ids, base_version, comparison=None, *, snapshot_version=None, title=None):
         self._authorize("proposer")
         assets = self._assets(asset_ids, base_version)
 
         def propose(tx, state):
             require(state["ontology"] == base_version, "Stale ontology base")
+            if snapshot_version is not None:
+                require(state["head"] == snapshot_version, "Stale snapshot")
             response = self._current_draft(tx, base_version, assets, comparison)
             pid = response["data"]["proposal_id"]
+            if pid and title:
+                supported = {e["asset_id"] for e in response["evidence"]}
+                require(set(assets) <= supported, "Stale selection")
             if pid:
                 saved = tx.run("""
                     MATCH (d:EvoDomain {scope:$scope})
                     MERGE (p:EvoProposal {key:$pid})
-                    ON CREATE SET p.document=$doc, p.state='pending', p.created_at=datetime()
+                    ON CREATE SET p.document=$doc, p.state='pending', p.created_at=datetime(),
+                                  p.creator=$creator, p.title=$title
                     MERGE (d)-[:EVO_PROPOSED]->(p)
                     RETURN p.state AS state
-                """, scope=self.scope, pid=pid, doc=encode(response)).single(strict=True)
+                """, scope=self.scope, pid=pid, doc=encode(response), title=title,
+                    creator=self.actor if title else None).single(strict=True)
                 response["data"]["state"] = saved["state"]
             return response
         return self._write(propose)
@@ -181,6 +226,10 @@ class Evolution:
                         == (self.actor, decision, reason), "Review is immutable")
                 return previous
             require(not self._stale(state, entry["data"]), "Stale proposal")
+            data = entry["data"]
+            inputs = data["comparison"]["inputs"] if "comparison" in data else None
+            fresh = self._current_draft(tx, data["base_version"], data["asset_ids"], inputs)
+            require(fresh["data"]["proposal_id"] == proposal_id, "Stale proposal")
             review = dict(proposal_id=proposal_id, reviewer=self.actor, reason=reason,
                           decision=decision, reviewed_at=_time())
             review["review_record_id"] = digest(review)

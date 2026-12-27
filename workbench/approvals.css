@@ -1,0 +1,58 @@
+#review .heading,.approvalActions,.apHead,.apMeta,#apFilters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.apMeta,.apHead{justify-content:space-between}
+.apMeta,.apMuted,#proposal small,.apHelp{color:var(--text);font-size:13px}
+.apMeta{margin-bottom:16px}
+.apNotice:not(:empty){padding:10px 15px;color:var(--teal);background:var(--mint);border-radius:8px;margin-bottom:14px}
+.apGrid{display:grid;grid-template-columns:minmax(310px,36%) minmax(0,1fr);align-items:start;gap:18px}
+#apFilters{padding:16px 16px 10px;gap:6px}
+#apFilters button{padding:5px 10px;color:var(--text);border-radius:6px;font-size:13px}
+#apFilters button[aria-pressed=true]{background:var(--nav);color:white}
+#apSearch{margin:4px 16px 16px;width:calc(100% - 32px);background:var(--fog)}
+#apList{max-height:64vh;overflow:auto}
+#apList button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;text-align:left;gap:7px;width:100%;border-top:1px solid var(--line);border-left:3px solid transparent;padding:16px}
+#apList button:hover{background:var(--fog)}
+#apList button[aria-pressed=true]{background:#edf9f7;border-left-color:var(--teal)}
+#apList button span:first-child{font-weight:600;overflow-wrap:anywhere}
+#apList small{grid-column:1/-1}
+.apBadge{display:inline-block;color:var(--text);font-size:12px;background:#eef2f5;border-radius:5px;padding:2px 9px;white-space:nowrap}
+.apBadge.pending{color:#855203;background:#fff3d5}
+.apBadge.approved{color:#175999;background:#e9f3ff}
+.apBadge.applied{color:#006860;background:#d3f3ec}
+.apBadge.rejected,#apError{color:#a93027}
+.apBadge.rejected{background:#fce9e7}
+#apDetail{overflow-wrap:anywhere;scroll-margin-top:70px}
+#apDetail h2{font-size:18px;min-width:0;display:block}
+#apDetail h3{margin:20px 0 8px;font-size:15px}
+#apDetail small{display:block;font-size:12px}
+.apHead{margin-bottom:7px}
+.apFact{background:var(--fog);padding:10px 13px;margin:7px 0;border-radius:7px}
+.apFact span{color:var(--teal)}
+#apDetail details,.apHelp{margin-top:14px}
+#apDetail summary,.apHelp summary{cursor:pointer;color:var(--teal)}
+.apSources>div{margin-top:10px;border-left:2px solid var(--line);padding-left:14px}
+.apSources p{margin:4px 0}
+#apDetail pre{white-space:pre-wrap;max-height:320px;overflow:auto;word-break:break-word}
+.apTrail{list-style:none;padding:0 0 0 5px}
+.apTrail li{position:relative;border-left:1px solid var(--line);padding:0 0 14px 18px}
+.apTrail li:last-child{padding-bottom:0;border-color:transparent}
+.apTrail li:before{content:"";position:absolute;left:-5px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--teal)}
+#apAction:not(:empty){margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+#apAction:has(>p:only-child:empty){display:none}
+#apReview textarea{margin:8px 0;min-height:80px}
+#apCreate input[name=title]{display:block;margin-top:6px;width:100%}
+#apCreate .apChoice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:12px;border-radius:8px;margin:12px 0;cursor:pointer}
+.apChoice:has(:checked){background:#f2fbfa;border-color:var(--teal)!important}
+.apChoice input{accent-color:var(--teal)}
+.apChoice>span{flex:1;min-width:0}
+#apError:not(:empty){margin:10px 0}
+.apEmpty{padding:48px 0;text-align:center}
+.apEmpty h2{justify-content:center}
+#review button:disabled{cursor:default}
+@media(max-width:900px){
+  .apGrid{grid-template-columns:minmax(0,1fr);gap:0}
+  #apList{max-height:255px}
+  #apDetail{scroll-margin-top:56px}
+  #review .heading h1{font-size:19px}
+  #review .approvalActions{gap:7px}
+  #review .approvalActions button{padding:7px 10px}
+}

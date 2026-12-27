@@ -27,7 +27,7 @@ from scripts import ict_marine, skill_showcase
 from scripts.check_handoff import decision, receipts
 from scripts.trial_operator import operate
 
-from . import conversations
+from . import approvals, conversations
 from .accounts import Accounts
 from .network import network
 from .bridge import Ask, NexentResponseError, ask
@@ -138,7 +138,7 @@ def stream(work, error):
     return StreamingResponse(generate(), media_type="application/x-ndjson")
 
 
-def proposal(review=None):
+def proposal(review=None, *, actor=None):
     _, trials, pid = receipts()
     edge, = trials[1]["result"]["paths"]
     expected = edge[-1]
@@ -154,7 +154,7 @@ def proposal(review=None):
         if review:
             if review.proposal != pid or current["state"] != "pending":
                 raise HTTPException(409, "原提案或审核状态已变化，请刷新。")
-            operate(store, pid, review.decision, getuser(), review.reason.strip())
+            operate(store, pid, review.decision, actor or getuser(), review.reason.strip())
             current = operate(store, pid, "show", getuser())
             decision(current, ontology, expected["relation_id"])
         return dict(id=pid, state=current["state"], base=data["base_version"],
@@ -175,7 +175,16 @@ def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, review_t
     private = ROOT / "private" if db.parent == ROOT / "build" else db.parent
     store = Accounts(private / (db.stem + "-users.sqlite"))
     store.mount(app)
+    approvals.mount(app, store)
     conversations.mount(app, store, stream)
+
+    @app.get("/approvals.js")
+    def approval_script():
+        return FileResponse(HERE / "approvals.js", media_type="text/javascript")
+
+    @app.get("/approvals.css")
+    def approval_styles():
+        return FileResponse(HERE / "approvals.css", media_type="text/css")
 
     @app.get("/login")
     def login():
@@ -325,10 +334,10 @@ def create_app(db=ROOT / "build/decision-ui.sqlite", connect=reader, *, review_t
         return dict(proposal(), enabled=bool(review_token))
 
     @app.post("/api/proposal")
-    def decide(body: Review):
+    def decide(body: Review, request: Request):
         if not review_token or not secrets.compare_digest(review_token.encode(), body.token.get_secret_value().encode()):
             raise HTTPException(403, "未开启审核或口令无效。")
-        return proposal(body)
+        return proposal(body, actor=request.state.actor.name)
 
     mount(app, HERE, stream)
     return app

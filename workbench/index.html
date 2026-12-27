@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/chat.css">
 <link rel="stylesheet" href="/workspace.css"><script defer src="/workspace.js"></script>
 <link rel="stylesheet" href="/network.css"><script defer src="/network.js"></script>
+<link rel="stylesheet" href="/approvals.css"><script defer src="/approvals.js"></script>
 </head>
 <body>
 <aside id="sidebar">
@@ -23,7 +24,7 @@
     <button data-tab="networkView" data-icon="graph">知识图谱</button>
     <button data-tab="marine" data-icon="book">海事资料库</button>
     <button data-tab="engineLibrary" data-icon="search">轮机资料库</button>
-    <button data-tab="review" data-icon="check">知识演化与审批</button>
+    <button data-tab="review" data-icon="check">知识审批中心</button>
     <button data-tab="skills" data-icon="skill">Skill 协同</button>
   </nav>
   <div id="recents"><div class="line"><span>历史对话</span><button id="addThread" title="新建对话">＋</button><button id="hideThreads" aria-label="关闭历史对话">×</button></div><div id="threads"></div></div>
@@ -208,7 +209,13 @@
     </div>
   </div>
 </section>
-<section id="review" hidden><div class="heading"><h1>知识演化与审批</h1><button class="plain" id="refresh">刷新状态</button></div><div id="proposal"></div></section>
+<section id="review" hidden>
+  <div class="heading"><h1>知识审批中心</h1>
+    <div class="approvalActions"><button class="plain" id="refresh">刷新</button>
+      <button class="primary" id="newProposal" disabled>＋ 新建提案</button></div>
+  </div>
+  <div id="proposal"></div>
+</section>
 <section id="skills" hidden>
   <div class="heading">
     <div><small>SKILL WORKSPACE</small><h1>Skill 协同</h1></div>
