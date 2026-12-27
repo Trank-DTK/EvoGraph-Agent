@@ -203,21 +203,55 @@ async function verify(browser){
   await page.click("#mobileThreads");
   await page.locator(".threadRow button").first().click();
   await page.waitForFunction(()=>document.querySelectorAll(".bubble.agent").length===10);
-  await page.fill("#prompt","最后一轮");
+  await page.fill("#prompt","最后一轮流式验证");
   await page.press("#prompt","Enter");
-  await page.waitForFunction(()=>document.querySelectorAll(".agent").length===11);
+  await page.waitForSelector(".streaming .answerBody");
+  await page.waitForFunction(()=>document.querySelector(".streaming .answerBody")?.textContent.includes("第一段流式正文"));
+  assert.equal(await page.locator(".agent").count(),10);
+  assert.match(await page.innerText("#chatTrace"),/直连模型/);
+  assert(!(await page.innerText(".streaming .answerBody")).includes("正在调用"));
+  await page.waitForFunction(()=>document.querySelectorAll(".agent").length===11&&!document.querySelector(".streaming"));
+  const final=page.locator(".agent").last();
+  assert.match(await final.innerText(),/修订后的完整答案/);
+  assert(!(await final.innerText()).includes("第一段流式正文"));
+  assert.equal(await final.locator("table").count(),1);
+  assert.equal(await final.locator("blockquote").count(),1);
   const [download]=await Promise.all([page.waitForEvent("download"),page.click("#exportChat")]);
   const file=process.argv[3];
   await download.saveAs(file);
   const html=require("node:fs").readFileSync(file,"utf8");
   assert(!html.includes(pass)&&!html.includes("_destination")&&!html.includes("eg_desk_session"));
   assert(html.includes("最初附件")&&html.includes("最后一轮"));
+  assert(html.includes("修订后的完整答案")&&html.includes("保留完整证据编号"));
+  assert(!html.includes("第一段流式正文"));
   const offline=await browser.newPage();
   await offline.context().setOffline(true);
   await offline.goto(pathToFileURL(file).href);
   assert.equal(await offline.locator("article").count(),11);
   assert.equal(await offline.locator("table").count(),11);
+  assert.equal(await offline.locator("blockquote").count(),1);
   assert.equal(await offline.locator("script,img").count(),0);
+  await offline.close();
+  await page.evaluate(async()=>{
+    const response=await fetch("/api/account",{method:"POST",
+      headers:{"Content-Type":"application/json","X-EvoGraph":"sandbox"},
+      body:JSON.stringify({action:"bind",email:"browser@example.invalid",password:"local-pass",memory:""})});
+    if(!response.ok)throw Error(await response.text());
+  });
+  await page.reload();
+  await page.waitForSelector("#answerModel option[value=CHAT]",{state:"attached"});
+  await page.selectOption("#answerModel","nexent");
+  await page.selectOption("#domain","fixture");
+  await page.fill("#prompt","证据链接验证");
+  await page.press("#prompt","Enter");
+  await page.waitForFunction(()=>document.querySelectorAll(".agent").length===1);
+  const evidenceLink=page.locator(".agent .evidenceRef");
+  assert.equal(await evidenceLink.count(),1);
+  assert.equal(await page.locator("#refs button").count(),1);
+  await evidenceLink.click();
+  await page.waitForSelector("#detail[open]");
+  assert.match(await page.innerText("#detail"),/历史工单摘录/);
+  await page.click("#close");
   assert.deepEqual(errors,[]);
 }
 

@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from tests import test_decision_ui
 from workbench import bridge
-from workbench.server import create_app
+from workbench.server import create_app, stream
 
 HEADERS = {"X-EvoGraph": "sandbox"}
 Q = "P-07 环境干燥，资料完整，B 能否列入候选？"
@@ -51,6 +51,33 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/tasks", headers={"X-EvoGraph": ""}).status_code, 403)
         self.assertEqual(self.client.post("/api/query", json={"question": Q},
                                           headers={"Origin": "https://elsewhere.invalid"}).status_code, 403)
+
+    def test_stream_emits_before_work_returns(self):
+        import asyncio
+        from threading import Event
+        release = Event()
+
+        def work(emit):
+            emit({"event": "delta", "text": "第一段"})
+            release.wait(5)
+            return {"answer": "完整"}
+
+        async def consume():
+            response = stream(work, "failed")
+            iterator = response.body_iterator
+            try:
+                first = await iterator.__anext__()
+            finally:
+                release.set()
+            rest = [chunk async for chunk in iterator]
+            return first, rest
+
+        first, rest = asyncio.run(consume())
+        rows = [json.loads(chunk.decode() if isinstance(chunk, bytes) else chunk)
+                for chunk in [first, *rest]]
+        self.assertEqual([row["event"] for row in rows], ["delta", "result"])
+        self.assertEqual(rows[0]["text"], "第一段")
+        self.assertEqual(rows[-1]["value"]["answer"], "完整")
 
     def test_read_only_marine_network(self):
         data = self.client.get("/api/marine-network").json()
@@ -136,6 +163,7 @@ class WorkbenchTests(unittest.TestCase):
                  dict(type="tool", tool_name="search_faultcase")]
         delta = dict(type="final_answer", answer_phase="delta", content="目前查到的记录中，")
         complete = dict(type="final_answer", answer_phase="complete", content="")
+        post = dict(type="final_answer", answer_phase="delta", content="不应出现的后续片段")
         factory = httpx.Client
 
         def reply(request):
@@ -148,7 +176,7 @@ class WorkbenchTests(unittest.TestCase):
                 ([complete], "", delta["content"]),
                 ([dict(complete, content="修订正文")], "", "修订正文"),
                 ([dict(complete, content="旧", accepted_answer="最终正文")], "", "最终正文"),
-                ([complete, delta], "", None),
+                ([complete, post], "", None),
                 ([complete, dict(type="error")], "", None),
                 ([], 'data: {"data":', None)):
             with self.subTest(tail=tail, end=end), patch.object(bridge, "agent_id", return_value=7), \
@@ -158,9 +186,12 @@ class WorkbenchTests(unittest.TestCase):
                                   for e in tools + [delta] + tail) + end
                 rows = events(self.client.post("/api/nexent", json=ASK))
                 if expected is None:
-                    self.assertEqual([e["event"] for e in rows], ["tool", "tool", "error"])
-                    self.assertNotIn(delta["content"], str(rows))
+                    kinds = [e["event"] for e in rows]
+                    self.assertEqual(kinds[-1], "error")
+                    self.assertNotIn("result", kinds)
+                    self.assertNotIn(post["content"], str(rows))
                 else:
+                    self.assertEqual(rows[-1]["event"], "result")
                     self.assertEqual(rows[-1]["value"]["answer"], expected)
 
     def test_explicit_compare(self):

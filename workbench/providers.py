@@ -1,5 +1,6 @@
 """User-managed endpoints. Never take a model URL or credentials from an upload."""
 import base64
+import json
 import os
 from urllib.parse import urlsplit
 
@@ -51,12 +52,50 @@ class IncompleteCompletion(ValueError):
         super().__init__("模型输出未完成，" + message)
 
 
-def call(slot, content, *, history=None, config=None):
+def _stream_chat(response, emit):
+    """Read OpenAI-compatible SSE and emit only the visible answer content."""
+    chunks = []
+    finish = None
+    for raw in response.iter_lines():
+        line = raw.strip()
+        if not line or line.startswith(":"):
+            continue
+        if not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            break
+        try:
+            body = json.loads(data)
+        except ValueError:
+            raise ValueError("Invalid stream chunk") from None
+        if not isinstance(body, dict):
+            raise ValueError("Invalid stream chunk")
+        if body.get("error"):
+            raise ValueError("Failed stream")
+        for choice in body.get("choices") or []:
+            delta = choice.get("delta") or {}
+            text = delta.get("content")
+            # Reasoning and tool-argument fields are deliberately ignored.
+            if isinstance(text, str) and text:
+                chunks.append(text)
+                emit({"event": "delta", "text": text})
+            if choice.get("finish_reason"):
+                finish = choice["finish_reason"]
+        if finish:
+            break
+    if finish != "stop":
+        raise IncompleteCompletion(finish)
+    return "".join(chunks)
+
+
+def call(slot, content, *, history=None, config=None, emit=None):
     # The chat handler pins its validated endpoint, model and key for this request.
     if config is None:
         config = profile(slot, settings())
     if config is None:
         raise HTTPException(409, f"请先在本机 .env 配置 {slot}。")
+    emit = emit or (lambda event: None)
     base, model, key = config
     headers = {"Authorization": "Bearer " + key} if key else {}
     with httpx.Client(trust_env=False, timeout=150, headers=headers) as client:
@@ -65,6 +104,24 @@ def call(slot, content, *, history=None, config=None):
                             files={"file": ("voice.wav", content, "audio/wav")})
             r.raise_for_status()
             answer = r.json()["text"]
+        elif slot in ("CHAT", "ALT_CHAT"):
+            payload = {"model": model, "messages": [*(history or []),
+                                                    {"role": "user", "content": content}],
+                       "stream": True}
+            with client.stream("POST", base + "/chat/completions", json=payload) as r:
+                r.raise_for_status()
+                if "application/json" in r.headers.get("content-type", "").lower():
+                    # A few compatible endpoints ignore stream=true and reply once.
+                    r.read()
+                    choice = (r.json().get("choices") or [{}])[0]
+                    reason = choice.get("finish_reason")
+                    if reason != "stop":
+                        raise IncompleteCompletion(reason)
+                    answer = (choice.get("message") or {}).get("content")
+                    if isinstance(answer, str) and answer:
+                        emit({"event": "delta", "text": answer})
+                else:
+                    answer = _stream_chat(r, emit)
         else:
             r = client.post(base + "/chat/completions", json={"model": model,
                             "messages": [*(history or []), {"role": "user", "content": content}],

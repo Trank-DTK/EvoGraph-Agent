@@ -38,7 +38,7 @@ async function request(path, data, checksum) {
   return response;
 }
 const api = async (path, data)=>(await request(path,data)).json();
-async function stream(path,data,trace,checksum) {
+async function stream(path,data,trace,checksum,onEvent) {
   const response = await request(path,data,checksum);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let pending = "", result;
@@ -52,6 +52,7 @@ async function stream(path,data,trace,checksum) {
       const e = JSON.parse(line);
       if(e.event==="error") throw Error(e.message);
       if(e.event==="tool") trace(e);
+      if((e.event==="delta"||e.event==="reset")&&onEvent) onEvent(e);
       if(e.event==="result") result=e.value;
     }
   }

@@ -78,7 +78,8 @@ nav label{margin:10px 13px}
 .inspect{margin-left:auto}
 .inspect:hover,.inspect.selected,#memoryState+button,.inlineLink,#toolsPanel button:hover{color:var(--teal)}
 .agent{margin:0 0 32px}
-.agent h3{font-size:16px;margin:10px 0}
+.streaming{margin:0 0 32px}
+.agent h3,.streaming h3{font-size:16px;margin:10px 0}
 .answerBody>div{margin:6px 0;white-space:pre-wrap}
 .agent .gallery{max-width:560px}
 .working{color:var(--teal);padding:12px 0;animation:breathe 1.5s ease-in-out infinite alternate}

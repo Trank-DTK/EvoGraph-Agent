@@ -201,7 +201,15 @@ class AccountTests(unittest.TestCase):
         factory = httpx.Client
 
         def reply(req):
-            requests.append((req.url.host, req.headers["authorization"], json.loads(req.content)))
+            sent = json.loads(req.content)
+            requests.append((req.url.host, req.headers["authorization"], sent))
+            if sent.get("stream"):
+                body = "".join("data: " + json.dumps(e) + "\n\n" for e in [
+                    {"choices": [{"delta": {"content": req.url.host}, "finish_reason": None}]},
+                    {"choices": [{"delta": {}, "finish_reason": "stop"}]},
+                ])
+                return httpx.Response(200, text=body + "data: [DONE]\n\n",
+                                      headers={"content-type": "text/event-stream"})
             return httpx.Response(200, json={"choices": [
                 {"message": {"content": req.url.host}, "finish_reason": "stop"}]})
 
@@ -217,6 +225,7 @@ class AccountTests(unittest.TestCase):
                 settings.assert_called_once_with()
                 _, auth, sent = requests[-1]
                 self.assertEqual(auth, "Bearer key-a")
+                self.assertTrue(sent["stream"])
                 self.assertEqual(len(sent["messages"]), 3)
                 self.assertIn(CHAT["context"], sent["messages"][0]["content"])
                 saved = self.c.get("/api/threads/" + first["id"]).json()["turns"][-1]
@@ -227,6 +236,130 @@ class AccountTests(unittest.TestCase):
                 self.assertNotIn("key-a", str(saved))
                 self.assertEqual(self.c.post("/api/chat", json=dict(nxt, revision=2)).status_code, 409)
                 self.assertEqual(len(requests), 2)
+
+    def test_chat_streams_direct_content_and_saves_final_once(self):
+        self.register()
+        factory = httpx.Client
+        sent = []
+
+        def reply(request):
+            payload = json.loads(request.content)
+            sent.append(payload)
+            events = [
+                {"choices": [{"delta": {"reasoning_content": "secret-reasoning"}, "finish_reason": None}]},
+                {"choices": [{"delta": {"content": "第一段"}, "finish_reason": None}]},
+                {"choices": [{"delta": {
+                    "content": "第二段",
+                    "tool_calls": [{"function": {"name": "x", "arguments": "secret-args"}}],
+                }, "finish_reason": None}]},
+                {"choices": [{"delta": {}, "finish_reason": "stop"}]},
+            ]
+            body = "".join("data: " + json.dumps(e) + "\n\n" for e in events)
+            return httpx.Response(200, text=body + "data: [DONE]\n\n",
+                                  headers={"content-type": "text/event-stream"})
+
+        with patch.object(httpx, "Client", side_effect=lambda **kw: factory(
+                transport=httpx.MockTransport(reply), **kw)):
+            response = self.c.post("/api/chat", json=dict(slot="CHAT", question="请逐步说明"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(sent[0]["stream"])
+        rows = [json.loads(line) for line in response.iter_lines()]
+        self.assertEqual([e["event"] for e in rows], ["tool", "delta", "delta", "result"])
+        self.assertEqual([e["text"] for e in rows if e["event"] == "delta"], ["第一段", "第二段"])
+        self.assertNotIn("secret-reasoning", response.text)
+        self.assertNotIn("secret-args", response.text)
+        turn = rows[-1]["value"]["turn"]
+        self.assertEqual(turn["answer"], "第一段第二段")
+        self.assertEqual(turn["trace"], [rows[0]])
+        path = "/api/threads/" + rows[-1]["value"]["id"]
+        history = self.c.get(path).json()
+        self.assertEqual(history["turns"], [turn])
+        self.assertEqual(history["revision"], 1)
+
+    def test_chat_streams_nexent_tool_and_revised_final(self):
+        self.register()
+        with patch.object(accounts, "verify_nexent"):
+            self.assertTrue(self.c.post("/api/account", json=BIND).json()["connected"])
+        skill = bridge.package("fixture")[0]
+        factory = httpx.Client
+
+        def reply(request):
+            if not request.url.path.endswith("/agent/run"):
+                return httpx.Response(200, json={})
+            citation = "ev-da0cb0499c086f9f45e476ff"
+            rows = [
+                dict(type="tool", tool_name="read_skill_md", tool_arguments={"skill_name": skill}),
+                dict(type="tool", tool_name="search_faultcase", tool_arguments={"secret": "raw-arg"}),
+                dict(type="final_answer", answer_phase="delta", content="流式第一段"),
+                dict(type="final_answer", answer_phase="delta", content="流式第二段"),
+                dict(type="final_answer", answer_phase="complete", content="",
+                     accepted_answer="修订后的完整答案 " + citation),
+            ]
+            body = "".join("data: " + json.dumps({"data": e}) + "\n\n" for e in rows)
+            return httpx.Response(200, text=body + "data: [DONE]\n\n",
+                                  headers={"content-type": "text/event-stream"})
+
+        with patch.object(bridge, "agent_id", return_value=7), \
+                patch.object(httpx, "Client", side_effect=lambda **kw: factory(
+                    transport=httpx.MockTransport(reply), **kw)):
+            response = self.c.post("/api/chat", json=dict(
+                slot="nexent", domain="fixture", question="请给出较长分析"))
+        self.assertEqual(response.status_code, 200)
+        rows = [json.loads(line) for line in response.iter_lines()]
+        self.assertEqual([e["event"] for e in rows],
+                         ["tool", "tool", "delta", "delta", "result"])
+        self.assertEqual([e["text"] for e in rows if e["event"] == "delta"],
+                         ["流式第一段", "流式第二段"])
+        self.assertNotIn("raw-arg", response.text)
+        turn = rows[-1]["value"]["turn"]
+        self.assertEqual(turn["answer"], "修订后的完整答案 ev-da0cb0499c086f9f45e476ff")
+        self.assertEqual([e["asset_id"] for e in turn["evidence"]], ["D1"])
+        self.assertEqual([e["tool"] for e in turn["trace"]], ["read_skill_md", "search_faultcase"])
+        self.assertTrue(all(e["event"] == "tool" for e in turn["trace"]))
+        path = "/api/threads/" + rows[-1]["value"]["id"]
+        history = self.c.get(path).json()
+        self.assertEqual(history["turns"], [turn])
+        self.assertEqual(history["revision"], 1)
+
+    @patch.object(providers, "call")
+    def test_interrupted_chat_not_saved_or_used_as_context(self, call):
+        self.register()
+        seen = []
+
+        def fail(slot, content, *, history=None, config=None, emit=None):
+            seen.append(history)
+            emit({"event": "delta", "text": "残缺正文"})
+            raise providers.IncompleteCompletion("length")
+
+        def succeed(slot, content, *, history=None, config=None, emit=None):
+            seen.append(history)
+            emit({"event": "delta", "text": "完整"})
+            return "完整"
+
+        call.side_effect = fail
+        failed = self.c.post("/api/chat", json=dict(slot="CHAT", question="需要重试的问题"))
+        rows = [json.loads(line) for line in failed.iter_lines()]
+        self.assertEqual([e["event"] for e in rows], ["tool", "delta", "error"])
+        self.assertIn("未完成", rows[-1]["message"])
+        self.assertEqual(self.c.get("/api/threads").json(), [])
+        self.assertEqual(seen[-1], [])
+
+        call.side_effect = succeed
+        saved = self.send(slot="CHAT", question="需要重试的问题")
+        self.assertEqual(saved["value"]["turn"]["answer"], "完整")
+        self.assertEqual(seen[-1], [])
+        tid = saved["value"]["id"]
+        self.assertEqual(len(self.c.get("/api/threads").json()), 1)
+
+        call.side_effect = fail
+        failed = self.c.post("/api/chat", json=dict(
+            slot="CHAT", question="续问失败", thread=tid, revision=1))
+        rows = [json.loads(line) for line in failed.iter_lines()]
+        self.assertEqual(rows[-1]["event"], "error")
+        history = self.c.get("/api/threads/" + tid).json()
+        self.assertEqual(len(history["turns"]), 1)
+        self.assertEqual(history["revision"], 1)
+        self.assertEqual(history["turns"][0]["answer"], "完整")
 
     def test_context_limits(self):
         turns = [dict(question=str(i), answer="ok", context="") for i in range(15)]
@@ -278,6 +411,19 @@ class AgentTests(unittest.TestCase):
         with self.assertRaisesRegex(bridge.UnfinishedAction, "步数上限"):
             self.run_agent(tools + [dict(complete, accepted_answer="<code>print(c1)</code>")])
         self.assertEqual(self.run_agent(tools + [dict(complete, content="缺少铭牌。")])["answer"], "缺少铭牌。")
+
+    def test_answer_deltas_reset_and_final_replacement(self):
+        self.trace = []
+        skill = dict(type="tool", tool_name="read_skill_md",
+                     tool_arguments={"skill_name": bridge.package("fixture")[0]})
+        search = dict(type="tool", tool_name="search_faultcase")
+        delta = dict(type="final_answer", answer_phase="delta", content="草稿")
+        complete = dict(type="final_answer", answer_phase="complete", content="")
+        result = self.run_agent([skill, delta, search, dict(delta, content="新回答"), complete])
+        self.assertEqual(result["answer"], "新回答")
+        self.assertEqual([e["event"] for e in self.trace],
+                         ["tool", "delta", "reset", "tool", "delta"])
+        self.assertEqual([e["text"] for e in self.trace if e["event"] == "delta"], ["草稿", "新回答"])
 
     def test_parallel_batch_or_no_retrieval(self):
         self.trace = []

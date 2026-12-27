@@ -115,7 +115,10 @@ def mount(app, store, stream):
             trace = []
 
             def record(event):
-                trace.append(event)
+                # Answer fragments are display-only. The saved trace keeps tool
+                # calls, and the final answer is stored once in the turn itself.
+                if event.get("event") == "tool":
+                    trace.append(event)
                 emit(event)
 
             if agent:
@@ -126,7 +129,7 @@ def mount(app, store, stream):
             else:
                 record(dict(event="tool", tool=model[1], state="called", direct=True))
                 answer = providers.call(body.slot, providers.prompt(question, body.context),
-                                        history=history, config=model)
+                                        history=history, config=model, emit=record)
                 result = dict(answer=answer, model=model[1])
 
             if store.current(request) is not user:

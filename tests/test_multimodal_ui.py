@@ -152,6 +152,13 @@ class MediaTests(unittest.TestCase):
 
         def reply(request):
             self.assertEqual(request.url.path, "/v1/chat/completions")
+            if json.loads(request.content).get("stream"):
+                events = [{"choices": [{"delta": {"content": text}, "finish_reason": None}]}]
+                if reason is not None:
+                    events.append({"choices": [{"delta": {}, "finish_reason": reason}]})
+                body = "".join("data: " + json.dumps(e) + "\n\n" for e in events)
+                return httpx.Response(200, text=body + "data: [DONE]\n\n",
+                                      headers={"content-type": "text/event-stream"})
             choice = {"finish_reason": reason, "message": {"content": text}}
             return httpx.Response(200, json={"choices": [choice]})
 
@@ -165,12 +172,13 @@ class MediaTests(unittest.TestCase):
                 with self.subTest(reason=reason, endpoint="direct"):
                     response = self.c.post("/api/direct", json=dict(slot="CHAT", question="核验", consent=True))
                     rows = [json.loads(line) for line in response.iter_lines()]
-                    self.assertEqual([r["event"] for r in rows], ["tool", "result" if ok else "error"])
                     if ok:
+                        self.assertEqual([r["event"] for r in rows], ["tool", "delta", "result"])
                         self.assertEqual(rows[-1]["value"]["answer"], text)
                     else:
+                        self.assertEqual([r["event"] for r in rows], ["tool", "delta", "error"])
+                        self.assertEqual(rows[1]["text"], partial)
                         self.assertIn("未完成", rows[-1]["message"])
-                        self.assertNotIn(partial, response.text)
                 for endpoint in ("png?mode=vision", "mp4?mode=video"):
                     with self.subTest(reason=reason, endpoint=endpoint):
                         response = self.upload(endpoint, image(), **{"X-Media-Consent": "yes"})

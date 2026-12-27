@@ -263,6 +263,7 @@ function downloadThread(thread,render){
     .question,pre{white-space:pre-wrap}pre{font:inherit;white-space:pre-wrap}details{padding:8px 0}summary{cursor:pointer}
     td,th{border:1px solid #cbdce0;text-align:left;padding:6px}table{border-collapse:collapse;width:100%}
     code{font-size:14px}li{margin:6px 0}footer{margin:30px 0;color:#597580;font-size:13px}
+    blockquote{border-left:3px solid #5ec4b3;background:#f4f8fa;padding:10px 14px;margin:10px 0}
     @media print{body{padding:0}details>*,details::details-content{display:block;content-visibility:visible}}
   </style>`;
   const header=add(doc.body,"header");
