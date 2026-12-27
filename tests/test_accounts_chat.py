@@ -372,6 +372,30 @@ class AccountTests(unittest.TestCase):
 
 
 class AgentTests(unittest.TestCase):
+    def test_direct_stream_uses_only_primary_choice(self):
+        primary = {"index": 0, "delta": {"content": "首段"}}
+        other = {"index": 1, "delta": {"content": "另一个候选"}, "finish_reason": "stop"}
+        final = {"index": 0, "delta": {"content": "末段"}, "finish_reason": "stop"}
+        chunks = [[primary, other], [final]]
+        payload = "".join("data: " + json.dumps({"choices": choices}) + "\n\n" for choices in chunks)
+        trace = []
+        self.assertEqual(providers._stream_chat(httpx.Response(200, text=payload), trace.append),
+                         "首段末段")
+        self.assertEqual([e["text"] for e in trace], ["首段", "末段"])
+        truncated = "data: " + json.dumps({"choices": [primary, other]}) + "\n\ndata: [DONE]\n\n"
+        with self.assertRaises(providers.IncompleteCompletion):
+            providers._stream_chat(httpx.Response(200, text=truncated), trace.append)
+
+    def test_action_prefixes_never_flash_in_stream(self):
+        history = [dict(role="user", content="核对铭牌")]
+        for parts in (["<thi", "nk>草稿</think>"], ["search_doc", "uments", "(query='x')"],
+                      ["&lt;tool_", "call&gt;调用"], ['{"tool_name":"search_', 'documents"}']):
+            self.trace = []
+            frames = [dict(type="final_answer", answer_phase="delta", content=p) for p in parts]
+            frames.append(dict(type="final_answer", answer_phase="complete", accepted_answer="已核对"))
+            self.assertEqual(self.run_agent(frames, history)["answer"], "已核对")
+            self.assertEqual(self.trace, [])
+
     def run_agent(self, events, history=None):
         payload = "".join("data: " + json.dumps(e) + "\n\n" for e in events)
         factory = httpx.Client

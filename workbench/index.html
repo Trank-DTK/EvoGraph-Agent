@@ -189,22 +189,11 @@
     </div>
     <div id="toolsPanel">
       <div class="line"><h2>对话工具</h2><button id="closePanel" aria-label="关闭工具栏">×</button></div>
-      <div class="panelTabs"><button data-panel="runPanel" class="selected">调用与证据</button><button data-panel="imagesPanel">配图</button><button data-panel="parsePanel">解析</button></div>
+      <div class="panelTabs"><button data-panel="runPanel" class="selected">调用与证据</button><button data-panel="parsePanel">解析</button></div>
       <div id="runPanel" class="subPanel">
         <div class="memoryBox"><div class="line"><b>对话记忆</b><button data-settings>管理</button></div><p id="memoryState">新对话</p></div>
         <h3>工具调用</h3><p id="traceEmpty">提问后，调用过程会显示在这里。</p><ol id="chatTrace"></ol>
         <h3>引用来源</h3><div id="refs"></div>
-      </div>
-      <div id="imagesPanel" class="subPanel" hidden>
-        <h3>联网配图</h3><p>只发送你填写的公开关键词或网址。</p>
-        <div class="models">
-          <select id="imageSource" aria-label="图片来源"><option value="">关闭联网</option><option value="commons">Wikimedia Commons</option><option value="page">提取网页图片</option><option value="tavily">Tavily 图片搜索</option></select>
-          <div id="searchPanel" hidden>
-            <input id="imageTerm" aria-label="检索词或网页" maxlength="800" placeholder="输入公开关键词">
-            <p id="netNote"></p>
-            <button class="plain" id="lookup" type="button">联网查找配图</button>
-          </div>
-        </div><p id="netMessage" role="status"></p><div id="onlinePictures"></div>
       </div>
       <div id="parsePanel" class="subPanel" hidden>
         <h3>媒体解析</h3><p>添加材料前选择解析方式。远程解析会另行确认。</p>
@@ -283,6 +272,9 @@
     <h3>长期记忆</h3>
     <p>写下希望 AI 在所有对话中记住的偏好。可以随时修改或清空，请勿填写密钥。</p>
     <textarea rows="3" id="memory" maxlength="1200" placeholder="例如：用中文回答，先列结论，再给证据和缺失信息。"></textarea>
+    <h3>联网配图</h3>
+    <label class="check"><input type="checkbox" id="illustrations"> 联网搜索配图</label>
+    <p>默认关闭。开启后，每轮回答完成时会根据小标题或无标题段落的首行匹配预设的公开主题词，向 Wikimedia Commons（配置 TAVILY_API_KEY 时优先 Tavily）检索参考图片并插入对应段落，可能需要联网并产生费用。仅发送预设词表中的主题词，未匹配时跳过。不会发送完整对话、附件、内部工单或凭据。配图随对话加密保存，重新打开时不会再次搜索；外部图片未经图谱核验，仅作参考。</p>
     <p>发送时，所选模型将收到问题、校对后的附件文字、近期对话和长期偏好，可能计费。对话按本地账号加密保存。</p>
     <p id="profileError" role="alert"></p>
     <button id="saveProfile" type="submit" class="primary">保存配置</button>

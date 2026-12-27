@@ -17,7 +17,7 @@ from .providers import prompt
 # Validate only Nexent answers. Do not run, strip or reinterpret generated calls.
 _NAMES = "|".join(sorted(TOOLS | {"read_skill_md", "parallel_executor", "final_answer", "query_graph"}))
 _ACTION = re.compile(
-    rf"(?<!\w)(?:{_NAMES})\s*\(|"
+    rf"(?<![a-z0-9_])(?:{_NAMES})\s*\(|"
     rf"""["'](?:name|tool_name)["']\s*:\s*["'](?:{_NAMES})["']|"""
     r"<(?:tool_call|tool_calls|function_call|code_action|think)\b|"
     r"^\s*<code\b[^>]*>\s*(?:print\s*\(|\w+\s*=)",
@@ -27,6 +27,21 @@ _ACTION = re.compile(
 
 def is_action(text):
     return bool(_ACTION.search(unescape(text)))
+
+
+_CALL_PREFIXES = {name[:n] for name in _NAMES.split("|") for n in range(1, len(name) + 1)}
+_PARTIAL_TAG = re.compile(r"<[a-z_]*$|&(?:#x?[0-9a-f]*|[a-z]*)$", re.I)
+_PARTIAL_CALL = re.compile(r"([a-z_]+)\s*$", re.I)
+_PARTIAL_JSON = re.compile(r"""[{"']\s*["']?(?:[a-z_]*|(?:name|tool_name)["']\s*:?\s*["']?[a-z_]*)$""", re.I)
+
+
+def pending_action(text):
+    """Hold ambiguous control prefixes until another delta disambiguates them."""
+    tail = unescape(text[-128:])
+    word = _PARTIAL_CALL.search(tail)
+    return bool(_PARTIAL_TAG.search(tail) or _PARTIAL_JSON.search(tail)
+                or (word and word[1].lower() in _CALL_PREFIXES)
+                or re.match(r"^\s*<code\b[^>]*>\s*(?:\w+\s*)?$", tail, re.I))
 
 
 class NexentResponseError(ValueError):
@@ -113,17 +128,17 @@ def ask(body, emit, *, history=None, question=None):
     skill = package(body.domain)[0]
     answer = ""
     loaded = called = finished = limit = False
-    streamed = False
+    sent = 0
     blocked = False
 
     def reset_answer():
-        nonlocal answer, finished, streamed, blocked
+        nonlocal answer, finished, sent, blocked
         answer = ""
         finished = False
         blocked = False
-        if streamed:
+        if sent:
             emit({"event": "reset"})
-            streamed = False
+            sent = 0
 
     with httpx.Client(base_url="http://localhost:3000/api/", trust_env=False, timeout=150) as client:
         api(client, "user/signin", json={"email": body.email, "password": body.password.get_secret_value()})
@@ -194,13 +209,13 @@ def ask(body, emit, *, history=None, question=None):
                             # action. A later complete event may still replace it.
                             if not blocked and chunk and is_action(updated):
                                 blocked = True
-                                if streamed:
+                                if sent:
                                     emit({"event": "reset"})
-                                    streamed = False
+                                    sent = 0
                             answer = updated
-                            if chunk and not blocked:
-                                streamed = True
-                                emit({"event": "delta", "text": chunk})
+                            if chunk and not blocked and not pending_action(answer):
+                                emit({"event": "delta", "text": answer[sent:]})
+                                sent = len(answer)
                         else:
                             raise ValueError("Unknown answer phase")
         finally:

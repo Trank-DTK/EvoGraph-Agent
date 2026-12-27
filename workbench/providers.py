@@ -73,9 +73,14 @@ def _stream_chat(response, emit):
             raise ValueError("Invalid stream chunk")
         if body.get("error"):
             raise ValueError("Failed stream")
-        for choice in body.get("choices") or []:
+        for position, choice in enumerate(body.get("choices") or []):
+            # Alternatives can finish earlier. Only choice zero owns this turn.
+            if choice.get("index", position) != 0:
+                continue
             delta = choice.get("delta") or {}
             text = delta.get("content")
+            if text is not None and not isinstance(text, str):
+                raise ValueError("Invalid stream content")
             # Reasoning and tool-argument fields are deliberately ignored.
             if isinstance(text, str) and text:
                 chunks.append(text)
@@ -113,7 +118,8 @@ def call(slot, content, *, history=None, config=None, emit=None):
                 if "application/json" in r.headers.get("content-type", "").lower():
                     # A few compatible endpoints ignore stream=true and reply once.
                     r.read()
-                    choice = (r.json().get("choices") or [{}])[0]
+                    choice = next((item for i, item in enumerate(r.json().get("choices") or [])
+                                   if item.get("index", i) == 0), {})
                     reason = choice.get("finish_reason")
                     if reason != "stop":
                         raise IncompleteCompletion(reason)

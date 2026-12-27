@@ -16,7 +16,7 @@ import uvicorn
 from mcp_server.engine_library import EngineLibrary
 from scripts.import_engine import build
 from tests import test_decision_ui
-from workbench import accounts, bridge, providers, server
+from workbench import accounts, bridge, illustrations, providers, server
 
 
 @unittest.skipUnless(os.environ.get("EVOGRAPH_BROWSER_TEST") == "1", "opt-in Edge integration test")
@@ -35,6 +35,9 @@ class WorkspaceBrowser(unittest.TestCase):
                  "> 保留完整证据编号")
 
         def answer(slot, content, *, history=None, config=None, emit=None):
+            if "配图验证" in content:
+                emit({"event": "delta", "text": "正在核对案例"})
+                return "**案例一：Columbia**\n正文" if "首轮" in content else "船舶主机"
             if "流式验证" in content:
                 for part in ("第一段流式正文。", "第二段流式正文。"):
                     emit({"event": "delta", "text": part})
@@ -51,7 +54,16 @@ class WorkspaceBrowser(unittest.TestCase):
             return {"answer": "证据 " + evidence["evidence_id"], "skill": "maintenance-review-fixture-2ddb8771",
                     "evidence": [evidence]}
 
+        def candidates(source, term):
+            return [("https://example.org/test.gif", term, "https://example.org/")]
+
+        def preview(item):
+            return dict(preview="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+                        image=item[0], title=item[1], source=item[2])
+
         with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock, \
+                patch.object(illustrations, "candidates", side_effect=candidates), \
+                patch.object(illustrations, "preview", side_effect=preview), \
                 patch.object(providers, "settings", return_value=env), \
                 patch.object(providers, "call", side_effect=answer), \
                 patch.object(accounts, "verify_nexent"), \
