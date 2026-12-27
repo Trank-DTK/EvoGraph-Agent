@@ -252,6 +252,46 @@ async function verify(browser){
   await page.waitForSelector("#detail[open]");
   assert.match(await page.innerText("#detail"),/历史工单摘录/);
   await page.click("#close");
+  await page.setViewportSize({width:1450,height:990});
+  await page.click("#accountBtn");
+  assert.equal(await page.isChecked("#illustrations"),false);
+  await page.check("#illustrations");
+  await page.click("#saveProfile");
+  await page.waitForSelector("#settings",{state:"hidden"});
+  await page.click("#newChat");
+  await page.selectOption("#answerModel","CHAT");
+
+  // Delay just the first response until the second turn already has its image.
+  let release,requests=0;
+  const gate=new Promise(resolve=>{release=resolve;});
+  await page.route("**/illustrations",async route=>{
+    requests++;
+    const response=await route.fetch();
+    if(route.request().postDataJSON().seq===1)await gate;
+    await route.fulfill({response});
+  });
+  const images=page.locator("#messages .agent .illustration img");
+  try{
+    for(const turn of ["首轮","次轮"]){
+      await page.fill("#prompt",turn+"配图验证");
+      await page.press("#prompt","Enter");
+      await page.waitForSelector("#prompt:enabled");
+    }
+    await page.waitForSelector('.agent[data-turn="2"] .illustration');
+    assert.equal(await images.count(),1);
+  }finally{release();}
+  const checkOrder=async()=>{
+    await images.nth(1).waitFor();
+    assert.deepEqual(await images.evaluateAll(nodes=>nodes.map(img=>img.alt)),
+                     ["intitle:switchboard ship","marine diesel engine"]);
+    assert.equal(requests,2);
+  };
+  await checkOrder();
+  await page.setViewportSize({width:390,height:844});
+  await page.reload();
+  await page.click("#mobileThreads");
+  await page.locator('.threadRow button[title="首轮配图验证"]').click();
+  await checkOrder();
   assert.deepEqual(errors,[]);
 }
 

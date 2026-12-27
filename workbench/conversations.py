@@ -1,12 +1,14 @@
 """One private conversation per provider and dataset. Persist only completed turns."""
 import secrets
 import time
+from threading import Lock
 from typing import Literal
+from weakref import WeakValueDictionary
 
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import bridge, providers
+from . import bridge, illustrations, providers
 
 
 class Chat(BaseModel):
@@ -17,6 +19,11 @@ class Chat(BaseModel):
     domain: Literal["public", "fixture"] = "public"
     question: str = Field(min_length=1, max_length=1200, pattern=r"\S")
     context: str = Field(default="", max_length=24000)
+
+
+class TurnIllustration(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    seq: int = Field(ge=1)
 
 
 def messages(turns):
@@ -58,6 +65,11 @@ def load(conn, user, tid, recent=False):
 
 
 def mount(app, store, stream):
+    # The single-process workbench serves synchronous requests on worker threads.
+    # Share a lock only while this turn has callers; never hold SQLite over HTTP.
+    searches = WeakValueDictionary()
+    searches_guard = Lock()
+
     @app.get("/api/threads")
     def threads(request: Request):
         user = request.state.actor
@@ -81,6 +93,51 @@ def mount(app, store, stream):
                                 (tid, request.state.actor.uid)).rowcount:
                 raise HTTPException(404, "会话不存在。")
         return {"ok": True}
+
+    @app.post("/api/threads/{tid}/illustrations")
+    def illustrate(tid: str, body: TurnIllustration, request: Request):
+        """Search once for a completed turn and seal images next to that answer."""
+        user = request.state.actor
+        key = (user.uid, tid, body.seq)
+        with searches_guard:
+            lock = searches.setdefault(key, Lock())
+        with lock:
+            if store.current(request) is not user:
+                raise HTTPException(401, "请重新登录。")
+            return illustrate_once(user, tid, body)
+
+    def illustrate_once(user, tid, body):
+        if not store.profile(user).get("illustrations"):
+            raise HTTPException(409, "未开启联网搜索配图。")
+        with store.connect() as conn:
+            thread = conn.execute("SELECT scope FROM threads WHERE id=? AND owner=?",
+                                  (tid, user.uid)).fetchone()
+            if not thread:
+                raise HTTPException(404, "会话不存在。")
+            row = conn.execute("SELECT body FROM turns WHERE thread=? AND seq=?",
+                               (tid, body.seq)).fetchone()
+            if row is None:
+                raise HTTPException(404, "消息不存在。")
+            turn = user.read(f"{tid}/{body.seq}", row["body"])
+            if "illustrations" in turn:
+                return {"illustrations": turn["illustrations"]}
+            answer = "" if turn.get("invalid_answer") else turn.get("answer", "")
+            if thread["scope"] in ("fixture", "public") and bridge.is_action(answer):
+                answer = ""
+        result = (illustrations.auto_illustrate(answer) if answer.strip()
+                  else dict(source="", status="empty", sections=[]))
+        with store.connect() as conn:
+            row = conn.execute("SELECT body FROM turns WHERE thread=? AND seq=?",
+                               (tid, body.seq)).fetchone()
+            if row is None:
+                raise HTTPException(404, "消息不存在。")
+            current = user.read(f"{tid}/{body.seq}", row["body"])
+            if "illustrations" in current:
+                return {"illustrations": current["illustrations"]}
+            current["illustrations"] = result
+            conn.execute("UPDATE turns SET body=? WHERE thread=? AND seq=?",
+                         (user.seal(f"{tid}/{body.seq}", current), tid, body.seq))
+        return {"illustrations": result}
 
     @app.post("/api/chat")
     def chat(body: Chat, request: Request):
