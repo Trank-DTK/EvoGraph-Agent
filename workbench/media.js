@@ -337,20 +337,60 @@
     }catch(e){if(id===searchId)$("netMessage").textContent=e.message;}
     finally{if(id===searchId)$("lookup").disabled=false;}
   };
-  // Render headings, emphasis and tables as DOM nodes. Never execute model HTML or links.
-  function renderAnswer(text,answer){
+  // Render a safe subset of Markdown as DOM nodes. Model HTML is never executed.
+  function renderAnswer(text,answer,evidence=[],onEvidence){
     answer.replaceChildren();
-    const lines=text.split(/\r?\n/);
-    function inline(node,s){
-      for(const part of s.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)){
-        if(/^\*\*[^*]+\*\*$/.test(part))node.append(make("strong",part.slice(2,-2)));
-        else if(/^`[^`]+`$/.test(part))node.append(make("code",part.slice(1,-1)));
-        else node.append(part);
+    const refs=new Map((evidence||[]).map(e=>[e.evidence_id,e]));
+    const textInto=(node,s)=>{
+      for(const part of String(s).split(/(ev-[a-f0-9]{24})/)){
+        const ref=refs.get(part);
+        if(!part)continue;
+        if(ref&&onEvidence){
+          const btn=make("button",part,"plain evidenceRef");
+          btn.type="button";btn.title="查看证据 "+ref.asset_id;
+          btn.onclick=()=>onEvidence(ref);
+          node.append(btn);
+        }else node.append(part);
       }
-      return node;
-    }
+    };
+    const inline=(node,s)=>{
+      const pattern=/\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+      let last=0,m;
+      while((m=pattern.exec(s))){
+        if(m.index>last)textInto(node,s.slice(last,m.index));
+        if(m[1]!==undefined){
+          const strong=make("strong","");
+          inline(strong,m[1]);node.append(strong);
+        }else if(m[2]!==undefined){
+          node.append(make("code",m[2]));
+        }else{
+          const label=m[3],url=m[4];
+          if(/^https?:\/\//i.test(url)){
+            const link=make("a","");
+            link.href=url;link.target="_blank";link.rel="noopener noreferrer";
+            inline(link,label);node.append(link);
+          }else if(refs.has(url)&&onEvidence){
+            const ref=refs.get(url);
+            const btn=make("button",label,"plain evidenceRef");
+            btn.type="button";btn.title="查看证据 "+ref.asset_id;
+            btn.onclick=()=>onEvidence(ref);
+            node.append(btn);
+          }else textInto(node,m[0]);
+        }
+        last=pattern.lastIndex;
+      }
+      if(last<s.length)textInto(node,s.slice(last));
+    };
+    const lines=text.split(/\r?\n/);
     for(let i=0;i<lines.length;i++){
       const line=lines[i].trim();
+      if(!line)continue;
+      if(line.startsWith("```")||line.startsWith("~~~")){
+        const fence=line.slice(0,3),body=[];
+        for(i++;i<lines.length&&!lines[i].trim().startsWith(fence);i++)body.push(lines[i]);
+        const pre=make("pre",""),code=make("code","");
+        code.textContent=body.join("\n");pre.append(code);answer.append(pre);continue;
+      }
       if(line.startsWith("|") && /^\|[ |:\-]+$/.test(lines[i+1]?.trim()||"")){
         const box=make("div","","answerTable"),table=make("table","");
         let header=true;
@@ -363,8 +403,18 @@
         }
         box.append(table);answer.append(box);i--;continue;
       }
+      if(line.startsWith(">")){
+        const quote=[];
+        while(i<lines.length&&lines[i].trim().startsWith(">")){
+          quote.push(lines[i].trim().replace(/^>\s?/,""));i++;
+        }
+        const block=make("blockquote","");
+        inline(block,quote.join("\n"));answer.append(block);i--;continue;
+      }
       const heading=/^#{1,5} /.test(line);
-      if(line)answer.append(inline(make(heading?"h3":"div",""),line.replace(/^#{1,5} /,"").replace(/^[-*] /,"• ")));
+      const body=make(heading?"h3":"div","");
+      inline(body,line.replace(/^#{1,5} /,"").replace(/^[-*] /,"• "));
+      answer.append(body);
     }
   }
   function inspect(turn,index=-1){
@@ -400,7 +450,8 @@
     const link=make("button","调用与证据 "+(turn.evidence?.length||"")+" ↗","inspect");
     link.onclick=()=>{inspect(turn,i);tab("runPanel");tools(true);};
     head.append(make("b","EvoGraph"),make("span",turn.model||(turn.context_only?"Nexent · 本轮无新检索":"Nexent")),link);
-    const answer=make("div","","answerBody");renderAnswer(turn.answer,answer);
+    const answer=make("div","","answerBody");
+    renderAnswer(turn.answer,answer,turn.evidence||[],ref=>showEvidence([ref],"本地快照 · "+ref.asset_id));
     const gallery=make("div","","gallery");
     const shown=new Set();
     for(const ref of turn.evidence||[]){
@@ -489,6 +540,34 @@
     epoch++;lock(true);note("");tab("runPanel");inspect(null);
     const user=userTurn(question,context);
     const pending=make("div","正在整理回答…","working");$("messages").append(pending);
+    let live=null,liveBody=null,liveText="",paintQueued=false;
+    function clearLive(){
+      if(live)live.remove();
+      live=null;liveBody=null;liveText="";
+    }
+    function ensureLive(){
+      if(live)return;
+      live=make("article","","bubble streaming");
+      const head=make("div","","byline");
+      head.append(make("b","EvoGraph"),make("span","正在生成回答…"));
+      liveBody=make("div","","answerBody");
+      live.append(head,liveBody);
+      $("messages").append(live);
+    }
+    function paintLive(){
+      paintQueued=false;
+      if(!live)return;
+      const box=$("scrollChat");
+      const stick=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+      renderAnswer(liveText,liveBody);
+      if(stick)scroll();
+    }
+    function showLive(e){
+      if(e.event==="reset"){clearLive();return;}
+      if(e.event!=="delta"||!e.text)return;
+      ensureLive();pending.textContent="正在生成回答…";liveText+=e.text;
+      if(!paintQueued){paintQueued=true;requestAnimationFrame(paintLive);}
+    }
     $("prompt").value="";$("prompt").oninput();$("attachments").hidden=true;
     scroll();
     try{
@@ -496,8 +575,8 @@
         $("traceEmpty").hidden=true;
         $("chatTrace").insertAdjacentHTML("beforeend",traceItem(t));
         pending.textContent="正在调用 "+t.tool+" …";
-      });
-      pending.remove();
+      },undefined,showLive);
+      pending.remove();clearLive();
       current={id:v.id,scope:scope(),revision:v.revision,title:current?.title||question.slice(0,48),
                turns:[...(current?.turns||[]).slice(-7),v.turn]};
       $("threadTitle").textContent=current.title;
@@ -505,7 +584,7 @@
       inspect(v.turn,v.revision-1);resetDraft();scroll();
       listThreads().catch(()=>note("回答已保存，刷新后可查看历史。"));
     }catch(err){
-      user.remove();pending.remove();$("welcome").hidden=Boolean(current);
+      user.remove();pending.remove();clearLive();$("welcome").hidden=Boolean(current);
       $("prompt").value=question;$("prompt").oninput();note(err.message);
     }finally{
       $("attachments").hidden=false;lock(false);$("prompt").focus();

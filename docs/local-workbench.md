@@ -86,7 +86,7 @@ Set-Location -LiteralPath 'D:\EvoGraph-Agent'
 
 绑定后选择资料范围并发送。平台可能将问题、近期上下文、长期偏好和检索片段发给在线模型并计费，只使用获授权的内容。工作台为每次调用建立短期 Nexent 会话，校验草稿绑定、Skill 与工具，逐项检查并行检索，结束后请求退出。若追问只沿用上下文，界面会注明本轮无新检索。只有本域中可匹配的完整证据编号才能关联原文，匹配本身不能验证结论。
 
-如果 Nexent 把内部工具指令当作答复返回，工作台会拦截该轮内容，保留问题草稿并显示原因。并行工具请求校验失败时同样不会保存。旧对话中的异常答复在打开时会显示提示，不会加入后续模型上下文。点击「重新编辑问题」可恢复原问题和已发送的附件文字，补充设备或资料编号后再发送。原始附件不会自动恢复。
+如果 Nexent 把内部工具指令当作答复返回，工作台会拦截该轮内容，保留问题草稿并显示原因。并行工具请求校验失败时同样不会保存。正文流式显示时，工具调用只作为单独事件展示；流结束时以最终完整答复为准，已经显示的临时片段不会重复拼接。中断、校验失败或缺少正常结束标记时，工作台清除临时正文并保留问题供重试，不会把残缺内容写入历史或加入后续模型上下文。旧对话中的异常答复在打开时会显示提示，不会加入后续模型上下文。点击「重新编辑问题」可恢复原问题和已发送的附件文字，补充设备或资料编号后再发送。原始附件不会自动恢复。
 
 ## 人工审核边界
 
@@ -96,7 +96,7 @@ Set-Location -LiteralPath 'D:\EvoGraph-Agent'
 
 ## 接口与测试
 
-状态查询、注册和登录以外的 API 需携带工作台登录 Cookie。可附加 `X-Account` 指定已登录的 uid，账号不匹配时返回 401。同源请求需带 `X-EvoGraph: sandbox`。POST 使用 JSON，流接口每行一个 JSON，先返回工具事件 `tool`，最后返回 `result` 或 `error`。未收到结果时不得采用中间事件作为核验结论。
+状态查询、注册和登录以外的 API 需携带工作台登录 Cookie。可附加 `X-Account` 指定已登录的 uid，账号不匹配时返回 401。同源请求需带 `X-EvoGraph: sandbox`。POST 使用 JSON，流接口每行一个 JSON。问答流以 `tool` 返回工具事件，以 `delta` 逐段返回正文；平台撤回已流出的片段时发送 `reset`，最后返回 `result` 或 `error`。未收到结果时不得采用中间事件作为核验结论，也不得把 `delta` 片段写入历史。
 
 | 路径 | 用途 |
 | --- | --- |
@@ -105,7 +105,7 @@ Set-Location -LiteralPath 'D:\EvoGraph-Agent'
 | POST /api/auth/register 或 /api/auth/login | 输入 `username`、`password`，成功后设置 HttpOnly 会话 Cookie |
 | POST /api/logout | 注销当前浏览器会话 |
 | GET 或 POST /api/account | 读取用户资料或保存 `memory` 和 `action`。动作 keep、bind、remove 分别保留、绑定和解除 Nexent。bind 另需 email 和 password。读取不返回密码 |
-| POST /api/chat | 传 `slot`（nexent、CHAT、ALT_CHAT）、`question`、可选 `context` 与 `domain`（public 或 fixture）。流末返回 id、revision 与 turn，续问附带 `thread`（上次的 id）和 `revision`。版本过旧返回 409 |
+| POST /api/chat | 传 `slot`（nexent、CHAT、ALT_CHAT）、`question`、可选 `context` 与 `domain`（public 或 fixture）。正文以 `delta` 逐段返回，流末返回 id、revision 与 turn，续问附带 `thread`（上次的 id）和 `revision`。版本过旧返回 409 |
 | GET /api/threads 或 /api/threads/{id} | 列出自己的对话或读取完整对话 |
 | POST /api/threads/{id}/delete | 删除自己的对话与各轮消息 |
 | POST /api/query | 输入 `question`，流式返回模拟图谱核验 |

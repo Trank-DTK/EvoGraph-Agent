@@ -16,7 +16,7 @@ import uvicorn
 from mcp_server.engine_library import EngineLibrary
 from scripts.import_engine import build
 from tests import test_decision_ui
-from workbench import providers, server
+from workbench import accounts, bridge, providers, server
 
 
 @unittest.skipUnless(os.environ.get("EVOGRAPH_BROWSER_TEST") == "1", "opt-in Edge integration test")
@@ -31,9 +31,31 @@ class WorkspaceBrowser(unittest.TestCase):
 
         env = {"CHAT_MODEL": "qa", "CHAT_API_BASE_URL": "http://localhost:1234"}
         sample = "**结论**\n|型号|修订|\n|---|---|\n|A|R2|\n<script>alert(42)</script>"
+        final = ("**修订后的完整答案**\n|来源|结论|\n|---|---|\n|D1|已核对|\n"
+                 "> 保留完整证据编号")
+
+        def answer(slot, content, *, history=None, config=None, emit=None):
+            if "流式验证" in content:
+                for part in ("第一段流式正文。", "第二段流式正文。"):
+                    emit({"event": "delta", "text": part})
+                    time.sleep(0.8)
+                return final
+            return sample
+
+        evidence = {"asset_id": "D1", "evidence_id": "ev-da0cb0499c086f9f45e476ff",
+                    "source_uri": "examples/fixture/D1.md", "excerpt": "历史工单摘录",
+                    "locator": {"section": "工单", "line_start": 1, "line_end": 2}}
+
+        def nexent(body, emit, *, history=None, question=None):
+            emit({"event": "tool", "tool": "search_faultcase", "state": "called"})
+            return {"answer": "证据 " + evidence["evidence_id"], "skill": "maintenance-review-fixture-2ddb8771",
+                    "evidence": [evidence]}
+
         with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock, \
                 patch.object(providers, "settings", return_value=env), \
-                patch.object(providers, "call", return_value=sample):
+                patch.object(providers, "call", side_effect=answer), \
+                patch.object(accounts, "verify_nexent"), \
+                patch.object(bridge, "ask", side_effect=nexent):
             sock.bind(("127.0.0.1", 0))
             archive = Path(tmp) / "documents.zip"
             library = EngineLibrary(Path(tmp) / "engine.sqlite")

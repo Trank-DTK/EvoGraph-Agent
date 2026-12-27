@@ -58,3 +58,5 @@
 .answerTable table{border-collapse:collapse;font-size:13px;text-align:left;width:100%}
 .answerTable th,.answerTable td{padding:8px;border:1px solid var(--line);min-width:96px}
 .answerTable th{background:var(--fog)}
+.answerBody .evidenceRef{padding:1px 6px;font-size:12px;line-height:1.6}
+.answerBody a{color:var(--teal);text-decoration:underline}

@@ -113,6 +113,18 @@ def ask(body, emit, *, history=None, question=None):
     skill = package(body.domain)[0]
     answer = ""
     loaded = called = finished = limit = False
+    streamed = False
+    blocked = False
+
+    def reset_answer():
+        nonlocal answer, finished, streamed, blocked
+        answer = ""
+        finished = False
+        blocked = False
+        if streamed:
+            emit({"event": "reset"})
+            streamed = False
+
     with httpx.Client(base_url="http://localhost:3000/api/", trust_env=False, timeout=150) as client:
         api(client, "user/signin", json={"email": body.email, "password": body.password.get_secret_value()})
         try:
@@ -134,13 +146,11 @@ def ask(body, emit, *, history=None, question=None):
                     kind = event.get("type")
                     if kind == "max_steps_reached":
                         limit = True
-                        finished = False
-                        answer = ""
+                        reset_answer()
                     if kind == "error":
                         raise ValueError("Failed run")
                     if kind == "tool":
-                        answer = ""
-                        finished = False
+                        reset_answer()
                         name = event["tool_name"]
                         if name == "read_skill_md":
                             args = event.get("tool_arguments")
@@ -174,10 +184,23 @@ def ask(body, emit, *, history=None, question=None):
                             accepted = event.get("accepted_answer") or ""
                             if accepted.strip() or chunk.strip():
                                 answer = accepted if accepted.strip() else chunk
+                            blocked = False
                             finished = True
                         elif phase in (None, "delta"):
-                            answer = ("" if finished else answer) + chunk
-                            finished = False
+                            if finished:
+                                raise ValueError("Answer delta after completion")
+                            updated = answer + chunk
+                            # Stop forwarding once a fragment starts an internal
+                            # action. A later complete event may still replace it.
+                            if not blocked and chunk and is_action(updated):
+                                blocked = True
+                                if streamed:
+                                    emit({"event": "reset"})
+                                    streamed = False
+                            answer = updated
+                            if chunk and not blocked:
+                                streamed = True
+                                emit({"event": "delta", "text": chunk})
                         else:
                             raise ValueError("Unknown answer phase")
         finally:
