@@ -84,6 +84,9 @@ class Accounts:
                 CREATE TABLE IF NOT EXISTS users(
                     uid TEXT PRIMARY KEY, name TEXT NOT NULL, canonical TEXT UNIQUE NOT NULL,
                     salt BLOB NOT NULL, verifier BLOB NOT NULL, profile BLOB);
+                CREATE TABLE IF NOT EXISTS approval_roles(
+                    uid TEXT PRIMARY KEY REFERENCES users(uid) ON DELETE CASCADE,
+                    role TEXT NOT NULL CHECK(role IN ('reviewer','publisher')));
                 CREATE TABLE IF NOT EXISTS threads(
                     id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(uid),
                     scope TEXT NOT NULL, title BLOB NOT NULL, changed INTEGER NOT NULL,
@@ -126,6 +129,11 @@ class Accounts:
             for expired in [k for k, (end, _) in self.sessions.items() if end <= now]:
                 del self.sessions[expired]
             return self.sessions.get(token, (None, None))[1]
+
+    def approval_role(self, user):
+        with self.connect() as conn:
+            row = conn.execute("SELECT role FROM approval_roles WHERE uid=?", (user.uid,)).fetchone()
+        return row["role"] if row else "member"
 
     def profile(self, user):
         with self.connect() as conn:

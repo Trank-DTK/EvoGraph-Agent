@@ -207,31 +207,6 @@ $("copy").onclick=()=>guard(async()=>{
   if($("tasks").value===p.task_id)await loadPlans(idx);
 },$("copy"));
 
-async function review(){
-  $("proposal").textContent="正在核对本机回执与提案…";
-  let r;
-  try{r=await api("proposal");}
-  catch(e){$("proposal").textContent="本机原提案不可用，未推断审核结果。";throw e;}
-  const status={approved:"已批准 · 尚未发布",applied:"已发布",rejected:"已驳回",pending:"待审核"};
-  $("proposal").innerHTML='<article class="card pad"><div class="line"><h2>D4 · 新增条件替代关系</h2><span class="tag">'+esc(status[r.state])+'</span></div><p>提案库与工作台读库相互隔离。读库中的三跳结果不能证明此提案已发布。</p><dl>'+
-    row("原提案",r.id)+row("本体基线",r.base)+row("快照版本",r.version)+row("证据编号",r.evidence.join("、"))+
-    (r.review?row("审核人",r.review.reviewer)+row("审核时间",new Date(r.review.reviewed_at).toLocaleString())+row("意见",r.review.reason):"")+'</dl><details><summary>查看变更内容</summary><pre>'+esc(JSON.stringify(r.changes,null,2))+'</pre></details></article>';
-  if(r.state!=="pending")return;
-  if(!r.enabled){
-    $("proposal").insertAdjacentHTML("beforeend","<p>当前只读。审核人须在本机控制台以 --review 模式重新启动工作台。</p>");return;
-  }
-  $("proposal").insertAdjacentHTML("beforeend",'<form id="decision" class="card pad" autocomplete="off"><h2>人工审核 · 保存后不可撤回</h2><textarea id="reason" required maxlength="500" placeholder="填写判断及依据"></textarea><div class="controls"><select id="choice" required aria-label="审核决定"><option value="">选择决定</option><option value="approve">批准</option><option value="reject">驳回</option></select><input type="password" id="token" autocomplete="off" required placeholder="本机控制台审核口令"><button class="primary">提交审核</button></div></form>');
-  $("decision").onsubmit=e=>{
-    e.preventDefault();
-    if(!confirm("确认以当前 Windows 服务进程用户身份记录审核决定？决定不可撤回。"))return;
-    guard(async()=>{
-      const token=$("token").value;$("token").value="";
-      await api("proposal",{proposal:r.id,token,decision:$("choice").value,reason:$("reason").value});
-      await review();
-    },e.submitter);
-  };
-}
-$("refresh").onclick=()=>guard(review,$("refresh"));
 async function navigate(tab,task,route={}){
   const viewer=tab==="marine";
   const name=document.querySelector('[data-tab="'+tab+'"]').textContent;
@@ -247,7 +222,7 @@ async function navigate(tab,task,route={}){
   if(tab==="skills")openSkillHub(route.term);
   document.body.classList.remove("showThreads");
   if(tab==="home"&&(route.verify||!plan)&&!running)query();
-  if(tab!=="review")$("proposal").replaceChildren();
+  if(tab!=="review")window.approvals?.close();
   if(viewer){
     $("viewTitle").textContent=name;
     $("scope").textContent="公开资料 · 独立快照";
@@ -258,7 +233,7 @@ async function navigate(tab,task,route={}){
     $("tasks").replaceChildren(...tasks.map(t=>new Option(t.name,t.id)));
     if(task)$("tasks").value=task;
     await loadPlans();
-  }else if(tab==="review")await review();
+  }else if(tab==="review")await window.approvals.open();
 }
 all("nav button").forEach(b=>b.onclick=()=>guard(()=>navigate(b.dataset.tab)));
 navigate("ask");
