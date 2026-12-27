@@ -6,7 +6,7 @@ from typing import Literal
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import bridge, providers
+from . import bridge, illustrations, providers
 
 
 class Chat(BaseModel):
@@ -17,6 +17,11 @@ class Chat(BaseModel):
     domain: Literal["public", "fixture"] = "public"
     question: str = Field(min_length=1, max_length=1200, pattern=r"\S")
     context: str = Field(default="", max_length=24000)
+
+
+class TurnIllustration(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    seq: int = Field(ge=1)
 
 
 def messages(turns):
@@ -81,6 +86,39 @@ def mount(app, store, stream):
                                 (tid, request.state.actor.uid)).rowcount:
                 raise HTTPException(404, "会话不存在。")
         return {"ok": True}
+
+    @app.post("/api/threads/{tid}/illustrations")
+    def illustrate(tid: str, body: TurnIllustration, request: Request):
+        """Search once for a completed turn and seal images next to that answer."""
+        user = request.state.actor
+        if not store.profile(user).get("illustrations"):
+            raise HTTPException(409, "未开启联网搜索配图。")
+        with store.connect() as conn:
+            if not conn.execute("SELECT 1 FROM threads WHERE id=? AND owner=?",
+                                (tid, user.uid)).fetchone():
+                raise HTTPException(404, "会话不存在。")
+            row = conn.execute("SELECT body FROM turns WHERE thread=? AND seq=?",
+                               (tid, body.seq)).fetchone()
+            if row is None:
+                raise HTTPException(404, "消息不存在。")
+            turn = user.read(f"{tid}/{body.seq}", row["body"])
+            if "illustrations" in turn:
+                return {"illustrations": turn["illustrations"]}
+            answer = "" if turn.get("invalid_answer") else turn.get("answer", "")
+        result = (illustrations.auto_illustrate(answer) if answer.strip()
+                  else dict(source="", status="empty", sections=[]))
+        with store.connect() as conn:
+            row = conn.execute("SELECT body FROM turns WHERE thread=? AND seq=?",
+                               (tid, body.seq)).fetchone()
+            if row is None:
+                raise HTTPException(404, "消息不存在。")
+            current = user.read(f"{tid}/{body.seq}", row["body"])
+            if "illustrations" in current:
+                return {"illustrations": current["illustrations"]}
+            current["illustrations"] = result
+            conn.execute("UPDATE turns SET body=? WHERE thread=? AND seq=?",
+                         (user.seal(f"{tid}/{body.seq}", current), tid, body.seq))
+        return {"illustrations": result}
 
     @app.post("/api/chat")
     def chat(body: Chat, request: Request):
